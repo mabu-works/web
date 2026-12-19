@@ -1,0 +1,27 @@
+{
+  "name": "リモや｜画面共有・リモート操作",
+  "short_name": "リモや",
+  "id": "/",
+  "lang": "ja",
+  "description": "画面共有・リモート操作「リモや」｜ブラウザだけでPCの画面を共有し、離れた場所からマウス・キーボードで操作できる",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["utilities"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

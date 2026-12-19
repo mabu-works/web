@@ -1,0 +1,27 @@
+{
+  "name": "せきや｜席替え・座席シャッフルツール",
+  "short_name": "せきや",
+  "id": "/",
+  "lang": "ja",
+  "description": "名前リストを縦×横の座席表にランダムに配置する席替えツール",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["utilities"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

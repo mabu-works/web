@@ -1,0 +1,24 @@
+{
+  "name": "kakupro",
+  "version": "1.1.0",
+  "description": "架空プロフィール生成器｜ランダム生成したプロフィールをカード画像に",
+  "private": true,
+  "homepage": "https://kakupro.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/kakupro"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs kakupro",
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

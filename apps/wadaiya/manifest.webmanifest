@@ -1,0 +1,33 @@
+{
+  "name": "話題ガチャ",
+  "short_name": "話題ガチャ",
+  "id": "/",
+  "lang": "ja",
+  "description": "雑談の話題をランダムで引けるガチャ。全109件の話題を収録",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["entertainment"],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

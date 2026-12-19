@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rimoya.vercel.app/sitemap.xml

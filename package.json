@@ -1,0 +1,32 @@
+{
+  "name": "mabu-works-web",
+  "version": "1.0.0",
+  "description": "mabu-works のWebサービスをまとめたモノレポ",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/mabu-works/web",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:app": "node scripts/check.mjs",
+    "test": "node scripts/test-all.mjs",
+    "test:app": "node scripts/test-all.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "generatedAt": "2026-12-09T10:15:00+09:00",
+  "overall": {
+    "status": "online",
+    "label": "稼働中",
+    "message": "3台すべてのサーバーと Bot・サービスが稼働中です。"
+  },
+  "servers": [
+    {
+      "id": "minase",
+      "name": "minase",
+      "role": "水無瀬組・ツール系・まぶ鯖系の一部",
+      "status": "online",
+      "note": "まぶ鯖系の4Bot（ゲーム／みまもり／おてつだい／Quote）は現在こちらで稼働中",
+      "bots": [
+        {
+          "name": "水無瀬組 (suzushiro)",
+          "status": "online"
+        },
+        {
+          "name": "SN Server Notice (logbot)",
+          "status": "online"
+        },
+        {
+          "name": "lolbot",
+          "status": "online"
+        },
+        {
+          "name": "Chat Topic Bot",
+          "status": "online"
+        },
+        {
+          "name": "Fake Tweet Bot",
+          "status": "online"
+        },
+        {
+          "name": "Playlist Pool Bot",
+          "status": "online"
+        },
+        {
+          "name": "Event Recruit Bot",
+          "status": "online"
+        },
+        {
+          "name": "Invite Tracker Bot",
+          "status": "online"
+        },
+        {
+          "name": "Make It a Quote Py",
+          "status": "online"
+        },
+        {
+          "name": "まぶのゲーム (mabubot-play)",
+          "status": "online"
+        },
+        {
+          "name": "まぶのみまもり (mabubot-guard)",
+          "status": "online"
+        },
+        {
+          "name": "まぶのおてつだい (mabubot-ops)",
+          "status": "online"
+        },
+        {
+          "name": "Make It a Quote",
+          "status": "online"
+        }
+      ],
+      "metrics": {
+        "checkedAt": "2026-12-09T10:14:25+09:00",
+        "uptime": "1時間43分",
+        "pingDiscordMs": 10.643,
+        "pingDiscordLoss": 0,
+        "ping11Ms": 12.287,
+        "ping11Loss": 0,
+        "cpuPercent": 2.7,
+        "loadAvg": "0.17 / 0.06 / 0.01",
+        "memoryUsedMb": 669,
+        "memoryTotalMb": 960,
+        "memoryFreePercent": 30.3,
+        "swapPercent": 10.8,
+        "diskPercent": 11,
+        "diskUsedGb": 11,
+        "diskTotalGb": 99,
+        "diskFreeGb": 84,
+        "inodePercent": 4,
+        "processes": 135,
+        "zombies": 0,
+        "systemdFailed": 0,
+        "oom": 0,
+        "pm2LogSize": "11M",
+        "varLogSize": "280M"
+      }
+    },
+    {
+      "id": "mabu",
+      "name": "mabu",
+      "role": "まぶ鯖系・Aegis・Trasyiハブ",
+      "status": "online",
+      "note": "メモリ4GBに増強済み（2026-12-08）。ディスク使用率56%（旧版バックアップの蓄積分を含む）",
+      "bots": [
+        {
+          "name": "まぶさば (mabubot)",
+          "status": "online"
+        },
+        {
+          "name": "Aegis",
+          "status": "online"
+        },
+        {
+          "name": "Aegis Global",
+          "status": "online"
+        },
+        {
+          "name": "Aegis Bosai (aegis-bosai)",
+          "status": "online"
+        },
+        {
+          "name": "A.A.S ハブ (a2s)",
+          "status": "online"
+        },
+        {
+          "name": "Trasyiハブ (norikaeya)",
+          "status": "online"
+        }
+      ],
+      "metrics": {
+        "checkedAt": "2026-12-09T10:14:05+09:00",
+        "uptime": "1時間43分",
+        "pingDiscordMs": 16.945,
+        "pingDiscordLoss": 0,
+        "ping11Ms": 8.139,
+        "ping11Loss": 0,
+        "cpuPercent": 0.9,
+        "loadAvg": "0.04 / 0.11 / 0.09",
+        "memoryUsedMb": 2240,
+        "memoryTotalMb": 3914,
+        "memoryFreePercent": 42.8,
+        "swapPercent": 0,
+        "diskPercent": 56,
+        "diskUsedGb": 52,
+        "diskTotalGb": 99,
+        "diskFreeGb": 43,
+        "inodePercent": 7,
+        "processes": 156,
+        "zombies": 0,
+        "systemdFailed": 0,
+        "oom": 0,
+        "pm2LogSize": "33M",
+        "varLogSize": "415M"
+      }
+    },
+    {
+      "id": "yanagi",
+      "name": "yanagi",
+      "role": "p1228系（夜凪鯖）",
+      "status": "online",
+      "note": "p1228は全5Botが systemd で稼働中。VOICEVOX／ローカルAI は pm2 で稼働中",
+      "bots": [
+        {
+          "name": "星燈 (p1228-general)",
+          "status": "online"
+        },
+        {
+          "name": "言ノ葉 (p1228-read-aloud-a)",
+          "status": "online"
+        },
+        {
+          "name": "紡言 (p1228-read-aloud-b)",
+          "status": "online"
+        },
+        {
+          "name": "影縫 (p1228-backstage)",
+          "status": "online"
+        },
+        {
+          "name": "月結 (p1228-tsuyu)",
+          "status": "online"
+        },
+        {
+          "name": "VOICEVOX（読み上げ）",
+          "status": "online"
+        },
+        {
+          "name": "ローカルAI (llama)",
+          "status": "online"
+        }
+      ],
+      "metrics": {
+        "checkedAt": "2026-12-09T10:14:15+09:00",
+        "uptime": "1時間43分",
+        "pingDiscordMs": 15.018,
+        "pingDiscordLoss": 0,
+        "ping11Ms": 9.987,
+        "ping11Loss": 0,
+        "cpuPercent": 0.5,
+        "loadAvg": "0.00 / 0.00 / 0.00",
+        "memoryUsedMb": 472,
+        "memoryTotalMb": 960,
+        "memoryFreePercent": 50.8,
+        "swapPercent": 14.9,
+        "diskPercent": 18,
+        "diskUsedGb": 17,
+        "diskTotalGb": 99,
+        "diskFreeGb": 78,
+        "inodePercent": 6,
+        "processes": 130,
+        "zombies": 0,
+        "systemdFailed": 0,
+        "oom": 0,
+        "pm2LogSize": "1.3M",
+        "varLogSize": "287M"
+      }
+    }
+  ],
+  "site": {
+    "name": "まぶ鯖公式サイト",
+    "url": "https://mabusaba.vercel.app",
+    "status": "online",
+    "responseMs": 423,
+    "uptime24hPercent": 100
+  },
+  "webServices": {
+    "checkedAt": "2026-12-09T10:03:46+09:00",
+    "items": [
+      {
+        "name": "ポートフォリオ",
+        "url": "https://mabu.vercel.app/",
+        "status": "online",
+        "responseMs": 127,
+        "cat": "portfolio"
+      },
+      {
+        "name": "防災情報Web",
+        "url": "https://bosai.vercel.app/",
+        "status": "online",
+        "responseMs": 133,
+        "cat": "kurashi"
+      },
+      {
+        "name": "電車の運行情報",
+        "url": "https://densha.vercel.app/",
+        "status": "online",
+        "responseMs": 582,
+        "cat": "kurashi"
+      },
+      {
+        "name": "環境音ミキサー",
+        "url": "https://otoya.vercel.app/",
+        "status": "online",
+        "responseMs": 313,
+        "cat": "kurashi"
+      },
+      {
+        "name": "タイピング練習",
+        "url": "https://taipingu.vercel.app/",
+        "status": "online",
+        "responseMs": 278,
+        "cat": "kurashi"
+      },
+      {
+        "name": "集中タイマー",
+        "url": "https://shuchuya.vercel.app/",
+        "status": "online",
+        "responseMs": 291,
+        "cat": "kurashi"
+      },
+      {
+        "name": "QRコードメーカー",
+        "url": "https://qruya.vercel.app/",
+        "status": "online",
+        "responseMs": 310,
+        "cat": "kurashi"
+      },
+      {
+        "name": "席替え",
+        "url": "https://sekiya.vercel.app/",
+        "status": "online",
+        "responseMs": 283,
+        "cat": "kurashi"
+      },
+      {
+        "name": "パスワード生成",
+        "url": "https://pasuya.vercel.app/",
+        "status": "online",
+        "responseMs": 276,
+        "cat": "kurashi"
+      },
+      {
+        "name": "Quote画像",
+        "url": "https://miaq.vercel.app/",
+        "status": "online",
+        "responseMs": 302,
+        "cat": "gazou"
+      },
+      {
+        "name": "Fake Tweet",
+        "url": "https://nisetsui.vercel.app/",
+        "status": "online",
+        "responseMs": 297,
+        "cat": "gazou"
+      },
+      {
+        "name": "架空プロフィール",
+        "url": "https://kakupro.vercel.app/",
+        "status": "online",
+        "responseMs": 295,
+        "cat": "gazou"
+      },
+      {
+        "name": "ドクカキ",
+        "url": "https://dokukaki.vercel.app/",
+        "status": "online",
+        "responseMs": 117,
+        "cat": "gazou"
+      },
+      {
+        "name": "画像モザイク",
+        "url": "https://mozaya.vercel.app/",
+        "status": "online",
+        "responseMs": 320,
+        "cat": "gazou"
+      },
+      {
+        "name": "カラーパレット",
+        "url": "https://iropare.vercel.app/",
+        "status": "online",
+        "responseMs": 270,
+        "cat": "gazou"
+      },
+      {
+        "name": "診断メーカー",
+        "url": "https://shindanya.vercel.app/",
+        "status": "online",
+        "responseMs": 293,
+        "cat": "uranai"
+      },
+      {
+        "name": "おみくじ",
+        "url": "https://mikuji.vercel.app/",
+        "status": "online",
+        "responseMs": 137,
+        "cat": "uranai"
+      },
+      {
+        "name": "話題ガチャ",
+        "url": "https://wadaiya.vercel.app/",
+        "status": "online",
+        "responseMs": 349,
+        "cat": "asobi"
+      },
+      {
+        "name": "あみだくじ",
+        "url": "https://amidaya.vercel.app/",
+        "status": "online",
+        "responseMs": 293,
+        "cat": "asobi"
+      },
+      {
+        "name": "ルーレット",
+        "url": "https://ruletto.vercel.app/",
+        "status": "online",
+        "responseMs": 365,
+        "cat": "asobi"
+      },
+      {
+        "name": "暗号・謎解き",
+        "url": "https://nazoya.vercel.app/",
+        "status": "online",
+        "responseMs": 309,
+        "cat": "asobi"
+      },
+      {
+        "name": "ミニゲーム集",
+        "url": "https://chibigame.vercel.app/",
+        "status": "online",
+        "responseMs": 306,
+        "cat": "asobi"
+      },
+      {
+        "name": "抽選ツール",
+        "url": "https://kujiya.vercel.app/",
+        "status": "online",
+        "responseMs": 293,
+        "cat": "asobi"
+      },
+      {
+        "name": "グループ分け",
+        "url": "https://wakeya.vercel.app/",
+        "status": "online",
+        "responseMs": 302,
+        "cat": "asobi"
+      },
+      {
+        "name": "画面共有",
+        "url": "https://rimoya.vercel.app/",
+        "status": "unknown",
+        "responseMs": null,
+        "cat": "kurashi"
+      }
+    ]
+  }
+}

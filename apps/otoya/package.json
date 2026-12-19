@@ -1,0 +1,24 @@
+{
+  "name": "otoya",
+  "version": "2.0.1",
+  "description": "環境音ミキサー｜雨・波・風・焚き火・電車・夜の虫の音をブラウザで合成して重ね掛け",
+  "private": true,
+  "homepage": "https://otoya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/otoya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs .",
+    "check": "node ../../scripts/check.mjs otoya"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "いろぱれ｜カラーパレットツール",
+  "short_name": "いろぱれ",
+  "id": "/",
+  "lang": "ja",
+  "description": "画像から色を抽出したり、調和のとれたカラーパレットを生成できるツール",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#7048e8",
+  "background_color": "#f3f0ff",
+  "categories": ["utilities"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

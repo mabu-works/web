@@ -1,0 +1,27 @@
+{
+  "name": "おとや｜環境音ミキサー",
+  "short_name": "おとや",
+  "id": "/",
+  "lang": "ja",
+  "description": "音源ファイルなしで環境音を合成するミキサー。雨・波・風・焚き火・電車・夜の虫を重ねて再生できます。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#1f5f54",
+  "background_color": "#f2f6f5",
+  "categories": ["entertainment"],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

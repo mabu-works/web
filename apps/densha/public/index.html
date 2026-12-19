@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>densha | 電車・新幹線の運行情報</title>
+    <meta
+      name="description"
+      content="全国の電車・新幹線の運行情報（遅延・運転見合わせなど）を地域別にまとめて表示する公開サイトです。出典: Yahoo!路線情報。"
+    />
+    <link rel="canonical" href="https://densha.vercel.app/" />
+    <meta property="og:title" content="densha | 電車・新幹線の運行情報" />
+    <meta
+      property="og:description"
+      content="全国の電車・新幹線の運行情報（遅延・運転見合わせなど）を地域別にまとめて表示する公開サイトです。出典: Yahoo!路線情報。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://densha.vercel.app/" />
+    <meta property="og:image" content="https://densha.vercel.app/icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0a2a5e" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="page-home">
+    <!--
+    ------------------
+    🧭 ヘッダー
+    ------------------
+    -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">d</span>
+          <span class="brand-name">densha</span>
+        </a>
+        <p class="tagline">全国の電車・新幹線の運行情報をまとめて確認できます</p>
+        <nav class="header-nav" aria-label="ページ内">
+          <a href="#summary">全国の状況</a>
+          <a href="#shinkansen">新幹線</a>
+          <a href="#regions">地域から探す</a>
+          <a href="#search">路線検索</a>
+        </nav>
+      </div>
+    </header>
+
+    <!--
+    -------------------
+    📄 メインコンテンツ
+    -------------------
+    -->
+    <main>
+      <div class="freshness" id="freshness">
+        <span id="fetchedAt">読み込み中…</span>
+        <button type="button" class="refresh-btn" id="refreshBtn">更新</button>
+      </div>
+
+      <section class="block" id="summary" aria-labelledby="summaryH">
+        <h2 id="summaryH">全国の状況</h2>
+        <div class="summary-grid" id="summaryGrid">
+          <div class="message">読み込み中…</div>
+        </div>
+      </section>
+
+      <section class="block" id="shinkansen" aria-labelledby="shinkansenH">
+        <h2 id="shinkansenH">新幹線の運行情報</h2>
+        <div id="shinkansenList">
+          <div class="message">読み込み中…</div>
+        </div>
+      </section>
+
+      <section class="block" id="regions" aria-labelledby="regionH">
+        <h2 id="regionH">地域から探す</h2>
+        <div class="region-grid" id="regionGrid">
+          <div class="message">読み込み中…</div>
+        </div>
+      </section>
+
+      <section class="block" id="search" aria-labelledby="searchH">
+        <h2 id="searchH">路線を検索</h2>
+        <input
+          type="search"
+          class="search-box"
+          id="searchInput"
+          placeholder="路線名の一部を入力（例: 高崎線）"
+          autocomplete="off"
+        />
+        <div id="searchResults" class="search-results"></div>
+      </section>
+    </main>
+
+    <!--
+    ------------------
+    📎 フッター
+    ------------------
+    -->
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">d</span>
+        <div>
+          <p class="footer-name">densha</p>
+          <p class="footer-desc">全国の電車・新幹線の運行情報をまとめて表示する公開サイト</p>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="フッター">
+        <a href="/">トップ</a>
+        <a href="#summary">全国の状況</a>
+        <a href="#shinkansen">新幹線</a>
+        <a href="#regions">地域から探す</a>
+        <a href="#search">路線検索</a>
+      </nav>
+      <h2>出典・リンク</h2>
+      <ul>
+        <li>
+          運行情報:
+          <a href="https://transit.yahoo.co.jp/diainfo/" rel="noopener" target="_blank"
+            >Yahoo!路線情報</a
+          >（各路線の詳細は各路線ページへのリンクから確認できます）
+        </li>
+        <li>
+          各社公式の運行情報:
+          <a href="https://www.jreast.co.jp/train_info/" rel="noopener" target="_blank">JR東日本</a>
+          /
+          <a href="https://traininfo.jr-central.co.jp/" rel="noopener" target="_blank">JR東海</a> /
+          <a href="https://trafficinfo.westjr.co.jp/" rel="noopener" target="_blank">JR西日本</a> /
+          <a href="https://www.jrhokkaido.co.jp/" rel="noopener" target="_blank">JR北海道</a> /
+          <a href="https://www.jr-shikoku.co.jp/" rel="noopener" target="_blank">JR四国</a> /
+          <a href="https://www.jrkyushu.co.jp/" rel="noopener" target="_blank">JR九州</a>
+        </li>
+      </ul>
+      <p>
+        このサイトは個人が運営する非公式のまとめサイトです。表示には取得時点の情報が含まれます。最新・正確な情報と遅延証明書は、各社公式の案内で確認してください。
+      </p>
+    </footer>
+
+    <script src="/common.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

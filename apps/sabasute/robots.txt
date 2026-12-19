@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sabasute.vercel.app/sitemap.xml

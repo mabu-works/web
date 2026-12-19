@@ -1,0 +1,24 @@
+{
+  "name": "mozaya",
+  "version": "2.0.1",
+  "description": "投稿前に画像の見せたくない部分をモザイクやぼかしで隠せる加工ツール",
+  "private": true,
+  "homepage": "https://mozaya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/mozaya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs .",
+    "check": "node ../../scripts/check.mjs mozaya"
+  }
+}

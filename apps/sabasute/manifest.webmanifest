@@ -1,0 +1,33 @@
+{
+  "name": "サーバーステータス",
+  "short_name": "鯖ステ",
+  "id": "/",
+  "lang": "ja",
+  "description": "まぶ鯖・水無瀬組・夜凪鯖で動くBot群の稼働状況",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0b1220",
+  "background_color": "#0b1220",
+  "categories": ["utilities"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "しゅうちゅうや｜集中タイマー",
+  "short_name": "しゅうちゅうや",
+  "id": "/",
+  "lang": "ja",
+  "description": "ポモドーロ式の集中タイマー。集中と休憩を自動で切り替え、今日の実績と直近7日の統計を表示します。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#b34a12",
+  "background_color": "#faf4ef",
+  "categories": ["productivity"],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "shuchuya",
+  "version": "2.0.1",
+  "description": "集中タイマー｜ポモドーロタイマーと集中時間の記録",
+  "private": true,
+  "homepage": "https://shuchuya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/shuchuya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "dev": "node ../../scripts/serve.mjs .",
+    "check": "node ../../scripts/check.mjs shuchuya"
+  }
+}

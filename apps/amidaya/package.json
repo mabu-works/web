@@ -1,0 +1,24 @@
+{
+  "name": "amidaya",
+  "version": "1.1.0",
+  "description": "あみだくじメーカー｜参加者と結果を入れてあみだを自動生成、結果画像で共有",
+  "private": true,
+  "homepage": "https://amidaya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/amidaya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs amidaya",
+    "test": "node --test test/amidaya.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

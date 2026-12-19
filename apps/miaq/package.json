@@ -1,0 +1,24 @@
+{
+  "name": "miaq",
+  "version": "2.0.1",
+  "description": "Make It a Quote Webメーカー｜引用画像ジェネレータ",
+  "private": true,
+  "homepage": "https://miaq.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/miaq"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs miaq",
+    "test": "node --test",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

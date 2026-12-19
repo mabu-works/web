@@ -1,0 +1,24 @@
+{
+  "name": "rimoya",
+  "version": "1.1.0",
+  "description": "画面共有・リモート操作「リモや」｜ブラウザだけでPCの画面を共有し、離れた場所からマウス・キーボードで操作できる",
+  "private": true,
+  "homepage": "https://rimoya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/rimoya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs rimoya",
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

@@ -1,0 +1,9 @@
+test/
+tests/
+windows/
+agent/
+*.md
+.editorconfig
+.prettierrc
+.prettierrc.json
+.prettierignore

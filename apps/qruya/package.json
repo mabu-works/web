@@ -1,0 +1,24 @@
+{
+  "name": "qruya",
+  "version": "2.0.0",
+  "description": "URLやテキストからQRコードを作って保存できるツール",
+  "private": true,
+  "homepage": "https://qruya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/qruya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs qruya",
+    "test": "node --test",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

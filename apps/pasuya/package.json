@@ -1,0 +1,24 @@
+{
+  "name": "pasuya",
+  "version": "1.1.1",
+  "description": "推測されにくいパスワードを端末の中だけで生成するツール",
+  "private": true,
+  "homepage": "https://pasuya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/pasuya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs pasuya",
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

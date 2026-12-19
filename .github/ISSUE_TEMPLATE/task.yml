@@ -1,0 +1,56 @@
+name: Task / Feature
+description: 作業・機能追加
+title: "[Task] "
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: 対象アプリ
+      options:
+        - amidaya
+        - bosai
+        - chibigame
+        - densha
+        - dokukaki
+        - iropare
+        - kakupro
+        - kujiya
+        - miaq
+        - mikuji
+        - mozaya
+        - nazoya
+        - nisetsui
+        - otoya
+        - pasuya
+        - qruya
+        - rimoya
+        - ruletto
+        - sabasute
+        - sekiya
+        - shindanya
+        - shuchuya
+        - taipingu
+        - wadaiya
+        - wakeya
+        - repo全体
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 目的
+    validations:
+      required: true
+  - type: textarea
+    id: work
+    attributes:
+      label: 作業内容
+      description: 箇条書きで書いてください
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了条件
+    validations:
+      required: true

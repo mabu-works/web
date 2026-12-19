@@ -1,0 +1,24 @@
+{
+  "name": "ruletto",
+  "version": "2.0.0",
+  "description": "汎用ルーレットメーカー｜項目を入れて回せるルーレット、設定URL共有対応",
+  "private": true,
+  "homepage": "https://ruletto.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/ruletto"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "dev": "node ../../scripts/serve.mjs .",
+    "check": "node ../../scripts/check.mjs ruletto"
+  }
+}

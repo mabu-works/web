@@ -1,0 +1,127 @@
+[
+  {
+    "name": "amidaya",
+    "description": "あみだくじメーカー｜参加者と結果を入れてあみだを自動生成、結果画像で共有",
+    "homepage": "https://amidaya.vercel.app"
+  },
+  {
+    "name": "bosai",
+    "description": "地震・津波・天気の防災情報サイト（ATLAS連携）",
+    "homepage": "https://bosai.vercel.app"
+  },
+  {
+    "name": "chibigame",
+    "description": "ミニゲーム詰め合わせ｜反射神経・色違い当て・数字記憶",
+    "homepage": "https://chibigame.vercel.app"
+  },
+  {
+    "name": "densha",
+    "description": "電車・新幹線の運行情報サイト｜全国8地域と新幹線の運行状況を一覧表示",
+    "homepage": "https://densha.vercel.app"
+  },
+  {
+    "name": "dokukaki",
+    "description": "PDFや画像の上にペンや文字で書き込めるドキュメント書き込みツール",
+    "homepage": "https://dokukaki.vercel.app"
+  },
+  {
+    "name": "iropare",
+    "description": "画像から色を抽出したり配色を作ったりできるカラーパレットツール",
+    "homepage": "https://iropare.vercel.app"
+  },
+  {
+    "name": "kakupro",
+    "description": "架空プロフィール生成器｜ランダム生成したプロフィールをカード画像に",
+    "homepage": "https://kakupro.vercel.app"
+  },
+  {
+    "name": "kujiya",
+    "description": "参加者リストから複数人をまとめて抽選できるツール",
+    "homepage": "https://kujiya.vercel.app"
+  },
+  {
+    "name": "miaq",
+    "description": "Make It a Quote Webメーカー｜引用画像ジェネレータ",
+    "homepage": "https://miaq.vercel.app"
+  },
+  {
+    "name": "mikuji",
+    "description": "おみくじ｜日替わりの運勢とラッキーアイテム、連続訪問の記録",
+    "homepage": "https://mikuji.vercel.app"
+  },
+  {
+    "name": "mozaya",
+    "description": "投稿前に画像の見せたくない部分をモザイクやぼかしで隠せる加工ツール",
+    "homepage": "https://mozaya.vercel.app"
+  },
+  {
+    "name": "nazoya",
+    "description": "謎解き・暗号メーカー｜暗号化ツールと問題カード作成",
+    "homepage": "https://nazoya.vercel.app"
+  },
+  {
+    "name": "nisetsui",
+    "description": "Fake Tweet Webメーカー｜X風の投稿カード画像をブラウザで作成",
+    "homepage": "https://nisetsui.vercel.app"
+  },
+  {
+    "name": "otoya",
+    "description": "環境音ミキサー｜雨・波・風・焚き火・電車・夜の虫の音をブラウザで合成して重ね掛け",
+    "homepage": "https://otoya.vercel.app"
+  },
+  {
+    "name": "pasuya",
+    "description": "推測されにくいパスワードを端末の中だけで生成するツール",
+    "homepage": "https://pasuya.vercel.app"
+  },
+  {
+    "name": "qruya",
+    "description": "URLやテキストからQRコードを作って保存できるツール",
+    "homepage": "https://qruya.vercel.app"
+  },
+  {
+    "name": "rimoya",
+    "description": "画面共有・リモート操作「リモや」｜ブラウザだけでPCの画面を共有し、離れた場所からマウス・キーボードで操作できる",
+    "homepage": "https://rimoya.vercel.app"
+  },
+  {
+    "name": "ruletto",
+    "description": "汎用ルーレットメーカー｜項目を入れて回せるルーレット、設定URL共有対応",
+    "homepage": "https://ruletto.vercel.app"
+  },
+  {
+    "name": "sabasute",
+    "description": "サーバーステータス｜まぶ鯖Bot群の稼働状況",
+    "homepage": "https://sabasute.vercel.app"
+  },
+  {
+    "name": "sekiya",
+    "description": "座席表に名前をランダムで割り当てる席替えツール",
+    "homepage": "https://sekiya.vercel.app"
+  },
+  {
+    "name": "shindanya",
+    "description": "診断メーカー｜名前で診断、結果カード画像を共有",
+    "homepage": "https://shindanya.vercel.app"
+  },
+  {
+    "name": "shuchuya",
+    "description": "集中タイマー｜ポモドーロタイマーと集中時間の記録",
+    "homepage": "https://shuchuya.vercel.app"
+  },
+  {
+    "name": "taipingu",
+    "description": "日本語タイピングゲーム｜ローマ字入力の速度と正確さを測定",
+    "homepage": "https://taipingu.vercel.app"
+  },
+  {
+    "name": "wadaiya",
+    "description": "話題ガチャ｜雑談の話題109件",
+    "homepage": "https://wadaiya.vercel.app"
+  },
+  {
+    "name": "wakeya",
+    "description": "参加者リストをグループに自動で振り分けるツール",
+    "homepage": "https://wakeya.vercel.app"
+  }
+]

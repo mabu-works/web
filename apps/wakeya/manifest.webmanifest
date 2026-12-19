@@ -1,0 +1,27 @@
+{
+  "name": "わけや｜グループ分けツール",
+  "short_name": "わけや",
+  "id": "/",
+  "lang": "ja",
+  "description": "参加者全員をランダムにグループ分けするツール。グループ数指定・1グループの人数指定の両対応、人数差は最大1人まで",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["utilities"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

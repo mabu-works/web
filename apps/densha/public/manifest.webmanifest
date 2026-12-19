@@ -1,0 +1,33 @@
+{
+  "name": "densha | 電車・新幹線の運行情報",
+  "short_name": "densha",
+  "id": "/",
+  "lang": "ja",
+  "description": "全国の電車・新幹線の運行情報を地域別にまとめて表示する公開サイト",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a2a5e",
+  "background_color": "#f4f6f9",
+  "categories": ["travel", "utilities"],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

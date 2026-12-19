@@ -1,0 +1,565 @@
+/*
+ * ------------------------------------------------------------
+ * 🎨 densha スタイル (v1.1.0 基礎再設計)
+ * 層構成: デザイントークン / ベース / レイアウト / コンポーネント / ページ固有
+ * モバイル優先の1テーマ (ダーク/ライト切替なし) は従来どおり。
+ * ------------------------------------------------------------
+ */
+
+/*
+ * ===================
+ * 🎨 デザイントークン
+ * ===================
+ */
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --text: #1c2733;
+  --muted: #5b6b7c;
+  --line: #dde4ec;
+  --brand: #0a2a5e;
+  --brand-text: #ffffff;
+  --accent: #1155cc;
+  /*
+   * ----------------------------------------------------
+   * チップ背景とのコントラスト 4.5:1 以上に調整 (v1.1.0)
+   * ----------------------------------------------------
+   */
+  --normal: #187a36;
+  --normal-bg: #e6f4ea;
+  --delay: #9a6200;
+  --delay-bg: #fff1d6;
+  --suspended: #b3261e;
+  --suspended-bg: #fdecea;
+  --resumed: #1565c0;
+  --resumed-bg: #e3eefc;
+  --other: #5e35b1;
+  --other-bg: #ede7f6;
+  --unknown: #5b6b7c;
+  --unknown-bg: #eceff3;
+  --radius: 12px;
+  --layout-width: 880px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+}
+
+/*
+ * ==================
+ * 🧱 ベース
+ * ==================
+ */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/*
+ * ==================
+ * 📐 レイアウト
+ * ==================
+ */
+main {
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) 32px;
+}
+
+section.block {
+  margin-top: var(--space-5);
+}
+section.block > h2 {
+  font-size: 16px;
+  margin: 0 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-title {
+  font-size: 18px;
+  margin: 6px 0 0;
+}
+
+/*
+ * ==================
+ * 🧩 コンポーネント
+ * 🧭 ヘッダー
+ * ==================
+ */
+.site-header {
+  background: var(--brand);
+  color: var(--brand-text);
+}
+.header-inner {
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: 14px var(--space-4) 12px;
+}
+.site-header .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--brand-text);
+}
+.site-header .brand:hover {
+  text-decoration: none;
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--brand-text);
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1;
+  flex: none;
+}
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.site-header .tagline {
+  margin: 2px 0 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+.site-header .tagline a {
+  color: var(--brand-text);
+}
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+.header-nav a {
+  color: var(--brand-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/*
+ * ------------------
+ * 🍞 パンくずリスト
+ * ------------------
+ */
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.breadcrumb li + li::before {
+  content: "›";
+  margin-right: 6px;
+}
+.breadcrumb [aria-current] {
+  font-weight: 700;
+  color: var(--text);
+}
+
+/*
+ * ---------------------
+ * 🕐 取得時刻・状態バー
+ * ---------------------
+ */
+.freshness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.freshness .stale-badge {
+  background: var(--delay-bg);
+  color: var(--delay);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-weight: 700;
+}
+.refresh-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text);
+}
+.refresh-btn:active {
+  transform: scale(0.97);
+}
+
+/*
+ * ------------------
+ * 📊 サマリー
+ * ------------------
+ */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: var(--space-2);
+}
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  text-align: center;
+}
+.summary-card .num {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.summary-card .label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/*
+ * ------------------
+ * 🗾 地域カード
+ * ------------------
+ */
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+.region-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  color: var(--text);
+}
+.region-card:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+.region-card .region-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+.region-card .region-counts {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.region-card .region-counts .bad {
+  color: var(--suspended);
+  font-weight: 700;
+}
+.region-card .region-counts .warn {
+  color: var(--delay);
+  font-weight: 700;
+}
+
+/*
+ * -------------------
+ * 🏷️ ステータスチップ
+ * -------------------
+ */
+.chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chip.normal {
+  background: var(--normal-bg);
+  color: var(--normal);
+}
+.chip.delay {
+  background: var(--delay-bg);
+  color: var(--delay);
+}
+.chip.suspended {
+  background: var(--suspended-bg);
+  color: var(--suspended);
+}
+.chip.resumed {
+  background: var(--resumed-bg);
+  color: var(--resumed);
+}
+.chip.other {
+  background: var(--other-bg);
+  color: var(--other);
+}
+.chip.unknown {
+  background: var(--unknown-bg);
+  color: var(--unknown);
+}
+
+/*
+ * ------------------
+ * 🚃 路線リスト
+ * ------------------
+ */
+.line-list {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.line-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+}
+.line-row:first-child {
+  border-top: none;
+}
+.line-row .line-name {
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+}
+.line-row .line-company {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.line-row .ext {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/*
+ * ------------------
+ * ⚠️ 異常路線カード
+ * ------------------
+ */
+.trouble-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--delay);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: var(--space-2);
+}
+.trouble-card.suspended {
+  border-left-color: var(--suspended);
+}
+.trouble-card.other {
+  border-left-color: var(--other);
+}
+.trouble-card.resumed {
+  border-left-color: var(--resumed);
+}
+.trouble-card .tc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.trouble-card .tc-name {
+  font-weight: 700;
+}
+.trouble-card .tc-company {
+  font-size: 11px;
+  color: var(--muted);
+}
+.trouble-card .tc-detail {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.trouble-card .tc-meta {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/*
+ * ------------------
+ * 🏢 会社見出し
+ * ------------------
+ */
+.company-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 16px 0 6px;
+}
+
+/*
+ * ------------------
+ * 🔍 検索・絞り込み
+ * ------------------
+ */
+.search-box {
+  width: 100%;
+  /*
+   * --------------------
+   * iOS の自動ズーム防止
+   * --------------------
+   */
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+}
+.search-results {
+  margin-top: var(--space-2);
+}
+.filter-box {
+  margin-top: var(--space-3);
+}
+.filter-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+  font-size: 13px;
+}
+.filter-row label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  cursor: pointer;
+}
+.count-text {
+  color: var(--muted);
+}
+
+/*
+ * ------------------
+ * 💬 メッセージ
+ * ------------------
+ */
+.message {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.message.error {
+  border-color: var(--suspended);
+  color: var(--suspended);
+}
+
+/*
+ * ------------------
+ * 📎 フッター
+ * ------------------
+ */
+.site-footer {
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: 0 var(--space-3) var(--space-6);
+  font-size: 12px;
+  color: var(--muted);
+}
+.footer-brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.footer-brand .brand-mark {
+  background: var(--brand);
+  color: var(--brand-text);
+}
+.footer-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.footer-desc {
+  margin: 0;
+}
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+}
+.footer-nav a {
+  font-weight: 600;
+}
+.site-footer h2 {
+  font-size: 13px;
+  margin: 0 0 4px;
+  color: var(--text);
+}
+.site-footer ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+.site-footer p {
+  margin: 6px 0;
+}
+
+/*
+ * ===========================================
+ * 📄 ページ固有
+ * 🏠 トップ: サマリーカードの上端に状態色の帯
+ * ===========================================
+ */
+.page-home .summary-card {
+  border-top: 3px solid var(--accent);
+}
+/*
+ * -----------------------------------------
+ * 🗾 地域: ページタイトル下にブランド色の帯
+ * -----------------------------------------
+ */
+.page-region .page-title {
+  border-bottom: 3px solid var(--brand);
+  padding-bottom: 6px;
+}
+.page-region .trouble-card {
+  background: var(--card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh-btn:active {
+    transform: none;
+  }
+}

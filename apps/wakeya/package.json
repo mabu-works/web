@@ -1,0 +1,24 @@
+{
+  "name": "wakeya",
+  "version": "2.0.0",
+  "description": "参加者リストをグループに自動で振り分けるツール",
+  "private": true,
+  "homepage": "https://wakeya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/wakeya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs wakeya",
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

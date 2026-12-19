@@ -1,0 +1,27 @@
+{
+  "name": "おみくじ・今日の運勢",
+  "short_name": "おみくじ",
+  "id": "/",
+  "lang": "ja",
+  "description": "1日1回引けるおみくじ。今日の運勢とラッキーアイテム、連続訪問記録つき。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["entertainment"],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

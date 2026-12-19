@@ -1,0 +1,38 @@
+# Contributing
+
+## 作業の流れ
+
+1. Issueを作成し、対象アプリ、目的、完了条件を書きます。
+2. `main` から `<type>/<app>-<issue-number>-<slug>` 形式のブランチを作ります。複数アプリにまたがる場合は `<type>/repo-<issue-number>-<slug>` とします。
+3. 対象アプリのテストと静的確認を実行します。
+4. Pull Requestを作成し、Issueを `Closes #<number>` でリンクします。
+5. `main` へはRebase and mergeで取り込み、ブランチを削除します。
+
+## コミットメッセージ
+
+Conventional Commits形式で、対象アプリをscopeに書きます。
+
+```text
+feat(amidaya): add result sharing
+fix(bosai): keep stream reconnects bounded
+docs(repo): update deployment guide
+```
+
+## 確認コマンド
+
+```sh
+npm run check:app -- amidaya
+npm run test:app -- amidaya
+```
+
+ルート全体へ影響する変更では `npm run check` と `npm test` を実行します。
+
+## リリース
+
+アプリ単位で版を上げる場合は、対象アプリの `package.json` と `CHANGELOG.md` を更新します。GitタグとGitHub Releaseを使う場合は、衝突を避けるため `<app>-vX.Y.Z` 形式にします。Windows版の実行ファイルは、対象アプリのビルド手順で生成します。
+
+## 注意
+
+- 秘密情報をコミットしないでください。設定は `.env` またはデプロイ先の環境変数へ置きます。
+- localStorageのキーや保存形式を変える場合は、既存データを移行できるようにしてください。
+- Service Workerのキャッシュ対象を変える場合は、キャッシュ名の更新要否を確認してください。

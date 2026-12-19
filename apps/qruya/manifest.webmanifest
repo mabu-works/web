@@ -1,0 +1,27 @@
+{
+  "name": "きゅるや｜QRコードメーカー",
+  "short_name": "きゅるや",
+  "id": "/",
+  "lang": "ja",
+  "description": "テキストやURLからQRコードをブラウザだけで作れるQRコードメーカー。サイズ・色・誤り訂正レベルを選んでPNGでダウンロードできます",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0f766e",
+  "background_color": "#f0fdfa",
+  "categories": ["utilities"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

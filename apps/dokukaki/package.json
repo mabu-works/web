@@ -1,0 +1,24 @@
+{
+  "name": "dokukaki",
+  "version": "1.1.1",
+  "description": "PDFや画像の上にペンや文字で書き込めるドキュメント書き込みツール",
+  "private": true,
+  "homepage": "https://dokukaki.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/dokukaki"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs dokukaki",
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

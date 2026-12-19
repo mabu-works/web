@@ -1,0 +1,24 @@
+{
+  "name": "shindanya",
+  "version": "2.0.1",
+  "description": "診断メーカー｜名前で診断、結果カード画像を共有",
+  "private": true,
+  "homepage": "https://shindanya.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/shindanya"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs shindanya",
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

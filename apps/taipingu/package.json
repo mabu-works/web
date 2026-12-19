@@ -1,0 +1,24 @@
+{
+  "name": "taipingu",
+  "version": "2.0.1",
+  "description": "日本語タイピングゲーム｜ローマ字入力の速度と正確さを測定",
+  "private": true,
+  "homepage": "https://taipingu.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/taipingu"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs taipingu",
+    "test": "node --test tests/*.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

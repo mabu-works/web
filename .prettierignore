@@ -1,0 +1,8 @@
+node_modules/
+apps/*/lib/
+apps/*/fonts/
+apps/densha/test/fixtures/
+apps/*/windows/
+apps/rimoya/agent/
+package-lock.json
+apps/*/package-lock.json

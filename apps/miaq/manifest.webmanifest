@@ -1,0 +1,33 @@
+{
+  "name": "Make It a Quote Webメーカー",
+  "short_name": "MiaQ",
+  "id": "/",
+  "lang": "ja",
+  "description": "アバターとテキストから名言風の引用画像を生成するツール",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0b0b0f",
+  "background_color": "#0b0b0f",
+  "categories": ["entertainment"],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

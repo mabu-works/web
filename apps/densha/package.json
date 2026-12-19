@@ -1,0 +1,24 @@
+{
+  "name": "densha",
+  "version": "1.1.0",
+  "description": "電車・新幹線の運行情報サイト｜全国8地域と新幹線の運行状況を一覧表示",
+  "private": true,
+  "homepage": "https://densha.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/densha"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node ../../scripts/check.mjs densha"
+  }
+}

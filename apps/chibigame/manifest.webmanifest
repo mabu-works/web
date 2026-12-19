@@ -1,0 +1,27 @@
+{
+  "name": "ちびゲーム広場",
+  "short_name": "ちびゲーム",
+  "id": "/",
+  "lang": "ja",
+  "description": "反射神経テスト・色違い当て・数字記憶のミニゲーム詰め合わせ",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["games"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

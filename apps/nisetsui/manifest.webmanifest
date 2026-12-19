@@ -1,0 +1,33 @@
+{
+  "name": "Fake Tweet Webメーカー",
+  "short_name": "Fake Tweet",
+  "id": "/",
+  "lang": "ja",
+  "description": "X（旧Twitter）風の投稿カード画像をブラウザだけで作れるメーカー",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["entertainment"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    }
+  ]
+}

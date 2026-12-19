@@ -1,0 +1,24 @@
+{
+  "name": "nisetsui",
+  "version": "2.0.1",
+  "description": "Fake Tweet Webメーカー｜X風の投稿カード画像をブラウザで作成",
+  "private": true,
+  "homepage": "https://nisetsui.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mabu-works/web.git",
+    "directory": "apps/nisetsui"
+  },
+  "bugs": {
+    "url": "https://github.com/mabu-works/web/issues"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "check": "node ../../scripts/check.mjs nisetsui",
+    "test": "node --test tests/render-core.test.js",
+    "dev": "node ../../scripts/serve.mjs ."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "nazoya｜謎解き・暗号メーカー",
+  "short_name": "nazoya",
+  "id": "/",
+  "lang": "ja",
+  "description": "シーザー暗号・文字反転・あ↔数字変換・モールス信号（カナ）で文章を暗号化／復号し、問題カード画像を作れるツール。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#4338ca",
+  "background_color": "#f4f4fa",
+  "categories": ["entertainment"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

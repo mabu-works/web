@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.apps.outputs.apps }}
+      windows-projects: ${{ steps.apps.outputs.windows-projects }}
+      windows-tests: ${{ steps.apps.outputs.windows-tests }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: apps
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const apps = JSON.parse(fs.readFileSync('apps.json', 'utf8')).map((app) => app.name);
+          const windowsProjects = [];
+          const windowsTests = [];
+          for (const app of apps) {
+            for (const base of [`apps/${app}/windows`, `apps/${app}/agent`]) {
+              if (!fs.existsSync(base)) continue;
+              for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+                if (entry.isFile() && entry.name.endsWith('.csproj')) {
+                  windowsProjects.push(`${base}/${entry.name}`);
+                }
+              }
+              const tests = `${base}/tests`;
+              if (fs.existsSync(tests)) {
+                for (const entry of fs.readdirSync(tests, { withFileTypes: true })) {
+                  if (entry.isFile() && entry.name.endsWith('.csproj')) {
+                    windowsTests.push(`${tests}/${entry.name}`);
+                  }
+                }
+              }
+            }
+          }
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, `apps=${JSON.stringify(apps)}\n`);
+          fs.appendFileSync(out, `windows-projects=${JSON.stringify(windowsProjects)}\n`);
+          fs.appendFileSync(out, `windows-tests=${JSON.stringify(windowsTests)}\n`);
+          NODE
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm run test:scripts
+
+  test:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.prepare.outputs.apps) }}
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: ${{ matrix.app == 'bosai' && 'npm' || '' }}
+          cache-dependency-path: apps/bosai/package-lock.json
+      - name: Install locked dependencies
+        if: hashFiles(format('apps/{0}/package-lock.json', matrix.app)) != ''
+        run: npm ci
+      - run: npm test
+
+  windows-build:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.prepare.outputs.windows-projects) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build "${{ matrix.project }}" -c Release
+
+  windows-test:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.prepare.outputs.windows-tests) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --project "${{ matrix.project }}" -c Release

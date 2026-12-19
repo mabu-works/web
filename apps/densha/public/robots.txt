@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://densha.vercel.app/sitemap.xml

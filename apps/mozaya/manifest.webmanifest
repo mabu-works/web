@@ -1,0 +1,27 @@
+{
+  "name": "もざや｜画像モザイク・ぼかしツール",
+  "short_name": "もざや",
+  "id": "/",
+  "lang": "ja",
+  "description": "画像にモザイクやぼかしをかけられるブラウザ完結型ツール。ファイルは端末の外に出ません。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0a0f1c",
+  "background_color": "#0a0f1c",
+  "categories": ["utilities"],
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
