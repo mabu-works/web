@@ -1,7 +1,7 @@
 # Contributing
 
 This project follows the unified development workflow shared across the
-maintainer's repositories (adopted from aegis-app/aegis-bot).
+maintainer's repositories.
 
 ## Development workflow
 
