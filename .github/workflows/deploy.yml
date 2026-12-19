@@ -1,0 +1,101 @@
+# ------------------
+# 本番デプロイ
+# ------------------
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "デプロイするアプリ名（all で全件）"
+        required: true
+        default: "all"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ------------------
+  # 変更されたアプリの検出
+  # ------------------
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      apps: ${{ steps.detect.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: detect
+        shell: bash
+        env:
+          INPUT_APP: ${{ inputs.app }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          all=$(node -e "console.log(Object.keys(require('./vercel-projects.json').projects).join(' '))")
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "$INPUT_APP" = "all" ]; then
+              selected="$all"
+            else
+              selected="$INPUT_APP"
+            fi
+          else
+            if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
+              selected="$all"
+            else
+              changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- apps/ | cut -d/ -f2 | sort -u)
+              selected=""
+              for app in $changed; do
+                case " $all " in
+                  *" $app "*) selected="$selected $app" ;;
+                esac
+              done
+            fi
+          fi
+          json=$(printf '%s\n' $selected | grep -v '^$' | jq -R . | jq -sc . || echo '[]')
+          if [ -z "$(echo "$selected" | tr -d ' ')" ]; then json='[]'; fi
+          echo "apps=$json" >> "$GITHUB_OUTPUT"
+          echo "対象: $json"
+
+  # ------------------
+  # Vercel へのデプロイ
+  # ------------------
+  deploy:
+    needs: detect
+    if: needs.detect.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.detect.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Vercel CLI の導入
+        run: npm install --global vercel@latest
+      - name: 本番デプロイ
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          APP: ${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          export VERCEL_ORG_ID=$(node -e "console.log(require('./vercel-projects.json').orgId)")
+          export VERCEL_PROJECT_ID=$(node -e "console.log(require('./vercel-projects.json').projects[process.env.APP])")
+          cd "apps/$APP"
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
