@@ -1,16 +1,12 @@
 "use strict";
-// ============================================================
-// ⌨️ タイピング道場 typing-core.js
+// 📌 ⌨️ タイピング道場 typing-core.js
 // ローマ字判定・お題文・スコア計算の純ロジック（DOM 非依存）。
 // ブラウザでは window.TypingCore、Node では module.exports として使う。
 // 判定は「かなユニットごとの候補表」を使った DFS マッチで、
 // 表記ゆれ（shi/si 等）と「ん」の n/nn 両対応を許容する。
-// ============================================================
 
-// -----------------------------------------------------
 // 🔤 かな → ローマ字候補表
 // 先頭が標準表記（canonical）で、残りは許容する別表記。
-// -----------------------------------------------------
 const KANA_ROMAJI = {
   あ: ["a"],
   い: ["i"],
@@ -94,9 +90,7 @@ const KANA_ROMAJI = {
   ー: ["-"],
 };
 
-// -------------------------------
 // 🔤 拗音など（2文字で1ユニット）
-// -------------------------------
 const DIGRAPH_ROMAJI = {
   きゃ: ["kya"],
   きゅ: ["kyu"],
@@ -145,20 +139,14 @@ const DIGRAPH_ROMAJI = {
   でぃ: ["dhi"],
 };
 
-// -----------------------------------
 // 🔤 促音「っ」単体（文末など）の候補
-// -----------------------------------
 const SOKUON_SOLO = ["xtu", "ltu", "xtsu", "ltsu"];
 
-// ---------------------------------------------------
 // 🔤 子音として重ね打ちできる文字（促音の判定に使う）
-// ---------------------------------------------------
 const DOUBLABLE = /[bcdfghjklmpqrstvwxyz]/;
 
-// ------------------------------------------------------------
 // 📝 お題文（ひらがなのみ・34文）
 // 内容データとして旧版から引き継ぎ、件数と内容はテストで固定する。
-// ------------------------------------------------------------
 const SENTENCES = [
   "あさごはんはたまごとぱん",
   "きょうはいいてんきですね",
@@ -196,12 +184,10 @@ const SENTENCES = [
   "にっぽんのしきはうつくしい",
 ];
 
-// ------------------------------------------------------------
 // 🔤 ひらがな文を「かなユニット」の配列に分解する
 // ユニット: { kana: "きゃ", options: ["kya"], canonical: "kya" }
 // 「っ」は次のユニットと合体させ、子音を重ねた候補を作る。
 // 対応表にない文字はスキップする。
-// ------------------------------------------------------------
 function tokenize(sentence) {
   const units = [];
   let i = 0;
@@ -224,9 +210,7 @@ function tokenize(sentence) {
       i += 1;
     } else {
       i += 1;
-      // --------------------
-      // 未対応文字はスキップ
-      // --------------------
+      // 📌 未対応文字はスキップ
       continue;
     }
     if (pendingSokuon) {
@@ -249,24 +233,18 @@ function tokenize(sentence) {
   return units;
 }
 
-// ------------------------------------------------------------
 // 🔍 進み具合の比較：完了ユニット数が多い方、次に部分一致が長い方が良い
-// ------------------------------------------------------------
 function isBetterProgress(a, b) {
   if (a.unitsDone !== b.unitsDone) return a.unitsDone > b.unitsDone;
   return a.partial > b.partial;
 }
 
-// ------------------------------------------------------------
 // 🔍 入力済みローマ字 typed が units のどこまで進んだかを DFS で判定する
 // 戻り値: { unitsDone, partial, consumed, complete, valid }
 // valid=false は「どの候補でもこの typed にはなり得ない」＝タイプミス。
-// ------------------------------------------------------------
 function matchProgress(units, typed) {
   let best = { unitsDone: 0, partial: 0, consumed: 0, complete: false };
-  // ------------------------------------
   // 🧮 スタック：[unitIndex, typedIndex]
-  // ------------------------------------
   const stack = [[0, 0]];
   while (stack.length) {
     const [ui, ti] = stack.pop();
@@ -292,9 +270,7 @@ function matchProgress(units, typed) {
         if (isBetterProgress(cand, best)) best = cand;
       }
     }
-    // -------------------------------------------------------
     // 🔍 typed をすべて消費しきった位置（部分一致なし）も候補
-    // -------------------------------------------------------
     if (ti === typed.length) {
       const cand = { unitsDone: ui, partial: 0, consumed: ti, complete: false };
       if (isBetterProgress(cand, best)) best = cand;
@@ -304,51 +280,37 @@ function matchProgress(units, typed) {
   return best;
 }
 
-// ------------------
 // 📊 スコア計算
-// ------------------
 
-// -----------------------------------------------------
 // 📈 正確率（小数第1位まで）。打鍵数が 0 のときは 100。
-// -----------------------------------------------------
 function accuracy(correct, keys) {
   return keys === 0 ? 100 : Math.round((correct / keys) * 1000) / 10;
 }
 
-// -------------------------
 // 🔤 CPM（1分あたり文字数）
-// -------------------------
 function cpm(correct, elapsedSec) {
   const minutes = elapsedSec / 60;
   return minutes > 0 ? Math.round(correct / minutes) : 0;
 }
 
-// --------------------------------------------
 // 🔤 WPM（1単語 = 5文字の慣例で CPM から換算）
-// --------------------------------------------
 function wpm(cpmValue) {
   return Math.round(cpmValue / 5);
 }
 
-// ------------------------------------------------------------
 // 🎛️ モード別スコア：60秒は「正打数 × 正確率」、タイムアタックは CPM
-// ------------------------------------------------------------
 function scoreFor(mode, correct, acc, cpmValue) {
   return mode === "60" ? Math.round(correct * (acc / 100)) : cpmValue;
 }
 
-// -------------------------------------------
 // 👀 HUD 用の正確率表示（末尾の .0 を落とす）
-// -------------------------------------------
 function formatAccuracy(acc) {
   return acc.toFixed(1).replace(/\.0$/, "");
 }
 
-// ------------------------------------------------------------
 // 🏆 ベストスコアの保存形式
 // localStorage のキーと JSON 形式は旧版と同一（既存ユーザーの記録を引き継ぐ）。
 // 60秒: { score, cpm, acc, date } / タイムアタック: { time, cpm, acc, date }
-// ------------------------------------------------------------
 const BEST_KEY_60 = "taipingu_best_60";
 const BEST_KEY_TA = "taipingu_best_ta";
 const THEME_KEY = "taipingu-theme";
@@ -357,9 +319,7 @@ function isFiniteNumber(v) {
   return typeof v === "number" && Number.isFinite(v);
 }
 
-// ------------------------------------------------------------
 // 💾 保存済み JSON 文字列を検証して取り出す（壊れていたら null）
-// ------------------------------------------------------------
 function parseBest60(json) {
   const e = parseJsonOrNull(json);
   if (!e || !isFiniteNumber(e.score) || !isFiniteNumber(e.cpm) || !isFiniteNumber(e.acc))
@@ -382,9 +342,7 @@ function parseJsonOrNull(json) {
   }
 }
 
-// ------------------------------------------------------------
 // 🏆 ベスト表示の文字列（記録なしは呼び出し側で出し分けるため null を返す）
-// ------------------------------------------------------------
 function formatBest60(entry) {
   return entry ? `${entry.score} 点（${entry.cpm} CPM / 正確率 ${entry.acc}%）` : null;
 }
@@ -392,9 +350,7 @@ function formatBestTa(entry) {
   return entry ? `${entry.time.toFixed(1)} 秒（${entry.cpm} CPM / 正確率 ${entry.acc}%）` : null;
 }
 
-// ------------------
 // 📦 公開
-// ------------------
 const TypingCore = {
   KANA_ROMAJI,
   DIGRAPH_ROMAJI,

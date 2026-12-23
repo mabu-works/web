@@ -23,9 +23,7 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
     <!--
-    ---------------------------------------------------
     🌙 保存済みテーマを描画前に反映する（チラつき防止）
-    ---------------------------------------------------
     -->
     <script>
       try {
@@ -34,9 +32,7 @@
           document.documentElement.setAttribute("data-theme", savedTheme);
         }
       } catch (e) {
-        // -------------------------------------------------
         // 🌙 テーマ保存が使えない環境ではダークを既定にする
-        // -------------------------------------------------
       }
     </script>
     <link rel="stylesheet" href="style.css" />
@@ -104,9 +100,7 @@
         </header>
 
         <!--
-        ------------------
         🎲 おみくじを引く
-        ------------------
         -->
         <section class="card draw-card" id="draw" aria-labelledby="drawTitle">
           <h2 class="visually-hidden" id="drawTitle">おみくじを引く</h2>
@@ -129,9 +123,7 @@
         </section>
 
         <!--
-        ------------------
         🎉 結果表示
-        ------------------
         -->
         <section class="card result-card" id="resultCard" aria-labelledby="resultTitle" hidden>
           <h2 class="visually-hidden" id="resultTitle">今日の運勢の結果</h2>
@@ -174,9 +166,7 @@
         </section>
 
         <!--
-        ------------------
         📜 引いた履歴
-        ------------------
         -->
         <section class="card" id="history" aria-labelledby="historyTitle">
           <h2 class="section-title" id="historyTitle">引いた履歴</h2>
@@ -185,9 +175,7 @@
         </section>
 
         <!--
-        ----------------------------
         🎨 結果カード描画用の Canvas
-        ----------------------------
         -->
         <canvas id="cardCanvas" width="1200" height="630" hidden></canvas>
       </div>
@@ -209,9 +197,7 @@
 
     <script src="app.js"></script>
     <!--
-    ----------------------------------------
     📦 Service Worker 登録（オフライン対応）
-    ----------------------------------------
     -->
     <script>
       if ("serviceWorker" in navigator) {

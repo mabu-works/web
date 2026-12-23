@@ -1,14 +1,10 @@
 "use strict";
-// ============================================================
 // 🖥️ サーバーステータス公開ページ — 純粋ロジック
 // status.json のデータを「表示用の文字列・集計結果」に変換する部分だけを集めた、
 // DOM に触れないモジュール。ブラウザでは app.js の前に読み込まれてグローバルを共有し、
 // Node では require して単体テストから使う。
-// ============================================================
 
-// ------------------------------------------------
 // 🎨 ステータス値 → ドットのクラス名と日本語ラベル
-// ------------------------------------------------
 var STATUS_META = {
   online: { dot: "dot-online", label: "稼働中" },
   down: { dot: "dot-down", label: "停止中" },
@@ -17,9 +13,7 @@ var STATUS_META = {
   unknown: { dot: "dot-unknown", label: "不明" },
 };
 
-// ------------------------------------------------------------
 // 🌐 Webサービスのチップ表示で使うカテゴリ（この順でグループ表示する）
-// ------------------------------------------------------------
 var WEB_CATS = [
   { key: "portfolio", label: "ポートフォリオ" },
   { key: "kurashi", label: "くらし・実用" },
@@ -29,9 +23,7 @@ var WEB_CATS = [
   { key: "other", label: "その他" },
 ];
 
-// ------------------------------------------
 // ❓ 未知のステータス値は unknown として扱う
-// ------------------------------------------
 function statusMeta(status) {
   return STATUS_META[status] || STATUS_META.unknown;
 }
@@ -40,10 +32,8 @@ function isKnownStatus(status) {
   return Object.prototype.hasOwnProperty.call(STATUS_META, status);
 }
 
-// ------------------------------------------------------------
 // 🕐 ISO日時文字列を日本時間の表示文字列にする（解釈できなければ空文字）
 // withYear=true: 「2026/11/25 17:45」、false: 「11/25 17:45」
-// ------------------------------------------------------------
 function formatDateTime(iso, withYear) {
   if (!iso) return "";
   var d = new Date(iso);
@@ -59,9 +49,7 @@ function formatDateTime(iso, withYear) {
   return d.toLocaleString("ja-JP", opts);
 }
 
-// ------------------------------------------------------------
 // 📶 Ping表示: 数値なら「12ms」、ロス率があれば「12ms（ロス 0%）」
-// ------------------------------------------------------------
 function formatPing(msValue, loss) {
   if (typeof msValue !== "number") return null;
   var text = msValue + "ms";
@@ -69,9 +57,7 @@ function formatPing(msValue, loss) {
   return text;
 }
 
-// ------------------------------------------------------------
 // 🧮 メトリクス1件分を [ラベル, 表示値] にする。値が無ければ null
-// ------------------------------------------------------------
 function metricMemory(m) {
   if (typeof m.memoryUsedMb !== "number" || typeof m.memoryTotalMb !== "number") return null;
   var text = m.memoryUsedMb + "MB / " + m.memoryTotalMb + "MB";
@@ -102,12 +88,10 @@ function metricLogSize(m) {
   return "pm2ログ " + (m.pm2LogSize || "-") + " / /var/log " + (m.varLogSize || "-");
 }
 
-// ------------------------------------------------------------
 // 📋 サーバーのメトリクスを表示行の配列にする（値のある項目だけ、表示順は固定）
 // 📊 使用率バー（CPU / メモリ / ディスク）の元データを作る
 // percent は 0〜100 に丸め、小数1桁。値が無い項目は省く。
 // level: 80以上=down / 60以上=warn / それ未満=ok
-// ------------------------------------------------------------
 function usageSummary(m) {
   if (!m || typeof m !== "object") return [];
   function item(label, percent) {
@@ -151,9 +135,7 @@ function buildMetricRows(m) {
   });
 }
 
-// ---------------------------------------------------
 // 🌐 公式サイト行の表示文字列（site が無ければ null）
-// ---------------------------------------------------
 function siteLineText(site) {
   if (!site) return null;
   var text = (site.name || "公式サイト") + ": " + statusMeta(site.status).label;
@@ -165,9 +147,7 @@ function siteLineText(site) {
   return text;
 }
 
-// --------------------------------
 // 🧮 サーバーとBotの稼働数を数える
-// --------------------------------
 function summarizeServers(servers) {
   var list = servers || [];
   var result = { serverOnline: 0, serverTotal: list.length, botOnline: 0, botTotal: 0 };
@@ -181,9 +161,7 @@ function summarizeServers(servers) {
   return result;
 }
 
-// -------------------------------------------------------
 // 🧮 Webサービスの応答数を数える（items が無ければ null）
-// -------------------------------------------------------
 function summarizeWeb(items) {
   if (!items || !items.length) return null;
   var online = items.filter(function (s) {
@@ -192,9 +170,7 @@ function summarizeWeb(items) {
   return { online: online, total: items.length };
 }
 
-// ------------------------------------------------------------
 // 🏷️ Webサービスをカテゴリ別にグループ化する（空のカテゴリは含めない）
-// ------------------------------------------------------------
 function groupWebItems(items) {
   var byCat = {};
   (items || []).forEach(function (svc) {
@@ -211,10 +187,8 @@ function groupWebItems(items) {
   return groups;
 }
 
-// ------------------------------------------------------------
 // ✅ status.json の形を検証し、問題点の文字列配列を返す（問題なければ空配列）
 // 手動更新されるデータファイルなので、壊れたまま公開されないようテストと共に使う。
-// ------------------------------------------------------------
 function validateStatusData(data) {
   var problems = [];
   function bad(msg) {
@@ -299,9 +273,7 @@ function validateStatusData(data) {
   return problems;
 }
 
-// ------------------------------------------------------------
 // 📦 Node（テスト）から使えるようにエクスポートする（ブラウザでは無視される）
-// ------------------------------------------------------------
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     STATUS_META: STATUS_META,

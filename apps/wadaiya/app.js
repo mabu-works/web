@@ -1,48 +1,30 @@
 "use strict";
-// ============================================================
 // 🎰 話題ガチャ - 画面の動作
 // 話題データは topics.js（TOPIC_BANK）、純粋な計算は gacha-core.js
 // （GachaCore）にあり、このファイルは DOM とのつなぎ込みだけを行う。
-// ============================================================
 
-// ------------------
 // 📌 定数
-// ------------------
 const TOPICS = TOPIC_BANK;
 const ALL = GachaCore.ALL;
 const FAV_KEY = "wadai-gacha-favorites-v1";
 const THEME_KEY = "wadaiya-theme";
-// --------------------
-// シャッフル演出の長さ
-// --------------------
+// 📌 シャッフル演出の長さ
 const SPIN_MS = 900;
-// ----------------------------
-// シャッフル演出の切り替え間隔
-// ----------------------------
+// 📌 シャッフル演出の切り替え間隔
 const SPIN_STEP = 70;
 
-// ------------------
 // 📊 状態
-// ------------------
 let selectedCategory = ALL;
-// ---------------------------------
-// 現在表示中の話題 {category, text}
-// ---------------------------------
+// 🎨 現在表示中の話題 {category, text}
 let current = null;
-// ----------------------------------------
-// 直前に引いた話題の文（連続重複の回避用）
-// ----------------------------------------
+// 📌 直前に引いた話題の文（連続重複の回避用）
 let lastText = null;
-// --------------------------------------
-// このセッションで引いた履歴（新しい順）
-// --------------------------------------
+// 📝 このセッションで引いた履歴（新しい順）
 let history = [];
 let favorites = loadFavorites();
 let spinning = false;
 
-// ------------------
 // 🧩 DOM 要素
-// ------------------
 const $ = (id) => document.getElementById(id);
 const els = {
   chips: $("categoryChips"),
@@ -69,10 +51,8 @@ const els = {
   favCount: $("favCount"),
 };
 
-// ---------------------------------------------------------
 // ⭐ お気に入りの読み書き（localStorage）
 // 💾 保存済みお気に入りを読み込む（実在する話題だけを残す）
-// ---------------------------------------------------------
 function loadFavorites() {
   try {
     const raw = localStorage.getItem(FAV_KEY);
@@ -82,29 +62,21 @@ function loadFavorites() {
     return [];
   }
 }
-// -----------------------------------------------------------
 // 💾 お気に入りを保存する（保存できない環境でも動作は続ける）
-// -----------------------------------------------------------
 function saveFavorites() {
   try {
     localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
   } catch (e) {
-    // -----------------------
     // 💾 保存不可でも動作継続
-    // -----------------------
   }
 }
 
-// ------------------
 // 🎲 抽選対象
-// ------------------
 function getPool() {
   return GachaCore.poolFor(TOPICS, selectedCategory);
 }
 
-// ------------------
 // 📌 トースト
-// ------------------
 function showToast(msg) {
   els.toast.textContent = msg;
   window.clearTimeout(showToast._t);
@@ -113,9 +85,7 @@ function showToast(msg) {
   }, 2600);
 }
 
-// ------------------
 // 🗂️ カテゴリチップ
-// ------------------
 function renderChips() {
   els.chips.innerHTML = "";
   const counts = GachaCore.countByCategory(TOPICS);
@@ -141,9 +111,7 @@ function renderChips() {
   }
 }
 
-// -------------------
 // 📊 統計と件数バッジ
-// -------------------
 function updateStats() {
   const stats = GachaCore.computeStats(TOPICS, getPool(), history);
   els.statTotal.textContent = String(stats.total);
@@ -154,9 +122,7 @@ function updateStats() {
   els.favCount.textContent = String(favorites.length);
 }
 
-// -------------------------
 // 📊 アクションボタンの状態
-// -------------------------
 function updateActions() {
   const has = !!current;
   els.copyBtn.disabled = !has;
@@ -175,26 +141,20 @@ function updateActions() {
   }
 }
 
-// -------------------
 // 💬 話題カードの表示
-// -------------------
 function displayTopic(topic, count) {
   current = topic;
   els.category.textContent = topic.category;
   els.text.textContent = topic.text;
   els.meta.textContent = count ? "通算 " + count + " 回目に引いた話題" : "";
   els.card.classList.remove("pop");
-  // ----------------------------
-  // アニメーションを再発火させる
-  // ----------------------------
+  // 📌 アニメーションを再発火させる
   void els.card.offsetWidth;
   els.card.classList.add("pop");
   updateActions();
 }
 
-// -----------------------------------
 // 🎰 ガチャ本体（シャッフル演出つき）
-// -----------------------------------
 function spin() {
   if (spinning) return;
   const pool = getPool();
@@ -202,9 +162,7 @@ function spin() {
     showToast("対象の話題がありません");
     return;
   }
-  // -----------------------------------------------
   // 💬 当たりは先に決める（直前と同じ話題は避ける）
-  // -----------------------------------------------
   const finalTopic = GachaCore.drawTopic(pool, lastText);
 
   spinning = true;
@@ -232,10 +190,8 @@ function spin() {
   }, SPIN_STEP);
 }
 
-// ------------------------------------------------------------
 // 📜 履歴・お気に入りの一覧
 // 📋 一覧の1行を作る（クリックでカードに表示、お気に入り一覧では解除ボタン付き）
-// ------------------------------------------------------------
 function makeListItem(topic, isFavList) {
   const li = document.createElement("li");
   const main = document.createElement("div");
@@ -272,9 +228,7 @@ function makeListItem(topic, isFavList) {
   return li;
 }
 
-// ---------------------
 // 📜 履歴一覧を描画する
-// ---------------------
 function renderHistory() {
   els.historyList.innerHTML = "";
   els.historyEmpty.style.display = history.length ? "none" : "";
@@ -283,9 +237,7 @@ function renderHistory() {
   }
 }
 
-// ---------------------------
 // ⭐ お気に入り一覧を描画する
-// ---------------------------
 function renderFavorites() {
   els.favList.innerHTML = "";
   els.favEmpty.style.display = favorites.length ? "none" : "";
@@ -296,9 +248,7 @@ function renderFavorites() {
   updateActions();
 }
 
-// ------------------
 // 📌 イベント
-// ------------------
 els.gachaBtn.addEventListener("click", spin);
 
 els.copyBtn.addEventListener("click", async () => {
@@ -308,9 +258,7 @@ els.copyBtn.addEventListener("click", async () => {
     await navigator.clipboard.writeText(text);
     showToast("コピーしました");
   } catch (e) {
-    // ---------------------------------------------------
     // ⚠️ Clipboard API が使えない環境向けのフォールバック
-    // ---------------------------------------------------
     const ta = document.createElement("textarea");
     ta.value = text;
     document.body.appendChild(ta);
@@ -353,10 +301,8 @@ $("clearFavBtn").addEventListener("click", () => {
   showToast("お気に入りを全部外しました");
 });
 
-// -----------------------------------------------------------
 // 🌙 テーマ（ダーク既定＋ライト切り替え、選択を保存）
 // アイコンの出し分けは style.css の data-theme セレクタが行う
-// -----------------------------------------------------------
 (function initTheme() {
   const root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -380,17 +326,13 @@ $("clearFavBtn").addEventListener("click", () => {
       try {
         localStorage.setItem(THEME_KEY, next);
       } catch (e) {
-        // -------------------------------------
         // 💾 保存できなくても切り替え自体は有効
-        // -------------------------------------
       }
     });
   }
 })();
 
-// ------------------
 // 🚀 初期化
-// ------------------
 renderChips();
 renderHistory();
 renderFavorites();

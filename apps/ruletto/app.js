@@ -1,31 +1,21 @@
 "use strict";
 
-// ============================================================
 // 🎡 ルレット 本体（画面とホイール描画・回転の制御）
 // 純粋な計算は js/wheel-core.js（RulettoCore）に寄せ、ここは
 // DOM の読み書きと Canvas 描画、アニメーション駆動に専念する。
-// ============================================================
 
 const Core = RulettoCore;
 
-// ==================
 // 📊 状態
-// ==================
 let items = Core.DEFAULT_ITEMS.slice();
-// -----------------------------------------------------
-// 現在の回転角（ラジアン。0 = 第 1 項目が真上から開始）
-// -----------------------------------------------------
+// 🚀 現在の回転角（ラジアン。0 = 第 1 項目が真上から開始）
 let rotation = 0;
 let spinning = false;
 let lastResult = null;
-// -------------------------------------
-// {label, time: Date}、新しいものが先頭
-// -------------------------------------
+// 📌 {label, time: Date}、新しいものが先頭
 let history = [];
 
-// ==================
 // 🧩 DOM
-// ==================
 const $ = (id) => document.getElementById(id);
 const canvas = $("wheelCanvas");
 const ctx = canvas.getContext("2d");
@@ -41,9 +31,7 @@ const printItemsList = $("printItemsList");
 const printResult = $("printResult");
 const dataMsg = $("dataMsg");
 
-// ==================
 // 🎨 ホイール描画
-// ==================
 function drawWheel() {
   const size = canvas.width;
   const cx = size / 2;
@@ -74,9 +62,7 @@ function drawWheel() {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // -----------------------------------------------------
     // 🏷️ ラベルは区画の中央方向へ回して、半径方向に沿わせる
-    // -----------------------------------------------------
     const mid = start + seg / 2;
     ctx.save();
     ctx.translate(cx, cy);
@@ -89,9 +75,7 @@ function drawWheel() {
     ctx.restore();
   }
 
-  // ---------------------------------------------------
   // ⭕ 中心円（押せる場所の目印に「回す」の文字を置く）
-  // ---------------------------------------------------
   ctx.beginPath();
   ctx.arc(cx, cy, radius * 0.16, 0, Core.TAU);
   ctx.fillStyle = "#fff";
@@ -104,9 +88,7 @@ function drawWheel() {
   ctx.textBaseline = "middle";
   ctx.fillText("回す", cx, cy);
 
-  // -----------------------------------
   // 🔻 真上のポインタ（当選区画の目印）
-  // -----------------------------------
   ctx.beginPath();
   ctx.moveTo(cx - 16, 2);
   ctx.lineTo(cx + 16, 2);
@@ -116,9 +98,7 @@ function drawWheel() {
   ctx.fill();
 }
 
-// =====================
 // 🔄 回転アニメーション
-// =====================
 function spin() {
   if (spinning) return;
   if (items.length < 2) {
@@ -168,19 +148,15 @@ function finishSpin() {
 spinBtn.addEventListener("click", spin);
 canvas.addEventListener("click", spin);
 
-// ============================================================
 // 💾 自動保存（localStorage、キー: ruletto-data）
 // 項目・最後の結果・履歴を入力のたびに保存し、再訪時に復元する。
 // テーマ保存のキー（ruletto-theme）とは分けてある。
 // 復元の優先順位は 共有リンク（URL ハッシュ）＞ 自動保存データ。
-// ============================================================
 function saveData() {
   try {
     localStorage.setItem(Core.DATA_KEY, Core.serializeSavedData(items, lastResult, history));
   } catch (err) {
-    // -----------------------------------------
     // 💾 保存できない環境では自動保存なしで動く
-    // -----------------------------------------
   }
 }
 
@@ -189,9 +165,7 @@ function loadData() {
   try {
     raw = localStorage.getItem(Core.DATA_KEY);
   } catch (err) {
-    // ---------------------------------
     // ⚠️ 読めない環境では初期項目で開く
-    // ---------------------------------
   }
   if (!raw) return false;
   const data = Core.parseSavedData(raw, new Date());
@@ -202,9 +176,7 @@ function loadData() {
   return true;
 }
 
-// =====================================================
 // 🖨️ 印刷用エリア（項目一覧と当選結果だけを紙面に出す）
-// =====================================================
 function renderPrintArea() {
   if (!printItemsList || !printResult) return;
   printItemsList.innerHTML = "";
@@ -222,16 +194,12 @@ if (printBtn) {
     try {
       window.print();
     } catch (err) {
-      // ---------------------------------
       // 🖨️ 印刷できない環境では何もしない
-      // ---------------------------------
     }
   });
 }
 
-// ==================
 // 📜 履歴
-// ==================
 function renderHistory() {
   const list = $("historyList");
   list.innerHTML = "";
@@ -251,9 +219,7 @@ function renderHistory() {
   $("historyEmpty").style.display = history.length ? "none" : "";
 }
 
-// ==================
 // ✏️ 項目編集
-// ==================
 function renderItems() {
   itemsList.innerHTML = "";
   items.forEach((value, i) => {
@@ -322,16 +288,12 @@ $("applyBulkBtn").addEventListener("click", () => {
   saveData();
 });
 
-// =============================
 // 🧹 保存データの消去（初期化）
-// =============================
 $("clearDataBtn").addEventListener("click", () => {
   try {
     localStorage.removeItem(Core.DATA_KEY);
   } catch (err) {
-    // -------------------------------
     // 🚀 消せない環境でも初期化は行う
-    // -------------------------------
   }
   items = Core.DEFAULT_ITEMS.slice();
   lastResult = null;
@@ -345,9 +307,7 @@ $("clearDataBtn").addEventListener("click", () => {
   if (dataMsg) dataMsg.textContent = "保存データを消去し、初期項目に戻しました。";
 });
 
-// ==================
 // 🎁 プリセット
-// ==================
 document.querySelectorAll(".preset-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const preset = Core.PRESETS[btn.dataset.preset];
@@ -363,9 +323,7 @@ document.querySelectorAll(".preset-btn").forEach((btn) => {
   });
 });
 
-// ==================
 // 📋 結果コピー
-// ==================
 copyResultBtn.addEventListener("click", async () => {
   if (!lastResult) return;
   const text = "ルーレットの結果：" + lastResult;
@@ -377,9 +335,7 @@ copyResultBtn.addEventListener("click", async () => {
   }
 });
 
-// =============================
 // 🔗 共有リンク（URL ハッシュ）
-// =============================
 $("shareBtn").addEventListener("click", async () => {
   const url = location.origin + location.pathname + "#" + Core.encodeShareHash(items);
   try {
@@ -390,9 +346,7 @@ $("shareBtn").addEventListener("click", async () => {
   }
 });
 
-// ==================
 // 🚀 初期化
-// ==================
 let restoredFromHash = false;
 if (location.hash.length > 1) {
   const shared = Core.decodeShareHash(location.hash.slice(1));
@@ -411,9 +365,7 @@ syncBulk();
 renderHistory();
 renderPrintArea();
 
-// ============================================================
 // 🌙 テーマ切り替え（見た目のみ。ルーレットの動作には影響しない）
-// ============================================================
 (function initTheme() {
   const root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -442,9 +394,7 @@ renderPrintArea();
       try {
         localStorage.setItem(Core.THEME_KEY, next);
       } catch (err) {
-        // ---------------------------------
         // 💾 保存できなくても切り替えは有効
-        // ---------------------------------
       }
     });
   }

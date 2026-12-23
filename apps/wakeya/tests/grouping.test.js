@@ -1,8 +1,6 @@
 "use strict";
 
-// ------------------------------------------------------
 // 🧪 わけやの純粋ロジックのテスト（node:test、依存なし）
-// ------------------------------------------------------
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
@@ -18,9 +16,7 @@ const {
   parseSavedState,
 } = require("../app.js");
 
-// ---------------------------------------------
 // 🎲 決定的な乱数（mulberry32）— テストの再現用
-// ---------------------------------------------
 function seededRandom(seed) {
   let a = seed >>> 0;
   return function () {
@@ -44,9 +40,7 @@ function countBy(list) {
   return map;
 }
 
-// ====================
 // 📝 parseParticipants
-// ====================
 test("parseParticipants: 空行を無視し前後の空白を取り除く", () => {
   assert.deepEqual(parseParticipants(" 田中 \n\n佐藤\n  \n鈴木"), ["田中", "佐藤", "鈴木"]);
 });
@@ -64,9 +58,7 @@ test("parseParticipants: 空文字列は空リスト", () => {
   assert.deepEqual(parseParticipants("\n\n"), []);
 });
 
-// ==================
 // 🔀 shuffleList
-// ==================
 test("shuffleList: 元の配列を変更せず、全要素をちょうど1回ずつ含む", () => {
   const input = names(20);
   const before = input.slice();
@@ -81,18 +73,14 @@ test("shuffleList: 同じシードでは同じ結果になる", () => {
 });
 
 test("shuffleList: rand が常に0なら Fisher-Yates の決定的な並びになる", () => {
-  // ---------------------------------------
-  // j は常に0: 後ろから順に先頭と入れ替える
-  // ---------------------------------------
+  // 📌 j は常に0: 後ろから順に先頭と入れ替える
   assert.deepEqual(
     shuffleList(["a", "b", "c", "d"], () => 0),
     ["b", "c", "d", "a"],
   );
 });
 
-// ======================================
 // 👥 splitIntoGroups（グループ数モード）
-// ======================================
 test("splitIntoGroups: 全員がちょうど1回ずつ割り当てられる（重複名含む）", () => {
   const rng = seededRandom(1234);
   for (let n = 2; n <= 60; n++) {
@@ -133,9 +121,7 @@ test("splitIntoGroups: 具体例 10人を3グループ → 4,3,3 / 7人を2グ�
   );
 });
 
-// ====================
 // ⚙️ resolveGroupCount
-// ====================
 test("resolveGroupCount: 参加者不足のエラー", () => {
   assert.deepEqual(resolveGroupCount(0, "groups", "2", "3"), {
     error: "参加者を1人以上入れてください。",
@@ -192,9 +178,7 @@ test("resolveGroupCount + splitIntoGroups: 人数モードでも人数差は最�
   }
 });
 
-// ==================
 // 📊 buildResultText
-// ==================
 test("buildResultText: 見出しとグループ行の形式", () => {
   const text = buildResultText([["田中", "佐藤"], ["鈴木"]]);
   assert.equal(
@@ -203,9 +187,7 @@ test("buildResultText: 見出しとグループ行の形式", () => {
   );
 });
 
-// =======================
 // 💾 保存データの形と復元
-// =======================
 test("makeSavedState: 保存キーは wakeya-data で、形は {participants, mode, groupCount, groupSize}", () => {
   assert.equal(STORAGE_KEY, "wakeya-data");
   assert.equal(THEME_KEY, "wakeya-theme");
@@ -268,9 +250,7 @@ test("parseSavedState: 数値の groupCount / groupSize は文字列化して復
   );
 });
 
-// ==================
 // 📌 サンプル
-// ==================
 test("SAMPLE_NAMES: 従来の一般的な姓12件のまま", () => {
   assert.deepEqual(SAMPLE_NAMES, [
     "田中",

@@ -1,21 +1,15 @@
 "use strict";
 
-// ====================================================
 // 🖥️ しゅうちゅうや ― 画面との接続
 // 計算は timer-core.js（ShuchuyaCore）に任せ、ここでは
 // localStorage・音・DOM の入出力だけを扱う。
-// ====================================================
 
 const Core = window.ShuchuyaCore;
 const DEFAULT_TITLE = document.title;
-// --------------------
-// SVG 円の円周（r=88）
-// --------------------
+// 📌 SVG 円の円周（r=88）
 const RING_C = 2 * Math.PI * 88;
 
-// -----------------------
 // 💾 保存（localStorage）
-// -----------------------
 function readStored(key) {
   try {
     return localStorage.getItem(key);
@@ -28,9 +22,7 @@ function writeStored(key, value) {
   try {
     localStorage.setItem(key, value);
   } catch (e) {
-    // ---------------------------------------
     // 💾 保存できない環境ではそのまま続行する
-    // ---------------------------------------
   }
 }
 
@@ -45,9 +37,7 @@ function saveStats() {
   writeStored(Core.STATS_KEY, JSON.stringify(stats));
 }
 
-// ------------------------------------------------------------
 // 🔔 通知音（Web Audio のサイン波2音チャイム、音源ファイルなし）
-// ------------------------------------------------------------
 let audioCtx = null;
 
 function ensureAudio() {
@@ -78,9 +68,7 @@ function playChime(endedPhase) {
   });
 }
 
-// -------------------------
-// ⏱️ タイマー本体と定期実行
-// -------------------------
+// 🕐 ⏱️ タイマー本体と定期実行
 const timer = new Core.FocusTimer({
   now: () => Date.now(),
   durationOf: (phase) => (phase === "work" ? settings.work : settings.break) * 60,
@@ -111,9 +99,7 @@ function onTick() {
   updateUI();
 }
 
-// ------------------
 // 🖥️ 画面部品
-// ------------------
 const phaseLabel = document.getElementById("phaseLabel");
 const timeText = document.getElementById("timeText");
 const stateText = document.getElementById("stateText");
@@ -160,9 +146,7 @@ resetBtn.addEventListener("click", () => {
   updateUI();
 });
 
-// ------------------
 // ⚙️ 設定 UI
-// ------------------
 function applySettingsFromInputs() {
   const next = Core.sanitizeSettings({ work: workInput.value, break: breakInput.value });
   settings.work = next.work;
@@ -177,9 +161,7 @@ function applySettingsFromInputs() {
 workInput.addEventListener("change", applySettingsFromInputs);
 breakInput.addEventListener("change", applySettingsFromInputs);
 
-// ------------------
 // 📊 統計表示
-// ------------------
 function renderStats() {
   const today = Core.todayStats(stats, new Date());
   todaySessions.textContent = String(today.sessions);
@@ -207,17 +189,13 @@ function renderStats() {
   }
 }
 
-// ------------------
 // 🚀 初期化
-// ------------------
 workInput.value = String(settings.work);
 breakInput.value = String(settings.break);
 updateUI();
 renderStats();
 
-// ------------------
 // 🌙 テーマ切り替え
-// ------------------
 (function initTheme() {
   const root = document.documentElement;
   function apply(theme) {

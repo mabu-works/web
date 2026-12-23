@@ -2,9 +2,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 
-// ----------------------
-// ローカル確認用サーバー
-// ----------------------
+// 🧪 ローカル確認用サーバー
 
 const root = path.resolve(process.argv[2] ?? ".");
 const port = Number(process.env.PORT ?? 8000);

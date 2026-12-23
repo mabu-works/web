@@ -1,11 +1,9 @@
 "use strict";
 
-// ============================================================
 // 🧪 きゅるや コアロジックのテスト
 // 定数・入力検証・レイアウト計算と、同梱ライブラリを使った実際の生成結果
 // （モジュール数・暗モジュール数・ファインダパターン等）を固定する。
 // 生成の期待値は旧実装の同梱ライブラリ出力から採取したゴールデン値。
-// ============================================================
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -15,9 +13,7 @@ const vm = require("node:vm");
 
 const Core = require("../js/qr-core.js");
 
-// ------------------------------------------------------------
 // 📚 同梱ライブラリ（qrcode-generator 1.4.4）を Node 上で読み込む
-// ------------------------------------------------------------
 function loadLib() {
   const src = fs.readFileSync(path.join(__dirname, "..", "lib", "qrcode.js"), "utf8");
   const ctx = {};
@@ -34,9 +30,7 @@ function darkCount(matrix) {
   return n;
 }
 
-// ==================
 // 📏 定数
-// ==================
 test("constants match the production spec", () => {
   assert.equal(Core.URL_SAMPLE, "https://example.com/");
   assert.equal(Core.MABUSABA_INVITE, "https://discord.gg/GKkW4wCAVp");
@@ -56,15 +50,11 @@ test("constants match the production spec", () => {
   );
 });
 
-// ==================
 // 🔍 入力の分類
-// ==================
 test("classifyText distinguishes empty, blank and ok", () => {
   assert.equal(Core.classifyText(""), "empty");
   assert.equal(Core.classifyText("   "), "blank");
-  // --------------------------
-  // 全角スペースも trim される
-  // --------------------------
+  // 📌 全角スペースも trim される
   assert.equal(Core.classifyText("　"), "blank");
   assert.equal(Core.classifyText(" \n\t "), "blank");
   assert.equal(Core.classifyText("a"), "ok");
@@ -72,9 +62,7 @@ test("classifyText distinguishes empty, blank and ok", () => {
   assert.equal(Core.classifyText("https://example.com/"), "ok");
 });
 
-// ==================
 // 🎛️ サイズのパース
-// ==================
 test("parseSize parses select values and falls back to 512", () => {
   assert.equal(Core.parseSize("256"), 256);
   assert.equal(Core.parseSize("512"), 512);
@@ -85,29 +73,17 @@ test("parseSize parses select values and falls back to 512", () => {
   assert.equal(Core.parseSize(undefined), 512);
 });
 
-// ==================
 // 📐 レイアウト計算
-// ==================
 test("computeLayout floors the cell size and centers the drawing", () => {
-  // ------------------------------------------------------------
-  // 512px / 21モジュール（+余白8 = 29）→ cell 17, drawn 493, offset 9
-  // ------------------------------------------------------------
+  // 📌 512px / 21モジュール（+余白8 = 29）→ cell 17, drawn 493, offset 9
   assert.deepEqual(Core.computeLayout(512, 21), { total: 29, cell: 17, drawn: 493, offset: 9 });
-  // ------------------------------------------------------------
-  // 256px / 25モジュール（+8 = 33）→ cell 7, drawn 231, offset 12
-  // ------------------------------------------------------------
+  // 📌 256px / 25モジュール（+8 = 33）→ cell 7, drawn 231, offset 12
   assert.deepEqual(Core.computeLayout(256, 25), { total: 33, cell: 7, drawn: 231, offset: 12 });
-  // ------------------------------------------------------------
-  // 1024px / 29モジュール（+8 = 37）→ cell 27, drawn 999, offset 12
-  // ------------------------------------------------------------
+  // 📌 1024px / 29モジュール（+8 = 37）→ cell 27, drawn 999, offset 12
   assert.deepEqual(Core.computeLayout(1024, 29), { total: 37, cell: 27, drawn: 999, offset: 12 });
-  // ------------------------------------------------------------
-  // 2048px / 177モジュール（最大型番40, +8 = 185）→ cell 11, drawn 2035, offset 6
-  // ------------------------------------------------------------
+  // 🧩 2048px / 177モジュール（最大型番40, +8 = 185）→ cell 11, drawn 2035, offset 6
   assert.deepEqual(Core.computeLayout(2048, 177), { total: 185, cell: 11, drawn: 2035, offset: 6 });
-  // --------------------------------
-  // 割り切れるケースではオフセット 0
-  // --------------------------------
+  // 📌 割り切れるケースではオフセット 0
   assert.deepEqual(Core.computeLayout(290, 21), { total: 29, cell: 10, drawn: 290, offset: 0 });
 });
 
@@ -122,13 +98,9 @@ test("statusText formats the completion message", () => {
   );
 });
 
-// =================================
 // 🔳 実際の QR 生成（ゴールデン値）
-// =================================
 const GOLDEN = [
-  // -----------------------------------
-  // [text, ecl, moduleCount, darkCount]
-  // -----------------------------------
+  // 📌 [text, ecl, moduleCount, darkCount]
   ["https://example.com/", "L", 25, 334],
   ["https://example.com/", "M", 25, 340],
   ["https://example.com/", "Q", 25, 336],
@@ -151,29 +123,21 @@ for (const [text, ecl, moduleCount, dark] of GOLDEN) {
 
 test("finder patterns and timing patterns are placed correctly", () => {
   const { modules } = Core.generateMatrix("https://example.com/", "M", qrcodeLib);
-  // ------------------------------------------------------
-  // 左上ファインダ: 外周は暗、1マス内側は明、中心 3x3 は暗
-  // ------------------------------------------------------
+  // 📌 左上ファインダ: 外周は暗、1マス内側は明、中心 3x3 は暗
   assert.equal(modules[0][0], true);
   assert.equal(modules[0][6], true);
   assert.equal(modules[6][0], true);
   assert.equal(modules[1][1], false);
   assert.equal(modules[2][2], true);
   assert.equal(modules[3][3], true);
-  // --------------------------------------
-  // セパレータ（ファインダ周囲の余白）は明
-  // --------------------------------------
+  // 📌 セパレータ（ファインダ周囲の余白）は明
   assert.equal(modules[7][0], false);
   assert.equal(modules[0][7], false);
-  // --------------------------------------
-  // 右上・左下の角も暗（ファインダの外周）
-  // --------------------------------------
+  // 📌 右上・左下の角も暗（ファインダの外周）
   const mc = modules.length;
   assert.equal(modules[0][mc - 1], true);
   assert.equal(modules[mc - 1][0], true);
-  // ----------------------------------------
-  // タイミングパターン（6行目・6列目）は交互
-  // ----------------------------------------
+  // 📌 タイミングパターン（6行目・6列目）は交互
   assert.equal(modules[6][8], true);
   assert.equal(modules[6][9], false);
   assert.equal(modules[6][10], true);
@@ -210,9 +174,7 @@ test("useUtf8 reports whether the UTF-8 byte function was available", () => {
   assert.equal(Core.useUtf8({}), false);
 });
 
-// =======================
 // 📦 配信ファイルの整合性
-// =======================
 test("service worker precaches the shell including the core module and the QR library", () => {
   const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
   for (const asset of [
@@ -237,9 +199,7 @@ test("index.html loads the library, the core module and the app in order", () =>
   const appIdx = html.indexOf("app.js");
   assert.ok(libIdx !== -1 && coreIdx !== -1 && appIdx !== -1);
   assert.ok(libIdx < coreIdx && coreIdx < appIdx);
-  // ----------------------------
-  // テーマの保存キーは従来どおり
-  // ----------------------------
+  // 📁 テーマの保存キーは従来どおり
   assert.ok(html.includes('localStorage.getItem("qruya-theme")'));
 });
 

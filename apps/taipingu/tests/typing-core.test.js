@@ -1,7 +1,5 @@
 "use strict";
-// ------------------------------------------------------
 // 🧪 typing-core のユニットテスト（node:test、依存なし）
-// ------------------------------------------------------
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../typing-core.js");
@@ -13,9 +11,7 @@ function completes(sentence, typed) {
   return m.valid && m.complete;
 }
 
-// -----------------------
 // 📝 お題文データの完全性
-// -----------------------
 test("sentences: exactly 34 sentences are shipped", () => {
   assert.equal(Core.SENTENCES.length, 34);
 });
@@ -43,9 +39,7 @@ test("tables: kana and digraph table sizes are pinned", () => {
   assert.deepEqual(Core.SOKUON_SOLO, ["xtu", "ltu", "xtsu", "ltsu"]);
 });
 
-// ------------------
 // 🔤 tokenize
-// ------------------
 test("tokenize: digraphs become single units", () => {
   const units = tokenize("きょう");
   assert.equal(units.length, 2);
@@ -78,9 +72,7 @@ test("tokenize: unknown characters are skipped", () => {
   );
 });
 
-// --------------------------
 // 🔍 matchProgress: 表記ゆれ
-// --------------------------
 test("judgement: major spelling variants are accepted", () => {
   const cases = [
     ["し", "shi"],
@@ -134,9 +126,7 @@ test("judgement: partial input reports progress within the current unit", () => 
   assert.equal(m2.partial, 1);
 });
 
-// --------------------------------
 // 🔍 matchProgress: 「ん」と「っ」
-// --------------------------------
 test("judgement: ん accepts both n and nn before a consonant unit", () => {
   assert.ok(completes("ほんを", "honwo"));
   assert.ok(completes("ほんを", "honnwo"));
@@ -162,9 +152,7 @@ test("judgement: long-vowel mark is typed with a hyphen", () => {
   assert.ok(completes("らーめん", "ra-menn"));
 });
 
-// ------------------
 // 📊 スコア計算
-// ------------------
 test("scoring: accuracy is rounded to one decimal, 100 with no keys", () => {
   assert.equal(Core.accuracy(0, 0), 100);
   assert.equal(Core.accuracy(7, 8), 87.5);
@@ -193,9 +181,7 @@ test("scoring: HUD accuracy format drops a trailing .0", () => {
   assert.equal(Core.formatAccuracy(87.5), "87.5");
 });
 
-// -------------------------
 // 🏆 ベストスコアの保存形式
-// -------------------------
 test("storage: localStorage keys are unchanged", () => {
   assert.equal(Core.BEST_KEY_60, "taipingu_best_60");
   assert.equal(Core.BEST_KEY_TA, "taipingu_best_ta");

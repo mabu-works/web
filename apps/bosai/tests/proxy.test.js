@@ -153,11 +153,9 @@ describe("events and status routes", () => {
     expect(res.headers.get("Cache-Control")).toBe("public, s-maxage=15, stale-while-revalidate=30");
   });
 });
-// -----------------------------------------------------------
-// Vercel Functions の入口
+// 📌 Vercel Functions の入口
 // 素JSの api/ 関数は default export の fetch で呼ばれるため、
 // 全ルートがその入口を持つことを固定する。
-// -----------------------------------------------------------
 describe("vercel function entrypoints", () => {
   it("every api route default-exports a fetch handler", async () => {
     const mods = await Promise.all([
@@ -173,9 +171,7 @@ describe("vercel function entrypoints", () => {
   });
 });
 
-// ------------------
-// 入力検証
-// ------------------
+// 🧪 入力検証
 describe("events query validation", () => {
   it("rejects an oversized limit", async () => {
     const res = await eventsGET(new Request("http://localhost/api/a2s/events?limit=20001"));

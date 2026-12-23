@@ -1,7 +1,5 @@
-// ========================================
 // 🏞️ 河川マスターの整形
 // 河川マスターから河川ごとの集計行を作る。
-// ========================================
 
 function riverRowsOf(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;

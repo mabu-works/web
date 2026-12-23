@@ -1,16 +1,12 @@
-// ============================================================
 // 🖥️ densha トップページ
 // 全国サマリー・新幹線・地域導線・路線検索を描画する。
 // 取得はすべて自サイトの /api/ 経由（ブラウザから取得元へは直接行かない）。
 // 描画は textContent ベース（取得元由来の文字列を HTML として解釈しないため）。
-// ============================================================
 "use strict";
 
 let overviewIndex = [];
 
-// -----------------------------
 // 📊 全国サマリー（件数カード）
-// -----------------------------
 function renderSummary(totals) {
   const grid = document.getElementById("summaryGrid");
   grid.textContent = "";
@@ -37,9 +33,7 @@ function renderSummary(totals) {
   grid.after(total);
 }
 
-// ------------------------------------------------------------
 // 🚅 新幹線: 異常のある線は詳細つきカード、平常の線は一覧行で出す
-// ------------------------------------------------------------
 function renderShinkansen(data) {
   const box = document.getElementById("shinkansenList");
   box.textContent = "";
@@ -68,9 +62,7 @@ function renderShinkansen(data) {
   if (normalList.childElementCount > 0) box.appendChild(normalList);
 }
 
-// -----------------------------------------------------
 // ⚠️ 異常路線カード（詳細文・掲載時刻・出典リンクつき）
-// -----------------------------------------------------
 function troubleCard(line, areaSlug) {
   const card = el("div", "trouble-card " + (line.status || ""));
   const head = el("div", "tc-head");
@@ -97,9 +89,7 @@ function troubleCard(line, areaSlug) {
   return card;
 }
 
-// ------------------
 // 🗾 地域カード
-// ------------------
 function renderRegions(regions) {
   const grid = document.getElementById("regionGrid");
   grid.textContent = "";
@@ -130,9 +120,7 @@ function renderRegions(regions) {
   }
 }
 
-// -----------------------------------------
 // 🔍 路線検索（全国インデックスの部分一致）
-// -----------------------------------------
 function renderSearch(keyword) {
   const box = document.getElementById("searchResults");
   box.textContent = "";

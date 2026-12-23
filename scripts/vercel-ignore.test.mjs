@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isAffected, parseNameStatus } from "./vercel-ignore.mjs";
 
-// ------------------
-// Vercel判定のテスト
-// ------------------
+// 🧪 Vercel判定のテスト
 
 test("対象アプリの変更ではビルドする", () => {
   assert.equal(isAffected(["apps/amidaya/index.html"], "apps/amidaya"), true);

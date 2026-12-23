@@ -1,6 +1,4 @@
-// ------------------------------------------------------------
 // 📦 せきや Service Worker（同一オリジンの GET をキャッシュ優先で応答）
-// ------------------------------------------------------------
 const CACHE_NAME = "sekiya-v3";
 const CORE = [
   "./",
@@ -13,9 +11,7 @@ const CORE = [
   "./icons/icon-512.png",
 ];
 
-// -----------------------------------------------
 // 📥 インストール時に中核ファイルをキャッシュする
-// -----------------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -25,9 +21,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// -------------------------------------
 // 📦 古いキャッシュを削除して有効化する
-// -------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -39,9 +33,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ------------------------------------------------
 // 📦 同一オリジンの GET はキャッシュ優先で応答する
-// ------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;

@@ -29,9 +29,7 @@ describe("parseForecastResponse", () => {
       temperature_2m_jma_seamless: [12.3, 13],
       weather_code_jma_seamless: [1, 2],
       precipitation_probability_ecmwf_ifs025: [10, 20],
-      // ------------------------------------------------------------
       // 📌 Unsuffixed (best_match) keys must be ignored for hourly/daily.
-      // ------------------------------------------------------------
       temperature_2m: [99, 99],
     },
     daily: {

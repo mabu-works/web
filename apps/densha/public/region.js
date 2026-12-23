@@ -1,8 +1,6 @@
-// ============================================================
 // 🗾 densha 地域ページ
 // /api/region の内容を、異常路線カード＋会社別一覧で描画する。
 // 描画は textContent ベース（取得元由来の文字列を HTML として解釈しないため）。
-// ============================================================
 "use strict";
 
 let regionData = null;
@@ -14,9 +12,7 @@ function matches(line, keyword, troubleOnly) {
   return true;
 }
 
-// -------------------------------
 // ⚠️ 異常路線カード（詳細文つき）
-// -------------------------------
 function troubleCard(line) {
   const card = el("div", "trouble-card " + (line.status || ""));
   const head = el("div", "tc-head");
@@ -64,18 +60,14 @@ function render() {
     return;
   }
 
-  // -----------------------------
   // ⚠️ 異常のある路線（深刻な順）
-  // -----------------------------
   const troubled = regionData.lines
     .filter((l) => l.status !== "normal" && matches(l, keyword, false))
     .sort((a, b) => (SEVERITY[b.status] || 0) - (SEVERITY[a.status] || 0));
   troubleSection.hidden = troubled.length === 0;
   for (const line of troubled) troubleBox.appendChild(troubleCard(line));
 
-  // -----------------------------------------------------
   // 🏢 会社別一覧（会社内では異常のある路線を先に並べる）
-  // -----------------------------------------------------
   let shown = 0;
   for (const company of regionData.companies) {
     const lines = company.lines
@@ -132,9 +124,7 @@ async function load() {
     fetchedAt.textContent = "取得できませんでした";
   }
   render();
-  // ------------------------------------------------------------
   // 📍 検索結果などから #line-<id> で来た場合は該当行へスクロール
-  // ------------------------------------------------------------
   if (location.hash) {
     const target = document.querySelector(location.hash);
     if (target) target.scrollIntoView({ block: "center" });

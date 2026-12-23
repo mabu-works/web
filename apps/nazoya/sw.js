@@ -1,7 +1,5 @@
-// ============================================================
 // 📦 nazoya Service Worker
 // 殻（HTML・CSS・JS・アイコン）をキャッシュし、オフラインでも動くようにする。
-// ============================================================
 
 "use strict";
 
@@ -17,9 +15,7 @@ const PRECACHE_URLS = [
   "./icons/icon-512.png",
 ];
 
-// -------------------------------------
 // 📦 インストール時に殻をキャッシュする
-// -------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -29,9 +25,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// ---------------------------
 // 📦 古いキャッシュを削除する
-// ---------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -43,9 +37,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// -----------------------------------------------------------
 // 📦 キャッシュ優先で応答し、取得した分はキャッシュへ保存する
-// -----------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);

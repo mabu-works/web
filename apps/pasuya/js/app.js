@@ -1,8 +1,6 @@
 "use strict";
 
-// ==================
 // 🧩 DOM
-// ==================
 const Core = globalThis.PasswordCore;
 const $ = (id) => document.getElementById(id);
 const lengthRange = $("lengthRange");
@@ -21,10 +19,8 @@ const emptyMsg = $("emptyMsg");
 const copyMsg = $("copyMsg");
 const generateBtn = $("generateBtn");
 
-// ===========================
 // ⚙️ 設定の取得
 // ⚙️ 選択中の文字セットを返す
-// ===========================
 function selectedSets() {
   return Core.buildSets(
     {
@@ -37,16 +33,12 @@ function selectedSets() {
   );
 }
 
-// ----------------------------------------
 // 📏 現在の長さ設定を返す（8〜64に丸める）
-// ----------------------------------------
 function currentLength() {
   return Core.clampLength(lengthNumber.value);
 }
 
-// -------------------------------------
 // 📏 長さの入力欄とスライダーをそろえる
-// -------------------------------------
 function syncLength(from) {
   const n = Core.clampLength(from.value);
   lengthRange.value = String(n);
@@ -54,10 +46,8 @@ function syncLength(from) {
   return n;
 }
 
-// ===============================
 // 🖥️ 表示
 // 🖥️ パスワードを生成して表示する
-// ===============================
 function generate() {
   copyMsg.textContent = "";
   const sets = selectedSets();
@@ -108,9 +98,7 @@ function generate() {
           btn.textContent = "コピー";
         }, 1600);
       } catch (e) {
-        // ------------------------------------------------------------
         // 📋 クリップボード API が使えない環境ではパスワード自体を選択状態にする
-        // ------------------------------------------------------------
         const range = document.createRange();
         range.selectNodeContents(span);
         const sel = window.getSelection();
@@ -127,9 +115,7 @@ function generate() {
   }
 }
 
-// ==================
 // 🖱️ イベント
-// ==================
 lengthRange.addEventListener("input", () => {
   syncLength(lengthRange);
   generate();
@@ -146,12 +132,8 @@ lengthNumber.addEventListener("change", () => {
 });
 generateBtn.addEventListener("click", generate);
 
-// =============================
 // 🚀 初期化（読み込み時に生成）
-// =============================
 syncLength(lengthRange);
 generate();
 
-// ---------------------------------------------------------
 // 🧩 テーマ切り替え・Service Worker 登録は common.js が担う
-// ---------------------------------------------------------

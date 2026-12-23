@@ -1,6 +1,4 @@
-# ------------------
-# 本番デプロイ
-# ------------------
+# 🏗️ 本番デプロイ
 name: Deploy
 
 on:
@@ -23,9 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # ------------------
-  # 変更されたアプリの検出
-  # ------------------
+  # 📌 変更されたアプリの検出
   detect:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -67,9 +63,7 @@ jobs:
           echo "apps=$json" >> "$GITHUB_OUTPUT"
           echo "対象: $json"
 
-  # ------------------
-  # Vercel へのデプロイ
-  # ------------------
+  # 🏗️ Vercel へのデプロイ
   deploy:
     needs: detect
     if: needs.detect.outputs.apps != '[]'

@@ -1,15 +1,11 @@
 "use strict";
-// ============================================================
 // 🧪 ちびゲーム広場 — ロジック中核の単体テスト（node:test、依存なし）
 // 実行: npm test
-// ============================================================
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../js/game-core.js");
 
-// -------------------------------------------------------
 // 🎲 決定的な乱数（mulberry32）。同じ種からは同じ列が出る
-// -------------------------------------------------------
 function seededRng(seed) {
   let a = seed >>> 0;
   return () => {
@@ -20,17 +16,13 @@ function seededRng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-// -------------------------------------------
 // 🎲 与えた値を順に返す乱数（境界値の確認用）
-// -------------------------------------------
 function seqRng(values) {
   let i = 0;
   return () => values[i++ % values.length];
 }
 
-// ---------------------
 // 🏆 ベストスコアの解釈
-// ---------------------
 test("parseBestValue: 保存なし・空は null", () => {
   assert.equal(Core.parseBestValue(null), null);
   assert.equal(Core.parseBestValue(undefined), null);
@@ -39,9 +31,7 @@ test("parseBestValue: 保存なし・空は null", () => {
 test("parseBestValue: 数値文字列はその数値になる", () => {
   assert.equal(Core.parseBestValue("250"), 250);
   assert.equal(Core.parseBestValue("0"), 0);
-  // ------------------------------------------
-  // 色違いの初回マイナス記録も数値として正しい
-  // ------------------------------------------
+  // 📝 色違いの初回マイナス記録も数値として正しい
   assert.equal(Core.parseBestValue("-5"), -5);
   assert.equal(Core.parseBestValue("12.5"), 12.5);
 });
@@ -82,9 +72,7 @@ test("BEST_KEYS: 保存キーは旧実装と同一", () => {
   assert.equal(Core.THEME_KEY, "chibigame-theme");
 });
 
-// ------------------
 // ⚡ 反射神経テスト
-// ------------------
 test("reactionWaitMs: 1.2〜5.0秒の範囲に収まる", () => {
   assert.equal(
     Core.reactionWaitMs(() => 0),
@@ -105,9 +93,7 @@ test("reactionStats: 空なら平均・ベストは null", () => {
 
 test("reactionStats: 平均は四捨五入、ベストは最小値", () => {
   assert.deepEqual(Core.reactionStats([200, 300, 250]), { count: 3, avg: 250, best: 200 });
-  // ------------------
-  // 201.5 → 202
-  // ------------------
+  // 📌 201.5 → 202
   assert.deepEqual(Core.reactionStats([201, 202]), { count: 2, avg: 202, best: 201 });
   assert.deepEqual(Core.reactionStats([333]), { count: 1, avg: 333, best: 333 });
 });
@@ -116,9 +102,7 @@ test("REACTION_TOTAL: 全5回", () => {
   assert.equal(Core.REACTION_TOTAL, 5);
 });
 
-// ------------------
 // 🎨 色違い当て
-// ------------------
 test("colorLevel: 正解2問ごとに上がり、最大10", () => {
   assert.equal(Core.colorLevel(0), 1);
   assert.equal(Core.colorLevel(1), 1);
@@ -162,9 +146,7 @@ test("makeColorRound: レベル・サイズ・正解マスが整合する", () =
     assert.ok(r.hue >= 0 && r.hue < 360);
     assert.ok(r.sat >= 55 && r.sat <= 79);
     assert.ok(r.light >= 45 && r.light <= 59);
-    // ------------------------------------------------------------
-    // 明度の差は Δ ちょうど。ただし 4〜96 のクランプに当たった場合はその分だけ縮む
-    // ------------------------------------------------------------
+    // 📌 明度の差は Δ ちょうど。ただし 4〜96 のクランプに当たった場合はその分だけ縮む
     if (r.light + r.delta <= 96 && r.light - r.delta >= 4) {
       assert.equal(Math.abs(r.diffLight - r.light), r.delta);
     } else {
@@ -179,9 +161,7 @@ test("makeColorRound: レベル・サイズ・正解マスが整合する", () =
 });
 
 test("makeColorRound: 差の向きは乱数で決まる（0.5未満で暗く、以上で明るく）", () => {
-  // -----------------------------------------------------------
-  // hue=0, sat=55, light=45 の次に来る4番目の乱数が向きを決める
-  // -----------------------------------------------------------
+  // 📌 hue=0, sat=55, light=45 の次に来る4番目の乱数が向きを決める
   const darker = Core.makeColorRound(0, seqRng([0, 0, 0, 0.25, 0]));
   assert.equal(darker.diffLight, 45 - 38);
   const lighter = Core.makeColorRound(0, seqRng([0, 0, 0, 0.75, 0]));
@@ -192,9 +172,7 @@ test("COLOR_TIME_LIMIT: 制限時間は60秒", () => {
   assert.equal(Core.COLOR_TIME_LIMIT, 60);
 });
 
-// ------------------
 // 🔢 数字記憶
-// ------------------
 test("memoryShowMs: 桁数×0.6+1 秒（ミリ秒・四捨五入）", () => {
   assert.equal(Core.memoryShowMs(3), 2800);
   assert.equal(Core.memoryShowMs(4), 3400);

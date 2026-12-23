@@ -1,8 +1,6 @@
-// =========================================================
 // 📡 ATLAS クライアントストア
 // ハブのイベントをSSEストリームとRESTで取り込み、種別ごとの
 // アクセサと接続状態をページ側へ提供する。
-// =========================================================
 
 import { A2S_BASE_URL } from "./config.js";
 import {
@@ -320,19 +318,15 @@ function a2sQuakeToRecord(ev) {
   const lon = numOrNull(ev.lon);
   const issueType = String(ev.issueType ?? "");
   const rawName = String(ev.hypocenter ?? "").trim();
-  // ------------------------------------------------------------
-  // 震源名プレースホルダは無名として扱う
+  // 🌋 震源名プレースホルダは無名として扱う
   // 「震源・震度情報」は電文種別名であって震源名ではないため、
   // 「不明」と同じく無名にし、続報の実名で置き換わるようにする。
-  // ------------------------------------------------------------
   const name =
     rawName === "\u4E0D\u660E" || rawName === "\u9707\u6E90\u30FB\u9707\u5EA6\u60C5\u5831"
       ? ""
       : rawName;
   return {
-    // ---------------------------------------------------
     // 📌 主電文のIDが、そのまま詳細ページの検索IDを兼ねる
-    // ---------------------------------------------------
     id: String(ev.telegramId ?? "") || ev.key,
     a2sKey: ev.key,
     time: String(ev.time ?? ""),
@@ -351,10 +345,8 @@ function a2sQuakeToRecord(ev) {
     points,
     lg: parseQuakeLg(ev.lg),
     source: "a2s",
-    // ------------------------------------------------------------
     // 📡 出典表示に使う寄与ルート: 上流の sources[] があればそれ、
     // 無ければ単一の source ルート
-    // ------------------------------------------------------------
     sources: Array.isArray(ev.sources)
       ? ev.sources.map((s) => String(s)).filter(Boolean)
       : typeof ev.source === "string" && ev.source
@@ -405,10 +397,8 @@ function mergeQuakeGroup(records) {
     ids: records.map((r) => r.id).filter(Boolean),
     a2sKey: pick((r) => r.a2sKey),
     time: primary.time,
-    // ------------------------------------------------------------
     // 🕐 主報告の発表時刻（上流の announcedTime）。発生時刻と並べて
     // 詳細ページに出す
-    // ------------------------------------------------------------
     issueTime: pick((r) => (r.issueTime ? r.issueTime : null)) ?? primary.time,
     types: [...new Set(records.map((r) => r.issueType).filter(Boolean))],
     hasDetail: records.some((r) => r.issueType === "DetailScale"),
@@ -425,15 +415,11 @@ function mergeQuakeGroup(records) {
     lat: pick((r) => r.lat),
     lon: pick((r) => r.lon),
     points,
-    // ------------------------------------------------------------
     // 📳 ハブのストアと同じく粘着させる: LPGMブロックの無い続報で、
     // 取得済みの観測を消してはいけない
-    // ------------------------------------------------------------
     lg: pick((r) => r.lg),
     maxPoint: maxObservedPoint(points),
-    // ---------------------------------------
     // 📡 寄与ルートの和集合（最初に現れた順）
-    // ---------------------------------------
     sources: [...new Set(records.flatMap((r) => r.sources ?? []))],
   };
 }
@@ -493,11 +479,9 @@ function eewIdentityKey(originTime, hypocenter, lat, lon, cancel) {
   const base = coordKey ? `eew-${originTime}${coordKey}` : `eew-${originTime}-${hypocenter}`;
   return base + (cancel ? "-cancel" : "");
 }
-// --------------------------------------------------
-// 時刻を日本時間の時分へ
+// 🕐 時刻を日本時間の時分へ
 // ISO の Z 付き等でも日本時間の「HH:MM」にそろえる。
 // 解釈できない文字列は従来どおり末尾側を切り取る。
-// --------------------------------------------------
 function hhmmJst(value) {
   const d = parseJstTime(value);
   if (d) return fmtTimeJst(d).slice(-5);
@@ -1701,12 +1685,10 @@ async function refreshA2sEvents(config = loadA2sConfig()) {
     return false;
   }
 }
-// ------------------------------------------------------------
-// 全量シードの完了判定
+// 📌 全量シードの完了判定
 // 部分取得（受信件数がステータスの保持件数に届かない）や
 // 検証落ちが多い場合はシード完了にせず、次周期も全量取得を
 // 繰り返す。検証落ち件数は診断として画面表示に使える形で残す。
-// ------------------------------------------------------------
 let a2sWaterSeeded = false;
 let a2sRoadClosureSeeded = false;
 let a2sStatusCounts = null;
@@ -1816,9 +1798,7 @@ async function fetchA2sQuakes(config = loadA2sConfig(), limit = 100) {
 async function fetchA2sStatus(config = loadA2sConfig()) {
   if (!config?.enabled) return null;
   const status = await fetchA2sJson(`${config.baseUrl}/status`);
-  // ----------------------------------
-  // シード完了判定用に保持件数を覚える
-  // ----------------------------------
+  // 📌 シード完了判定用に保持件数を覚える
   if (status && typeof status.counts === "object" && status.counts !== null) {
     a2sStatusCounts = status.counts;
   }

@@ -1,11 +1,9 @@
 "use strict";
 
-// ============================================================
 // 🧪 おみくじの純ロジックのテスト（node --test）
 // 📌 期待値の一部は旧実装の出力から採取したゴールデン値。
 // 決定的乱数の仕様が変わると結果が変わるため、その場合は意図的な
 // 仕様変更として DESIGN.md の判断記録に残すこと。
-// ============================================================
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -34,9 +32,7 @@ const {
   wrapText,
 } = require("../app.js");
 
-// ------------------------------------------
 // 🗄️ localStorage の最小限の代替（テスト用）
-// ------------------------------------------
 function fakeStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
   return {
@@ -46,18 +42,12 @@ function fakeStorage(initial = {}) {
   };
 }
 
-// ==================
 // 🎲 決定的乱数
-// ==================
 
 test("hashString matches the FNV-1a reference values", () => {
-  // -------------------------
-  // オフセット基底 0x811c9dc5
-  // -------------------------
+  // 📌 オフセット基底 0x811c9dc5
   assert.equal(hashString(""), 2166136261);
-  // ------------------
-  // 0xe40c292c
-  // ------------------
+  // 📌 0xe40c292c
   assert.equal(hashString("a"), 3826002220);
   assert.equal(hashString("mikuji|2026-11-28|"), 847403134);
 });
@@ -76,9 +66,7 @@ test("mulberry32 is deterministic and stays within [0, 1)", () => {
   }
 });
 
-// ==================
 // 📅 日付
-// ==================
 
 test("dateString zero-pads month and day", () => {
   assert.equal(dateString(new Date(2026, 0, 5)), "2026-01-05");
@@ -93,9 +81,7 @@ test("previousDayString crosses month and year boundaries", () => {
   assert.equal(previousDayString("2026-01-01"), "2025-12-31");
 });
 
-// =======================
 // 📦 データプールの整合性
-// =======================
 
 test("fortune ranks and weights are exactly the seven defined ranks", () => {
   assert.deepEqual(
@@ -130,14 +116,10 @@ test("content pools have the expected sizes and no duplicates", () => {
   }
 });
 
-// ==================
 // 🍀 運勢の決定
-// ==================
 
 test("pickFortuneName respects the weight boundaries", () => {
-  // ------------------------------------------------------------
-  // 重み累積: 大吉 <10, 中吉 <28, 小吉 <46, 吉 <68, 末吉 <82, 凶 <94, 大凶 <100
-  // ------------------------------------------------------------
+  // 📌 重み累積: 大吉 <10, 中吉 <28, 小吉 <46, 吉 <68, 末吉 <82, 凶 <94, 大凶 <100
   const at = (v) => pickFortuneName(() => v);
   assert.equal(at(0), "大吉");
   assert.equal(at(0.0999), "大吉");
@@ -216,32 +198,20 @@ test("rank distribution over 3650 days matches the golden counts", () => {
   });
 });
 
-// ==================
 // 🔥 ストリーク
-// ==================
 
 test("nextStreak implements the visit rules", () => {
   const today = "2026-11-28";
   const yesterday = "2026-11-27";
-  // ------------------
-  // 初回訪問
-  // ------------------
+  // 📌 初回訪問
   assert.equal(nextStreak(null, 0, today, yesterday), 1);
-  // ------------------
-  // 同日は維持
-  // ------------------
+  // 📌 同日は維持
   assert.equal(nextStreak(today, 5, today, yesterday), 5);
-  // ------------------
-  // 同日で保存値0なら1
-  // ------------------
+  // 📁 同日で保存値0なら1
   assert.equal(nextStreak(today, 0, today, yesterday), 1);
-  // ------------------
-  // 昨日なら+1
-  // ------------------
+  // 📌 昨日なら+1
   assert.equal(nextStreak(yesterday, 5, today, yesterday), 6);
-  // ------------------
-  // 間が空けばリセット
-  // ------------------
+  // 📌 間が空けばリセット
   assert.equal(nextStreak("2026-11-20", 5, today, yesterday), 1);
 });
 
@@ -250,18 +220,12 @@ test("updateStreakIn persists last visit and streak under the legacy keys", () =
   assert.equal(updateStreakIn(storage, "2026-11-28", "2026-11-27"), 1);
   assert.equal(storage.getItem(LS_KEYS.lastVisit), "2026-11-28");
   assert.equal(storage.getItem(LS_KEYS.streak), "1");
-  // ------------------------------------------
-  // 同じ日の再訪では維持され、上書きもされない
-  // ------------------------------------------
+  // 📌 同じ日の再訪では維持され、上書きもされない
   assert.equal(updateStreakIn(storage, "2026-11-28", "2026-11-27"), 1);
-  // ------------------
-  // 翌日は+1
-  // ------------------
+  // 📌 翌日は+1
   assert.equal(updateStreakIn(storage, "2026-11-29", "2026-11-28"), 2);
   assert.equal(storage.getItem(LS_KEYS.streak), "2");
-  // -------------------
-  // 2日空けるとリセット
-  // -------------------
+  // 📌 2日空けるとリセット
   assert.equal(updateStreakIn(storage, "2026-12-02", "2026-12-01"), 1);
 });
 
@@ -273,9 +237,7 @@ test("updateStreakIn keeps a stored same-day streak as-is", () => {
   assert.equal(updateStreakIn(storage, "2026-11-28", "2026-11-27"), 7);
 });
 
-// ==================
 // 📜 履歴
-// ==================
 
 test("history is stored under the legacy key in the legacy shape", () => {
   assert.equal(LS_KEYS.history, "mikuji_history");
@@ -296,9 +258,7 @@ test("recordHistoryIn does not duplicate the same date and keeps newest first", 
   const history = recordHistoryIn(storage, { date: "2026-11-28", fortune: "凶", name: "別" });
   assert.equal(history.length, 2);
   assert.equal(history[0].date, "2026-11-28");
-  // ----------------------
-  // 先に記録された方が残る
-  // ----------------------
+  // 📝 先に記録された方が残る
   assert.equal(history[0].fortune, "大吉");
   assert.equal(history[1].date, "2026-11-27");
 });
@@ -330,9 +290,7 @@ test("saveHistoryTo slices to the limit before writing", () => {
   assert.equal(JSON.parse(storage.getItem(LS_KEYS.history)).length, 30);
 });
 
-// ==================
 // 🔗 共有・折り返し
-// ==================
 
 test("buildShareText matches the shared post format", () => {
   const result = computeFortune("", "2026-11-28");
@@ -347,14 +305,10 @@ test("cardFileName embeds the date", () => {
 });
 
 test("wrapText wraps by measured width per paragraph", () => {
-  // -------------------------
-  // 1文字10pxの等幅として計測
-  // -------------------------
+  // 📌 1文字10pxの等幅として計測
   const measure = (t) => t.length * 10;
   assert.deepEqual(wrapText(measure, "あいうえお", 30), ["あいう", "えお"]);
-  // ----------------------
-  // ちょうど30pxは折らない
-  // ----------------------
+  // 📌 ちょうど30pxは折らない
   assert.deepEqual(wrapText(measure, "あい\nうえお", 30), ["あい", "うえお"]);
   assert.deepEqual(wrapText(measure, "あい\nうえお", 20), ["あい", "うえ", "お"]);
   assert.deepEqual(wrapText(measure, "", 30), [""]);

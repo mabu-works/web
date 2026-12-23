@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
 // 🧪 話題データの完全性テスト
 // 話題バンクはコンテンツデータとして引き継いだものなので、件数・カテゴリ構成・
 // 重複なしをここで固定し、Web版と Windows版でデータが食い違わないことも確認する。
-// ------------------------------------------------------------
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -14,9 +12,7 @@ const require = createRequire(import.meta.url);
 const TOPICS = require("../topics.js");
 const here = dirname(fileURLToPath(import.meta.url));
 
-// ---------------------------------------
 // 📌 期待するカテゴリ構成（出現順と件数）
-// ---------------------------------------
 const EXPECTED = [
   ["最近のこと", 16],
   ["好み・趣味", 16],

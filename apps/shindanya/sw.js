@@ -9,17 +9,13 @@ const ASSETS = [
   "./icons/icon-512.png",
 ];
 
-// -----------------------------------------------
 // 📥 インストール時に中核ファイルをキャッシュする
-// -----------------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
-// -------------------------------------
 // 📦 古いキャッシュを削除して有効化する
-// -------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -31,9 +27,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ------------------------------------------------------------
 // 📦 キャッシュを返しつつ裏でネットワークから更新する（stale-while-revalidate）
-// ------------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) {

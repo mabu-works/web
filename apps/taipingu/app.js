@@ -1,25 +1,19 @@
 "use strict";
-// ============================================================
-// ⌨️ タイピング道場 app.js
+// 📌 ⌨️ タイピング道場 app.js
 // 画面遷移・入力イベント・タイマー・結果表示・スコアカードを担当する。
 // ローマ字判定とスコア計算の純ロジックは typing-core.js にある。
-// ============================================================
 
 const Core = window.TypingCore;
 const { tokenize, matchProgress } = Core;
 
-// ------------------
 // 📊 画面・状態管理
-// ------------------
 const $ = (id) => document.getElementById(id);
 const screens = { home: $("screen-home"), game: $("screen-game"), result: $("screen-result") };
 function showScreen(name) {
   for (const key of Object.keys(screens)) screens[key].classList.toggle("hidden", key !== name);
 }
 
-// ------------------------------------------------------------
 // 💾 ベストスコアの読み込み（保存形式は typing-core.js の定義どおり）
-// ------------------------------------------------------------
 function loadBest() {
   try {
     return {
@@ -36,46 +30,30 @@ function renderBest() {
   $("best-ta").textContent = Core.formatBestTa(b.ta) || "まだ記録なし";
 }
 
-// ------------------
 // 📊 ゲーム状態
-// ------------------
 const G = {
-  // ------------------
-  // "60" | "ta"
-  // ------------------
+  // 📌 "60" | "ta"
   mode: null,
-  // ------------------
-  // 現在の文のユニット
-  // ------------------
+  // 📌 現在の文のユニット
   units: [],
-  // ----------------------------
-  // 現在の文で受け付けたローマ字
-  // ----------------------------
+  // 📌 現在の文で受け付けたローマ字
   typed: "",
-  // --------------------
-  // 残りの文インデックス
-  // --------------------
+  // 📌 残りの文インデックス
   queue: [],
   started: false,
   finished: false,
   startAt: 0,
   timerId: null,
-  // --------------------------------------
-  // 正しく打てたローマ字数（全モード累計）
-  // --------------------------------------
+  // 📌 正しく打てたローマ字数（全モード累計）
   totalCorrect: 0,
-  // ------------------
-  // 総打鍵数
-  // ------------------
+  // 📌 総打鍵数
   totalKeys: 0,
   miss: 0,
   sentencesDone: 0,
   lastResult: null,
 };
 
-// -----------------------------------------------
 // 🔀 お題文の順序をシャッフルする（Fisher-Yates）
-// -----------------------------------------------
 function shuffledSentences() {
   const idx = Core.SENTENCES.map((_, i) => i);
   for (let i = idx.length - 1; i > 0; i--) {
@@ -119,23 +97,17 @@ function nextSentence() {
   renderSentence();
 }
 
-// ---------------------------------------------------------
 // 🎨 お題文を進み具合で色分け表示する（かな行＋ローマ字行）
-// ---------------------------------------------------------
 function renderSentence() {
   const m = matchProgress(G.units, G.typed);
-  // ------------------
   // 🔤 かな表示
-  // ------------------
   let kanaHtml = "";
   G.units.forEach((u, i) => {
     const cls = i < m.unitsDone ? "done" : i === m.unitsDone ? "current" : "rest";
     kanaHtml += `<span class="${cls}">${u.kana}</span>`;
   });
   $("sentence-kana").innerHTML = kanaHtml;
-  // ---------------------------------
   // 🔤 ローマ字表示（標準表記ベース）
-  // ---------------------------------
   let romaHtml = "";
   G.units.forEach((u, i) => {
     if (i < m.unitsDone) {
@@ -152,9 +124,7 @@ function renderSentence() {
   $("sentence-romaji").innerHTML = romaHtml;
 }
 
-// ------------------------------------------------------------
 // 🔤 現在ユニットで既に打った部分（標準表記の先頭 partial 文字で近似表示）
-// ------------------------------------------------------------
 function currentPartialText(m) {
   if (m.unitsDone >= G.units.length) return "";
   const unit = G.units[m.unitsDone];
@@ -183,9 +153,7 @@ function updateHud(elapsedSec) {
   $("hud-acc").textContent = Core.formatAccuracy(currentAccuracy()) + "%";
 }
 
-// -------------------------------------
-// ⏱️ 最初のキー入力でタイマーを開始する
-// -------------------------------------
+// 🕐 ⏱️ 最初のキー入力でタイマーを開始する
 function startTimerIfNeeded() {
   if (G.started) return;
   G.started = true;
@@ -197,9 +165,7 @@ function startTimerIfNeeded() {
   }, 100);
 }
 
-// ------------------------------------------------------------
 // 🔤 1文字の入力を受け付ける（正しければ取り込み、違えばミス）
-// ------------------------------------------------------------
 function handleChar(ch) {
   if (G.finished) return;
   if (!/^[a-z\-]$/.test(ch)) return;
@@ -230,9 +196,7 @@ function handleChar(ch) {
   updateHud(elapsed);
 }
 
-// -----------------------------------------------------
 // 💾 ゲーム終了：スコア計算とベスト保存、結果画面の表示
-// -----------------------------------------------------
 function finishGame(elapsedSec) {
   if (G.finished) return;
   G.finished = true;
@@ -266,9 +230,7 @@ function finishGame(elapsedSec) {
       }
     }
   } catch {
-    // ---------------------------------------
     // 💾 保存できない環境でも結果表示は続ける
-    // ---------------------------------------
   }
 
   G.lastResult = {
@@ -297,9 +259,7 @@ function finishGame(elapsedSec) {
   showScreen("result");
 }
 
-// -------------------------------
 // 🎨 スコアカード（Canvas → PNG）
-// -------------------------------
 function drawScoreCard() {
   const r = G.lastResult;
   if (!r) return;
@@ -307,9 +267,7 @@ function drawScoreCard() {
   canvas.width = 1200;
   canvas.height = 630;
   const ctx = canvas.getContext("2d");
-  // ------------------
   // 🌌 背景
-  // ------------------
   const grad = ctx.createLinearGradient(0, 0, 1200, 630);
   grad.addColorStop(0, "#4f46e5");
   grad.addColorStop(1, "#7c3aed");
@@ -329,9 +287,7 @@ function drawScoreCard() {
   ctx.fillText("タイピング道場", 70, 110);
   ctx.font = `400 34px ${fontStack}`;
   ctx.fillText(r.mode === "60" ? "60秒チャレンジ" : "1文タイムアタック", 70, 170);
-  // ------------------
   // 🔢 メイン数値
-  // ------------------
   ctx.font = `700 150px ${fontStack}`;
   const mainVal = r.mode === "60" ? `${r.score}` : `${r.time.toFixed(1)}`;
   const mainUnit = r.mode === "60" ? " 点" : " 秒";
@@ -339,9 +295,7 @@ function drawScoreCard() {
   const w = ctx.measureText(mainVal).width;
   ctx.font = `700 56px ${fontStack}`;
   ctx.fillText(mainUnit, 70 + w + 10, 350);
-  // ------------------
   // 📊 サブ指標
-  // ------------------
   ctx.font = `400 40px ${fontStack}`;
   const lines = [
     `CPM ${r.cpm} / WPM ${r.wpm}`,
@@ -359,9 +313,7 @@ function drawScoreCard() {
   a.click();
 }
 
-// ------------------
 // 🖱️ イベント
-// ------------------
 $("btn-mode-60").addEventListener("click", () => startGame("60"));
 $("btn-mode-ta").addEventListener("click", () => startGame("ta"));
 $("btn-quit").addEventListener("click", () => {
@@ -380,9 +332,7 @@ $("btn-home").addEventListener("click", () => {
 });
 $("btn-card").addEventListener("click", drawScoreCard);
 
-// ------------------------------------------------------------
-// ⌨️ 入力：物理キーボード（keydown）とモバイル（inputイベント差分）の両対応
-// ------------------------------------------------------------
+// 🎯 ⌨️ 入力：物理キーボード（keydown）とモバイル（inputイベント差分）の両対応
 let lastKeyWasPhysical = false;
 document.addEventListener("keydown", (e) => {
   if (screens.game.classList.contains("hidden")) return;
@@ -393,9 +343,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 $("typer").addEventListener("input", (e) => {
-  // ------------------------------------------------------------
   // 🔤 ソフトキーボード等で keydown が来ない環境向け：値の末尾1文字を取り込む
-  // ------------------------------------------------------------
   const v = e.target.value;
   if (v.length > 0) {
     const ch = v.slice(-1).toLowerCase();
@@ -409,9 +357,7 @@ $("typer").addEventListener("keydown", (e) => {
 });
 $("screen-game").addEventListener("click", () => $("typer").focus());
 
-// -------------------------------------------
 // 🌙 テーマ切り替え（ダーク既定＋ライト切替）
-// -------------------------------------------
 (function initTheme() {
   var root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -437,9 +383,7 @@ $("screen-game").addEventListener("click", () => $("typer").focus());
       try {
         localStorage.setItem(Core.THEME_KEY, next);
       } catch (e) {
-        // -------------------------------------
         // 💾 保存できなくても切り替え自体は有効
-        // -------------------------------------
       }
     });
   }

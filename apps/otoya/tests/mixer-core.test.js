@@ -1,17 +1,13 @@
 "use strict";
 
-// -----------------------------------------------------
 // 🧪 おとやの純粋ロジック（js/mixer-core.js）のテスト。
 // 実行: npm test（node --test、依存パッケージなし）
-// -----------------------------------------------------
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../js/mixer-core.js");
 
-// -----------------------
 // 🔊 浮動小数点の近似比較
-// -----------------------
 function closeTo(actual, expected) {
   assert.ok(Math.abs(actual - expected) < 1e-12, `expected ${actual} to be close to ${expected}`);
 }
@@ -107,9 +103,7 @@ test("parseState は保存済みの値を復元する", () => {
   const state = Core.parseState(raw);
   assert.deepEqual(state.rain, { on: false, vol: 10 });
   assert.deepEqual(state.waves, { on: true, vol: 80 });
-  // --------------------------------------
-  // 欠けているサウンドは初期値で補完される
-  // --------------------------------------
+  // 📌 欠けているサウンドは初期値で補完される
   assert.deepEqual(state.wind, { on: false, vol: 60 });
 });
 
@@ -140,9 +134,7 @@ test("serializeState と parseState で往復できる（保存形式の形状�
   original.insects = { on: true, vol: 7 };
   const raw = Core.serializeState(original);
   const parsed = JSON.parse(raw);
-  // -------------------------------------------------
-  // 形は {id: {on, vol}} のみで、余分なキーは入らない
-  // -------------------------------------------------
+  // 📌 形は {id: {on, vol}} のみで、余分なキーは入らない
   for (const value of Object.values(parsed)) {
     assert.deepEqual(Object.keys(value).sort(), ["on", "vol"]);
     assert.equal(typeof value.on, "boolean");
@@ -157,16 +149,12 @@ test("applyPreset focus: 雨55と風25が ON、他は OFF で音量は保持", (
   const next = Core.applyPreset(before, "focus");
   assert.deepEqual(next.rain, { on: true, vol: 55 });
   assert.deepEqual(next.wind, { on: true, vol: 25 });
-  // ------------------
-  // 0 指定は音量を保持
-  // ------------------
+  // 📌 0 指定は音量を保持
   assert.deepEqual(next.waves, { on: false, vol: 44 });
   assert.deepEqual(next.bonfire, { on: false, vol: 60 });
   assert.deepEqual(next.train, { on: false, vol: 60 });
   assert.deepEqual(next.insects, { on: false, vol: 60 });
-  // --------------------
-  // 元の状態は変更しない
-  // --------------------
+  // 🔄 元の状態は変更しない
   assert.deepEqual(before.waves, { on: true, vol: 44 });
 });
 
@@ -201,9 +189,7 @@ test("formatTimerText は分:秒（秒は切り上げ）で整形する", () => 
   assert.equal(Core.formatTimerText(60 * 1000), "あと 1:00 で自動停止します");
   assert.equal(Core.formatTimerText(61 * 1000), "あと 1:01 で自動停止します");
   assert.equal(Core.formatTimerText(59 * 1000), "あと 0:59 で自動停止します");
-  // -----------------------------------------
-  // 切り上げ: 59.5 秒は 60 秒として表示される
-  // -----------------------------------------
+  // 🎨 切り上げ: 59.5 秒は 60 秒として表示される
   assert.equal(Core.formatTimerText(59500), "あと 1:00 で自動停止します");
   assert.equal(Core.formatTimerText(500), "あと 0:01 で自動停止します");
   assert.equal(Core.formatTimerText(90 * 60 * 1000), "あと 90:00 で自動停止します");

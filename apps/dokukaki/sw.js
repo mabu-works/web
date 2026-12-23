@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
 // 📦 ドクカキ Service Worker: 殻をキャッシュしてオフライン対応にする
 // キャッシュ名はアプリのバージョンに合わせて更新する（判断記録参照）。
-// ------------------------------------------------------------
 const CACHE_NAME = "dokukaki-v3";
 const CORE_ASSETS = [
   "./",
@@ -17,9 +15,7 @@ const CORE_ASSETS = [
   "./lib/core.js",
 ];
 
-// -----------------------------------------------------------
 // 📥 インストール時: 殻をまとめてキャッシュし、即時有効化する
-// -----------------------------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -29,9 +25,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// -----------------------------------------------
 // 🧹 有効化時: 旧キャッシュを消して制御を引き継ぐ
-// -----------------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -43,9 +37,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ------------------------------------------------------------
 // 🌐 取得時: 同一オリジンの GET はキャッシュ優先、なければ取得して保存する
-// ------------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;

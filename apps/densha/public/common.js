@@ -1,8 +1,6 @@
-// ============================================================
 // 🧩 densha 共通土台
 // DOM生成・ステータスチップ・時刻整形・Service Worker登録を
 // トップページと地域ページで共有する (v1.1.0 基礎再設計で集約)。
-// ============================================================
 "use strict";
 
 const SEVERITY = { suspended: 4, delay: 3, other: 2, resumed: 1, normal: 0, unknown: 0 };
@@ -43,9 +41,7 @@ function formatTime(iso) {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("/sw.js").catch(function () {
-      // ---------------------------
       // 💤 登録失敗時は通常表示のみ
-      // ---------------------------
     });
   });
 }

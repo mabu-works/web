@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
 // 📦 Make It a Quote Webメーカー の Service Worker。
 // アプリの殻（HTML / CSS / JS / フォント / アイコン）をキャッシュし、
 // オフラインでも生成ツールが動くようにする。戦略は stale-while-revalidate。
-// ------------------------------------------------------------
 const CACHE = "miaq-v2";
 const CORE = [
   "/",
@@ -40,9 +38,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  // ------------------------------------------------------------
   // 🔒 外部オリジン（Discord CDN / 照会APIなど）はキャッシュ対象にしない
-  // ------------------------------------------------------------
   if (new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.match(req).then((hit) => {

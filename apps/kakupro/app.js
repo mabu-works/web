@@ -1,39 +1,27 @@
 "use strict";
 
-// ============================================================
 // 🎲 kakupro Web アプリ（画面まわり）
 // 生成ロジックは js/profile-core.js（KakuproCore）に寄せ、ここは DOM と
 // ブラウザ API（Canvas / Clipboard / localStorage）の配線だけを行う。
-// ============================================================
 const Core = window.KakuproCore;
 
-// ------------------------------------------------------------
 // 🗝️ 項目ごとの状態（値と固定フラグ）。開いた時点で1人分を生成する
-// ------------------------------------------------------------
 const state = Core.createState();
 
-// ==================
 // 🖥️ DOM 描画
-// ==================
 
-// ------------------------
 // 🔍 id から要素を取得する
-// ------------------------
 const $ = (id) => document.getElementById(id);
 const listEl = $("profile-list");
 const statusEl = $("status");
 const shareEl = $("share-text");
 
-// -------------------------
 // 📣 ステータス文を表示する
-// -------------------------
 function setStatus(msg) {
   statusEl.textContent = msg;
 }
 
-// -------------------------------
 // 🧱 項目ごとの表示行を組み立てる
-// -------------------------------
 function buildRows() {
   listEl.innerHTML = "";
   for (const f of Core.FIELDS) {
@@ -75,9 +63,7 @@ function buildRows() {
   }
 }
 
-// ---------------------------------------
 // 🔄 表示と共有テキスト・カードを更新する
-// ---------------------------------------
 function refresh() {
   for (const f of Core.FIELDS) {
     $("value-" + f.key).textContent = state[f.key].value;
@@ -86,19 +72,13 @@ function refresh() {
   drawCard();
 }
 
-// =======================
 // 🖼️ カード描画（Canvas）
-// =======================
 
-// -------------------------------------
 // 🖼️ プロフィールカードを Canvas に描く
-// -------------------------------------
 function drawCard() {
   const canvas = $("card-canvas");
   const ctx = canvas.getContext("2d");
-  // ------------------
-  // カード画像の大きさ
-  // ------------------
+  // 🎨 カード画像の大きさ
   const W = 1200,
     H = 630;
 
@@ -131,9 +111,7 @@ function drawCard() {
     y += 48;
   }
 
-  // ------------------------------------------------------------
   // 💬 一言コメントとクレジットが重ならないよう、行間を詰めて下部に余白を確保する
-  // ------------------------------------------------------------
   ctx.fillStyle = "#fde68a";
   ctx.font = "700 30px sans-serif";
   ctx.fillText(Core.formatCardComment(state.comment.value), 64, y + 22);
@@ -143,31 +121,23 @@ function drawCard() {
   ctx.fillText("kakupro — 架空プロフィール生成器", 64, H - 40);
 }
 
-// ==================
 // 🔘 ボタン
-// ==================
 
-// -----------------------
 // 🔄 固定以外を再生成する
-// -----------------------
 $("btn-regen").addEventListener("click", () => {
   Core.regenerateUnlocked(state);
   refresh();
   setStatus("固定した項目以外を再生成しました。");
 });
 
-// -----------------------
 // 🎲 全部の項目を作り直す
-// -----------------------
 $("btn-all-new").addEventListener("click", () => {
   Core.regenerateAll(state);
   refresh();
   setStatus("全部の項目を作り直しました（固定チェックはそのままです）。");
 });
 
-// -------------------------------
 // 🖼️ カード画像をダウンロードする
-// -------------------------------
 $("btn-card").addEventListener("click", () => {
   drawCard();
   const a = document.createElement("a");
@@ -177,9 +147,7 @@ $("btn-card").addEventListener("click", () => {
   setStatus("プロフィールカードをダウンロードしました。");
 });
 
-// ---------------------------
 // 📋 共有テキストをコピーする
-// ---------------------------
 $("btn-copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(shareEl.value);
@@ -191,23 +159,17 @@ $("btn-copy").addEventListener("click", async () => {
   }
 });
 
-// ==================
 // 🎨 テーマ切り替え
-// ==================
 
-// ---------------------------------------------------
 // 💡 見た目のみの切り替え・生成ロジックには触れない
 // 🌙 保存済みテーマを復元して切り替えボタンを設定する
-// ---------------------------------------------------
 (function initTheme() {
   var root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
   function apply(theme) {
     root.setAttribute("data-theme", theme);
     var btn = document.getElementById("themeToggle");
-    // ------------------------------------------------
     // 🎨 アイコン表示は CSS が data-theme で切り替える
-    // ------------------------------------------------
   }
   var current = root.getAttribute("data-theme");
   if (current !== "light" && current !== "dark") {
@@ -223,9 +185,7 @@ $("btn-copy").addEventListener("click", async () => {
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       apply(next);
-      // -------------------------------------
       // 💾 保存できなくても切り替え自体は有効
-      // -------------------------------------
       try {
         localStorage.setItem("kakupro-theme", next);
       } catch (e) {}
@@ -233,9 +193,7 @@ $("btn-copy").addEventListener("click", async () => {
   }
 })();
 
-// ==================
 // 🚀 初期化
-// ==================
 
 buildRows();
 refresh();

@@ -1,7 +1,5 @@
-// ====================================
 // 📦 ちびゲーム広場 Service Worker
 // 💾 同一オリジン GET をキャッシュする
-// ====================================
 const CACHE_NAME = "chibigame-v2";
 const CORE_ASSETS = [
   "./",
@@ -14,9 +12,7 @@ const CORE_ASSETS = [
   "./icons/icon-512.png",
 ];
 
-// -----------------------------------------------
 // 📥 インストール時に主要アセットをキャッシュする
-// -----------------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -26,9 +22,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// -------------------------------------
 // 🧹 古いキャッシュを削除して有効化する
-// -------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -40,16 +34,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ----------------------------------------------------------
 // 🔄 同一オリジン GET をキャッシュ優先で返し、裏で最新化する
-// ----------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // ------------------
-  // 同一オリジンのみ
-  // ------------------
+  // 📌 同一オリジンのみ
   if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(req).then((cached) => {

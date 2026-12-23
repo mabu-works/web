@@ -1,15 +1,11 @@
 "use strict";
-// ------------------------------------------------------------
-// Make It a Quote — Webメーカー: 画面まわり（入力・生成・ダウンロード）と
+// 🎨 Make It a Quote — Webメーカー: 画面まわり（入力・生成・ダウンロード）と
 // 隠し機能・テーマの配線。描画そのものは js/quote.js（MiaqQuote）が担う。
 // すべてクライアントサイドで処理し、画像をサーバーへ送信しない
 // （隠し機能の照会に送られるのは入力したユーザーIDだけ）。
-// ------------------------------------------------------------
 var Q = window.MiaqQuote;
 
-// ===================
 // 📥 フォント読み込み
-// ===================
 var fontsReadyPromise = null;
 function ensureFonts() {
   if (fontsReadyPromise) return fontsReadyPromise;
@@ -21,23 +17,17 @@ function ensureFonts() {
     loaded.forEach(function (face) {
       document.fonts.add(face);
     });
-    // ------------------------------------------------
     // 🔤 Canvas の計測前にフォントが使える状態まで待つ
-    // ------------------------------------------------
     await document.fonts.load('62px "' + Q.SERIF + '"');
     await document.fonts.load('17px "' + Q.SANS + '"');
   })();
   return fontsReadyPromise;
 }
 
-// ==================
 // 📌 UI の状態と要素
-// ==================
 var els = {};
 var state = {
-  // -------------------------------------------
-  // HTMLImageElement | HTMLCanvasElement | null
-  // -------------------------------------------
+  // 📌 HTMLImageElement | HTMLCanvasElement | null
   avatarImage: null,
   avatarObjectUrl: null,
   generated: false,
@@ -52,17 +42,13 @@ function createCanvas() {
   return document.createElement("canvas");
 }
 
-// ---------------------------------
 // 💬 ステータスメッセージを表示する
-// ---------------------------------
 function setStatus(msg, isError) {
   els.status.textContent = msg;
   els.status.classList.toggle("error", !!isError);
 }
 
-// ----------------------------------------------------------
 // 🔢 引用文の文字数表示を更新する（戻り値: 上限内なら true）
-// ----------------------------------------------------------
 function updateCharCount() {
   var len = Q.quoteTextLength(els.quoteText.value);
   els.charCount.textContent = String(len);
@@ -72,9 +58,7 @@ function updateCharCount() {
   return !over;
 }
 
-// -----------------------------------------------
 // 👤 アバター未設定時の頭文字プレビューを更新する
-// -----------------------------------------------
 function updateAvatarPreviewInitial() {
   if (state.avatarImage) return;
   var name = els.displayName.value.trim();
@@ -84,9 +68,7 @@ function updateAvatarPreviewInitial() {
   if (img) img.remove();
 }
 
-// -------------------------
 // 🖼️ アバター画像を設定する
-// -------------------------
 function setAvatarImage(img, fileName) {
   state.avatarImage = img;
   els.clearAvatarBtn.disabled = false;
@@ -102,9 +84,7 @@ function setAvatarImage(img, fileName) {
   }
 }
 
-// ---------------------
 // 🗑️ アバター画像を消す
-// ---------------------
 function clearAvatar() {
   state.avatarImage = null;
   if (state.avatarObjectUrl) {
@@ -120,9 +100,7 @@ function clearAvatar() {
   updateAvatarPreviewInitial();
 }
 
-// ---------------------------------
 // 📥 アバター画像ファイルを読み込む
-// ---------------------------------
 function loadAvatarFile(file) {
   if (!file) return;
   if (!file.type || file.type.indexOf("image/") !== 0) {
@@ -143,9 +121,7 @@ function loadAvatarFile(file) {
   img.src = url;
 }
 
-// ---------------------
 // ✨ 引用画像を生成する
-// ---------------------
 async function generate(useSampleDummy) {
   var ok = updateCharCount();
   var text = els.quoteText.value;
@@ -165,9 +141,7 @@ async function generate(useSampleDummy) {
   setStatus("生成中…", false);
   try {
     await ensureFonts();
-    // ------------------------------------------------------------
     // 🎨 フォント適用を確実にするため、描画前に document.fonts.ready も待つ
-    // ------------------------------------------------------------
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
     var avatar;
@@ -194,9 +168,7 @@ async function generate(useSampleDummy) {
     els.emptyHint.classList.add("hidden");
     els.regenerateBtn.disabled = false;
 
-    // ---------------------------------------------------------
     // 🔁 先にダウンロードを無効化し、PNG 化できてから差し替える
-    // ---------------------------------------------------------
     if (state.downloadUrl) URL.revokeObjectURL(state.downloadUrl);
     state.downloadUrl = null;
     els.downloadBtn.classList.add("disabled");
@@ -222,24 +194,18 @@ async function generate(useSampleDummy) {
   }
 }
 
-// ---------------------------------------
 // 🧪 サンプル文言を入力欄に入れて生成する
-// ---------------------------------------
 function fillSample() {
   els.displayName.value = "まぶ";
   els.username.value = "xx_mabu_xx";
   els.quoteText.value = "明日から本気出すって、昨日も言ってた気がするんだよな";
   updateCharCount();
   updateAvatarPreviewInitial();
-  // ------------------------------------------------------------
   // 🖼️ アバター未指定ならサンプルと同じダミーシルエットで生成する
-  // ------------------------------------------------------------
   generate(!state.avatarImage);
 }
 
-// ------------------
 // 🚀 初期化
-// ------------------
 function init() {
   els.dropZone = $("dropZone");
   els.avatarInput = $("avatarInput");
@@ -260,9 +226,7 @@ function init() {
   els.emptyHint = $("emptyHint");
   els.status = $("statusMsg");
 
-  // ------------------------------------------------------------
   // 📝 初期キャンバスは黒背景にしておく（生成画像の背景色と同じ）
-  // ------------------------------------------------------------
   var ctx = els.canvas.getContext("2d");
   ctx.fillStyle = Q.BG;
   ctx.fillRect(0, 0, Q.IMAGE_WIDTH, Q.IMAGE_HEIGHT);
@@ -324,7 +288,6 @@ function init() {
     });
 }
 
-// ============================================================
 // 🤫 隠し機能: Discord アイコン取得
 // 📝 通常の画面には出ないパネル。出し方は3通り:
 // (1) キーボードで「discord」と打つ (2) フッターのクレジットを2秒以内に5回タップ
@@ -332,28 +295,21 @@ function init() {
 // ユーザー情報の照会には外部API（japi.rest）を使い、画像は Discord CDN から
 // 直接読み込む（CDN は CORS 許可済みのため Canvas が汚染されない）。
 // 照会に送られるのは入力したユーザーIDだけ。
-// ============================================================
 
-// -----------------------------------
 // 💬 隠しパネルのステータスを表示する
-// -----------------------------------
 function setSecretStatus(msg, isError) {
   els.secretStatus.textContent = msg;
   els.secretStatus.classList.toggle("error", !!isError);
 }
 
-// ---------------------------------------
 // 🤫 隠しパネルの表示・非表示を切り替える
-// ---------------------------------------
 function toggleSecretPanel(show) {
   var willShow = typeof show === "boolean" ? show : els.secretPanel.hidden;
   els.secretPanel.hidden = !willShow;
   if (willShow) els.secretUserId.focus();
 }
 
-// -----------------------------------
 // 🌐 Discord のアバター画像を取得する
-// -----------------------------------
 async function fetchDiscordAvatar() {
   var id = els.secretUserId.value.trim();
   if (!/^\d{17,20}$/.test(id)) {
@@ -402,9 +358,7 @@ async function fetchDiscordAvatar() {
   img.src = Q.discordAvatarUrl(data, 1024);
 }
 
-// -------------------------------------------
 // 🤫 隠し機能（Discord アイコン取得）の初期化
-// -------------------------------------------
 function initSecret() {
   els.secretPanel = $("secretPanel");
   els.secretUserId = $("secretUserId");
@@ -421,9 +375,7 @@ function initSecret() {
     }
   });
 
-  // ------------------------------------------------------------
-  // ⌨️ トリガー1: キーボードで「discord」と打つ（入力欄にフォーカスがある時を除く）
-  // ------------------------------------------------------------
+  // 🤖 ⌨️ トリガー1: キーボードで「discord」と打つ（入力欄にフォーカスがある時を除く）
   var seq = "";
   document.addEventListener("keydown", function (e) {
     var t = e.target;
@@ -437,9 +389,7 @@ function initSecret() {
     }
   });
 
-  // ------------------------------------------------------------
   // 👆 トリガー2: フッターのクレジットを2秒以内に5回タップ/クリック
-  // ------------------------------------------------------------
   var taps = [];
   var trigger = $("secretTrigger");
   if (trigger) {
@@ -456,9 +406,7 @@ function initSecret() {
     });
   }
 
-  // ------------------------------------------------
   // 📥 トリガー3: ?uid=<ユーザーID> で開いて自動取得
-  // ------------------------------------------------
   var uid = new URLSearchParams(location.search).get("uid");
   if (uid && /^\d{17,20}$/.test(uid)) {
     els.secretUserId.value = uid;
@@ -467,9 +415,7 @@ function initSecret() {
   }
 }
 
-// ==========================
 // 🌙 テーマ（ダーク/ライト）
-// ==========================
 (function initTheme() {
   var root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -482,9 +428,7 @@ function initSecret() {
         theme === "light" ? "ダークテーマに切り替え" : "ライトテーマに切り替え",
       );
   }
-  // ------------------------------------------------------------
   // 🌙 head 内の先行スクリプトで data-theme が付いていればそれを優先する
-  // ------------------------------------------------------------
   var current = root.getAttribute("data-theme");
   if (current !== "light" && current !== "dark") {
     try {
@@ -502,9 +446,7 @@ function initSecret() {
       try {
         localStorage.setItem("miaq-theme", next);
       } catch (e) {
-        // -------------------------------------
         // 💾 保存できなくても切り替え自体は有効
-        // -------------------------------------
       }
     });
   }

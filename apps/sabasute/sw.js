@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
 // 🖥️ サーバーステータス service worker：殻（HTML/CSS/JS/アイコン）だけをキャッシュする
 // 🌐 status.json は常にネットワークから取りに行く（古い状況を見せないため）
-// ------------------------------------------------------------
 const CACHE = "sabasute-v11";
 const CORE = [
   "/",
@@ -23,9 +21,7 @@ const CORE = [
   "/icons/icon-512.png",
 ];
 
-// -----------------------------------------
 // 📦 インストール時に殻だけをキャッシュする
-// -----------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -35,9 +31,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// -------------------------------------
 // 🧹 古いキャッシュを削除して有効化する
-// -------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -47,15 +41,11 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ------------------------------------------------------------
 // 🌐 キャッシュを即返しつつ裏でネットワーク取得して更新する（stale-while-revalidate）
-// ------------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
-  // ------------------
-  // 常にネットワーク
-  // ------------------
+  // 🌐 常にネットワーク
   if (url.pathname.endsWith("/status.json")) return;
   if (url.origin !== self.location.origin) return;
   event.respondWith(

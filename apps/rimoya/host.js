@@ -1,12 +1,10 @@
 "use strict";
 
-// ============================================================
 // 🖥️ 共有側（ホスト）
 // この PC の画面を getDisplayMedia で取得して WebRTC で送り、
 // 接続側からの入力を入力エージェント（ws://127.0.0.1:39011）へ中継する。
 // パスコードが一致した相手にだけ映像を送り、入力を受け付ける。
 // プロトコルの定数と検証は js/rimoya-core.js（RimoyaCore）に集約している。
-// ============================================================
 
 const Core = window.RimoyaCore;
 
@@ -21,9 +19,7 @@ const previewCard = $("previewCard");
 const localVideo = $("localVideo");
 const peerInfo = $("peerInfo");
 
-// ------------------
 // 🔌 共有状態
-// ------------------
 let helperWs = null;
 let helperConnected = false;
 let stream = null;
@@ -33,10 +29,8 @@ let sharePass = "";
 let mediaCall = null;
 let dataConn = null;
 
-// -----------------------------
 // 🔌 入力エージェント接続
 // 🔌 入力エージェントへ接続する
-// -----------------------------
 function connectHelper() {
   try {
     if (helperWs) helperWs.close();
@@ -71,9 +65,7 @@ function connectHelper() {
 $("helperRetryBtn").addEventListener("click", connectHelper);
 connectHelper();
 
-// -------------------------------------------
 // 📣 エージェントの接続状態を接続側へ知らせる
-// -------------------------------------------
 function notifyHelperState() {
   if (dataConn && dataConn.open) {
     try {
@@ -82,10 +74,8 @@ function notifyHelperState() {
   }
 }
 
-// -----------------------------
 // 🔗 共有
 // 🛑 共有を止めて初期状態に戻す
-// -----------------------------
 function stopSharing(message, notifyPeer) {
   if (notifyPeer && dataConn && dataConn.open) {
     try {
@@ -114,9 +104,7 @@ function stopSharing(message, notifyPeer) {
   if (message) hostStatus.textContent = message;
 }
 
-// -------------------------------
 // 📡 共有コードで Peer を登録する
-// -------------------------------
 function registerPeer() {
   peer = new Peer(Core.peerIdForCode(shareCode), { config: Core.ICE_CONFIG });
   peer.on("open", () => {
@@ -128,9 +116,7 @@ function registerPeer() {
   });
   peer.on("error", (err) => {
     if (err && err.type === "unavailable-id") {
-      // ---------------------------------------------
       // 🔁 コードが重なった場合は取り直して再登録する
-      // ---------------------------------------------
       try {
         peer.destroy();
       } catch (e) {}
@@ -146,9 +132,7 @@ function registerPeer() {
         conn.close();
       } catch (e) {}
       return;
-      // -----------------------------
-      // 同時に受け付けるのは1接続だけ
-      // -----------------------------
+      // 🌐 同時に受け付けるのは1接続だけ
     }
     dataConn = conn;
     let attempts = 0;
@@ -162,9 +146,7 @@ function registerPeer() {
           conn.send(Core.makeAuthResultMessage(true));
           conn.send(Core.makeHelperMessage(helperConnected));
           peerInfo.textContent = "接続側が認証しました。映像を送信中です。";
-          // ---------------------------------------------
           // 📹 映像はパスコード認証が通ってから初めて送る
-          // ---------------------------------------------
           mediaCall = peer.call(conn.peer, stream);
           mediaCall.on("close", () => {
             peerInfo.textContent = "接続側が映像を閉じました。";
@@ -176,16 +158,12 @@ function registerPeer() {
             try {
               conn.close();
             } catch (e) {}
-            // -------------------------
-            // パスコードの試行は3回まで
-            // -------------------------
+            // 📁 パスコードの試行は3回まで
           }
         }
         return;
       }
-      // ------------------------------------------------------------
-      // ⌨️ 入力は認証済みの接続からのものだけをエージェントへ中継する
-      // ------------------------------------------------------------
+      // 🔐 ⌨️ 入力は認証済みの接続からのものだけをエージェントへ中継する
       if (msg.type === "input" && authedConn) {
         if (helperWs && helperWs.readyState === WebSocket.OPEN) {
           try {
@@ -203,9 +181,7 @@ function registerPeer() {
   });
 }
 
-// ---------------------------------------------
-// ▶️ 共有開始ボタン：画面を取得して共有を始める
-// ---------------------------------------------
+// 🎨 ▶️ 共有開始ボタン：画面を取得して共有を始める
 startBtn.addEventListener("click", async () => {
   if (!window.Peer) {
     hostStatus.textContent =
@@ -219,9 +195,7 @@ startBtn.addEventListener("click", async () => {
   startBtn.disabled = true;
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({
-      // ------------------------
-      // 目標フレームレート 30fps
-      // ------------------------
+      // 📌 目標フレームレート 30fps
       video: { frameRate: { ideal: 30 } },
       audio: false,
     });

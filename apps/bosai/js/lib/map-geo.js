@@ -1,7 +1,5 @@
-// ==============================================
 // 📐 地図の座標計算
 // タイル・投影・縮尺など、地図の幾何計算を担う。
-// ==============================================
 
 const MAP_TILE_SIZE = 256;
 const MAP_TILE_URL = "https://cyberjapandata.gsi.go.jp/xyz/pale";
@@ -282,21 +280,13 @@ function chooseLabelRect(anchor, size, gap, occupied, bounds) {
   });
   const candidates = [
     clamp({ x: anchor.x - size.w / 2, y: anchor.y - gap - size.h, w: size.w, h: size.h }),
-    // ------------------
     // ⬆️ 上
-    // ------------------
     clamp({ x: anchor.x - size.w / 2, y: anchor.y + gap, w: size.w, h: size.h }),
-    // ------------------
     // ⬇️ 下
-    // ------------------
     clamp({ x: anchor.x + gap, y: anchor.y - size.h / 2, w: size.w, h: size.h }),
-    // ------------------
     // ➡️ 右
-    // ------------------
     clamp({ x: anchor.x - gap - size.w, y: anchor.y - size.h / 2, w: size.w, h: size.h }),
-    // ------------------
     // ⬅️ 左
-    // ------------------
   ];
   let best = candidates[0];
   let bestArea = Infinity;

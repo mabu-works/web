@@ -1,9 +1,7 @@
 "use strict";
 
-// =======================================
 // 📦 定数
 // 🎨 参加者ごとの色（12色を循環して使う）
-// =======================================
 const COLORS = [
   "#e11d63",
   "#2563eb",
@@ -18,80 +16,48 @@ const COLORS = [
   "#0d9488",
   "#b91c1c",
 ];
-// ----------------------
-// 参加者・結果の最小件数
-// ----------------------
+// 📌 参加者・結果の最小件数
 const MIN_ITEMS = 2;
-// ----------------------
-// 参加者・結果の最大件数
-// ----------------------
+// 📌 参加者・結果の最大件数
 const MAX_ITEMS = 50;
-// ---------------------
-// ラベル1件の最大文字数
-// ---------------------
+// 📌 ラベル1件の最大文字数
 const MAX_LABEL_LENGTH = 20;
-// -----------------------
-// localStorage の保存キー
-// -----------------------
+// 📁 localStorage の保存キー
 const DATA_KEY = "amidaya-data";
-// -------------------------
-// localStorage のテーマキー
-// -------------------------
+// 📌 localStorage のテーマキー
 const THEME_KEY = "amidaya-theme";
 const DEFAULT_PARTICIPANTS = ["Aさん", "Bさん", "Cさん", "Dさん"];
 const DEFAULT_RESULTS = ["大当たり", "当たり", "はずれ", "はずれ"];
-// ------------------
-// キャンバス幅の下限
-// ------------------
+// 📌 キャンバス幅の下限
 const BASE_CANVAS_WIDTH = 720;
-// ----------------------
-// キャンバス高さ（固定）
-// ----------------------
+// 📌 キャンバス高さ（固定）
 const CANVAS_HEIGHT = 600;
-// ---------------------------
-// 1列あたりに確保する幅（px）
-// ---------------------------
+// 📌 1列あたりに確保する幅（px）
 const PER_COLUMN_WIDTH = 56;
-// ----------------------
-// 各マスに横線を置く確率
-// ----------------------
+// 📌 各マスに横線を置く確率
 const RUNG_PROBABILITY = 0.45;
-// ----------------------
-// トレース全体の時間上限
-// ----------------------
+// 🕐 トレース全体の時間上限
 const TRACE_TOTAL_LIMIT_MS = 10000;
-// -----------------------------
-// 1人あたりのトレース時間の上限
-// -----------------------------
+// 🕐 1人あたりのトレース時間の上限
 const TRACE_PER_PERSON_MS = 650;
-// ------------------
-// 上段ラベル用の余白
-// ------------------
+// 📌 上段ラベル用の余白
 const TOP_PAD = 54;
-// ------------------
-// 下段ラベル用の余白
-// ------------------
+// 📌 下段ラベル用の余白
 const BOTTOM_PAD = 54;
 
-// =====================================================
 // 🧮 純粋ロジック（DOM に触れない部分）
 // 📏 キャンバス幅を列数から決める（最低720px・1列56px）
-// =====================================================
 function canvasWidthFor(n) {
   return Math.max(BASE_CANVAS_WIDTH, n * PER_COLUMN_WIDTH);
 }
 
-// ------------------------------------------------------------
-// ⏱ 1人あたりのトレース時間を決める（全体が10秒以内に収まるよう人数で調整）
-// ------------------------------------------------------------
+// 🕐 ⏱ 1人あたりのトレース時間を決める（全体が10秒以内に収まるよう人数で調整）
 function traceDuration(n) {
   if (!n || n < 1) return TRACE_PER_PERSON_MS;
   return Math.min(TRACE_PER_PERSON_MS, Math.floor(TRACE_TOTAL_LIMIT_MS / n));
 }
 
-// ------------------------------------------------------------
 // 📋 一括貼り付けテキストを解析する（改行区切り・空行無視・20文字に切り詰め・上限で切り取り）
-// ------------------------------------------------------------
 function parseBulkText(text) {
   if (!text) return [];
   return String(text)
@@ -101,9 +67,7 @@ function parseBulkText(text) {
     .slice(0, MAX_ITEMS);
 }
 
-// ------------------------------------------------------------
 // ✂️ ラベルを指定幅に収まるよう省略する（文字幅はフォントサイズと等しいと概算する）
-// ------------------------------------------------------------
 function fitLabel(text, maxWidth, fontSize) {
   const s = String(text);
   if (!maxWidth || maxWidth <= 0) return s;
@@ -112,19 +76,15 @@ function fitLabel(text, maxWidth, fontSize) {
   return s.slice(0, Math.max(1, maxChars - 1)) + "…";
 }
 
-// ------------------------------------------------------------
 // 🪜 あみだの段数を参加者数から決める（8 + 3n）
 // ⚠️ 段数が固定だと人数が多いほど到達ゴールの偏りが大きくなるため、人数に応じて段数を増やす
-// ------------------------------------------------------------
 function rowCount(n) {
   return 8 + 3 * n;
 }
 
-// ------------------------------------------------------------
 // 🪜 あみだの横線配置を生成する
 // 🔍 各段を左から走査し、横線を置いたら次の列をスキップするので、同じ段で横線同士が隣り合うことはない
 // 📤 戻り値: rows[段] = Set(列) 。列 c は「列 c と列 c+1 を結ぶ横線」を表す
-// ------------------------------------------------------------
 function generateRungs(n, random) {
   const rand = typeof random === "function" ? random : Math.random;
   const rows = [];
@@ -135,9 +95,7 @@ function generateRungs(n, random) {
     while (c < n - 1) {
       if (rand() < RUNG_PROBABILITY) {
         rowSet.add(c);
-        // ----------------------------------
-        // 横線の右隣には置かない（隣接防止）
-        // ----------------------------------
+        // 📌 横線の右隣には置かない（隣接防止）
         c += 2;
       } else {
         c += 1;
@@ -148,9 +106,7 @@ function generateRungs(n, random) {
   return rows;
 }
 
-// ------------------------------------------------------------
 // 🧭 参加者 start がたどり着く列を返す（各段で右に横線があれば右へ、左にあれば左へ）
-// ------------------------------------------------------------
 function traceOutcome(rungs, start) {
   let col = start;
   for (let r = 0; r < rungs.length; r++) {
@@ -160,9 +116,7 @@ function traceOutcome(rungs, start) {
   return col;
 }
 
-// -----------------------------------------------------------
 // 🧮 全参加者の到達先を計算する（結果は 0..n-1 の順列になる）
-// -----------------------------------------------------------
 function computeOutcomes(rungs, n) {
   const out = new Array(n);
   for (let start = 0; start < n; start++) {
@@ -171,9 +125,7 @@ function computeOutcomes(rungs, n) {
   return out;
 }
 
-// ------------------------------------------------------------
 // ✅ 保存データ／共有データの形を検証し、正規化した { p, r } を返す（不正なら null）
-// ------------------------------------------------------------
 function validateStateData(data) {
   if (!data || !Array.isArray(data.p) || !Array.isArray(data.r)) return null;
   if (data.p.length < MIN_ITEMS || data.p.length > MAX_ITEMS) return null;
@@ -184,9 +136,7 @@ function validateStateData(data) {
   };
 }
 
-// ------------------------------------------------------------
 // 🔗 参加者と結果を共有リンク用の文字列（Base64URL）に変換する
-// ------------------------------------------------------------
 function encodeState(p, r) {
   const data = JSON.stringify({ p: p, r: r });
   const bytes = new TextEncoder().encode(data);
@@ -197,9 +147,7 @@ function encodeState(p, r) {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// ------------------------------------------------------------
 // 🔗 共有リンクのハッシュ文字列を { p, r } に戻す（不正なら null）
-// ------------------------------------------------------------
 function decodeState(hash) {
   try {
     const b64 = String(hash).replace(/-/g, "+").replace(/_/g, "/");
@@ -207,16 +155,12 @@ function decodeState(hash) {
     const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
     return validateStateData(JSON.parse(new TextDecoder().decode(bytes)));
   } catch (e) {
-    // ------------------------
-    // 壊れたハッシュは無視する
-    // ------------------------
+    // 📌 壊れたハッシュは無視する
     return null;
   }
 }
 
-// -------------------------------------------------------
 // 🧪 Node（テスト）から純粋ロジックを読み込めるようにする
-// -------------------------------------------------------
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     COLORS,
@@ -247,33 +191,21 @@ if (typeof module !== "undefined" && module.exports) {
   };
 }
 
-// =========================
 // 🌐 ブラウザ側（DOM 配線）
-// =========================
 if (typeof document !== "undefined") {
-  // ------------------
   // 📊 状態
-  // ------------------
   let participants = [...DEFAULT_PARTICIPANTS];
   let results = [...DEFAULT_RESULTS];
-  // -------------------
-  // rungs[段] = Set(列)
-  // -------------------
+  // 📌 rungs[段] = Set(列)
   let rungs = [];
   let generated = false;
-  // --------------------------
-  // 参加者ごとの経路（座標列）
-  // --------------------------
+  // 🗺️ 参加者ごとの経路（座標列）
   let tracedPaths = [];
-  // ------------------------
-  // 参加者index -> 結果index
-  // ------------------------
+  // 📌 参加者index -> 結果index
   let outcomes = [];
   let animating = false;
 
-  // ------------------
   // 🧩 DOM要素
-  // ------------------
   const $ = (id) => document.getElementById(id);
   const participantsList = $("participantsList");
   const resultsList = $("resultsList");
@@ -288,23 +220,17 @@ if (typeof document !== "undefined") {
   const resultCard = $("resultCard");
   const resultTableBody = $("resultTableBody");
 
-  // =========================
   // 💾 リスト保存
   // 💾 参加者と結果を保存する
-  // =========================
   function saveData() {
     try {
       localStorage.setItem(DATA_KEY, JSON.stringify({ p: participants, r: results }));
     } catch (e) {
-      // ---------------------------
       // ⚠️ 保存できない環境では無視
-      // ---------------------------
     }
   }
 
-  // --------------------------------------------
   // 💾 保存データを読み込む（読み込めたら true）
-  // --------------------------------------------
   function loadSavedData() {
     try {
       const raw = localStorage.getItem(DATA_KEY);
@@ -315,39 +241,29 @@ if (typeof document !== "undefined") {
       results = data.r;
       return true;
     } catch (e) {
-      // ----------------------
-      // 壊れた保存データは無視
-      // ----------------------
+      // 📁 壊れた保存データは無視
       return false;
     }
   }
 
-  // -----------------------
   // 🗑️ 保存データを消去する
-  // -----------------------
   function clearSavedData() {
     try {
       localStorage.removeItem(DATA_KEY);
     } catch (e) {
-      // ------------------
       // ⚠️ 無視
-      // ------------------
     }
   }
 
-  // ---------------------------------------
   // 📏 キャンバスサイズを参加者数に合わせる
-  // ---------------------------------------
   function updateCanvasSize() {
     const w = canvasWidthFor(participants.length);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== CANVAS_HEIGHT) canvas.height = CANVAS_HEIGHT;
   }
 
-  // =====================================================
   // ✏️ 編集リスト
   // ✏️ 編集リスト（番号・入力欄・削除ボタン）を組み立てる
-  // =====================================================
   function buildEditList(container, values, onChange) {
     container.innerHTML = "";
     values.forEach((value, i) => {
@@ -394,9 +310,7 @@ if (typeof document !== "undefined") {
     });
   }
 
-  // ------------------------------------------------------------
   // 🔢 参加者と結果の数をそろえる（変更した側の件数に合わせ、もう一方は末尾から削る・足りなければ補う）
-  // ------------------------------------------------------------
   function syncCounts(changed) {
     const n = changed.length;
     const align = (arr, label) => {
@@ -407,9 +321,7 @@ if (typeof document !== "undefined") {
     else align(participants, "参加者");
   }
 
-  // -----------------------
   // ✏️ 編集リストを描き直す
-  // -----------------------
   function renderEditors() {
     updateCanvasSize();
     buildEditList(participantsList, participants, renderEditors);
@@ -418,9 +330,7 @@ if (typeof document !== "undefined") {
     $("addResult").disabled = results.length >= MAX_ITEMS;
   }
 
-  // ------------------------------------------------------------
   // 📋 一括貼り付けを反映する（参加者／結果共通・反映できたら true）
-  // ------------------------------------------------------------
   function applyBulkText(kind, text) {
     const items = parseBulkText(text);
     if (items.length === 0) return false;
@@ -439,9 +349,7 @@ if (typeof document !== "undefined") {
     return true;
   }
 
-  // -----------------------------------------------
   // ♻️ 生成済み状態を無効化する（編集があったとき）
-  // -----------------------------------------------
   function invalidate() {
     generated = false;
     tracedPaths = [];
@@ -471,9 +379,7 @@ if (typeof document !== "undefined") {
     invalidate();
   });
 
-  // ==================
   // 📋 一括貼り付け
-  // ==================
   const participantsBulkBtn = $("participantsBulkBtn");
   if (participantsBulkBtn)
     participantsBulkBtn.addEventListener("click", () => {
@@ -501,17 +407,13 @@ if (typeof document !== "undefined") {
       }
     });
 
-  // ==================
   // 🖨️ 印刷
-  // ==================
   if (printBtn)
     printBtn.addEventListener("click", () => {
       if (typeof window !== "undefined" && typeof window.print === "function") window.print();
     });
 
-  // ===============================================
   // ♻️ リセット（保存データ消去＋初期リストに戻す）
-  // ===============================================
   function resetAll() {
     participants = [...DEFAULT_PARTICIPANTS];
     results = [...DEFAULT_RESULTS];
@@ -522,9 +424,7 @@ if (typeof document !== "undefined") {
   }
   if (resetBtn) resetBtn.addEventListener("click", resetAll);
 
-  // ==================
   // 🎲 あみだ生成
-  // ==================
   function generateLadder() {
     rungs = generateRungs(participants.length, Math.random);
     generated = true;
@@ -538,9 +438,7 @@ if (typeof document !== "undefined") {
     statusMsg.textContent = "あみだを生成しました。「スタート」で結果を見ましょう。";
   }
 
-  // -------------------------------------
   // 📐 列の x 座標と段の y 座標を計算する
-  // -------------------------------------
   function geometry(n) {
     updateCanvasSize();
     const w = canvas.width;
@@ -548,17 +446,13 @@ if (typeof document !== "undefined") {
     const stepX = n > 1 ? (w - margin * 2) / (n - 1) : 0;
     const xs = [];
     for (let i = 0; i < n; i++) xs.push(n > 1 ? margin + stepX * i : w / 2);
-    // ------------------------------------------------------------
     // 📐 段間隔は生成済みの段数に合わせる（未生成時は現在の人数から算出した段数）
-    // ------------------------------------------------------------
     const rows = rungs.length || rowCount(n);
     const rowY = (r) => TOP_PAD + ((canvas.height - TOP_PAD - BOTTOM_PAD) / rows) * (r + 0.5);
     return { xs, rowY };
   }
 
-  // ------------------------------------
   // 🧭 参加者 start の経路を座標列で返す
-  // ------------------------------------
   function pathPoints(start) {
     const n = participants.length;
     const { xs, rowY } = geometry(n);
@@ -579,17 +473,13 @@ if (typeof document !== "undefined") {
     return pts;
   }
 
-  // =====================
   // 🎨 描画
   // 🎨 CSS 変数の値を読む
-  // =====================
   function cssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
-  // --------------------------------
   // 📏 ラベル列 i の表示幅を計算する
-  // --------------------------------
   function labelWidth(n, i) {
     if (n <= 1) return canvas.width;
     const { xs } = geometry(n);
@@ -597,9 +487,7 @@ if (typeof document !== "undefined") {
     return xs[i] - xs[i - 1] - 6;
   }
 
-  // ------------------------------------------------------------
   // 🎨 あみだを描く（progressCount 本までトレース済みとして描き、partial があれば描画中の経路を足す）
-  // ------------------------------------------------------------
   function drawLadder(progressCount, partial) {
     const n = participants.length;
     const { xs, rowY } = geometry(n);
@@ -612,9 +500,7 @@ if (typeof document !== "undefined") {
 
     ctx.clearRect(0, 0, w, h);
 
-    // ------------------------------------------------------------
     // 🏷️ ラベルを描く（列間隔に応じてフォントを縮小し、収まらない名前は省略する）
-    // ------------------------------------------------------------
     const colStep = n > 1 ? Math.abs(xs[1] - xs[0]) : w;
     const topFont = Math.max(10, Math.min(17, Math.floor(colStep * 0.32)));
     const bottomFont = Math.max(10, Math.min(16, Math.floor(colStep * 0.3)));
@@ -633,9 +519,7 @@ if (typeof document !== "undefined") {
     }
 
     if (!generated) {
-      // ---------------------------------
       // 🎨 未生成時は縦線だけ薄く表示する
-      // ---------------------------------
       ctx.strokeStyle = lineColor;
       ctx.lineWidth = 2;
       for (let i = 0; i < n; i++) {
@@ -647,9 +531,7 @@ if (typeof document !== "undefined") {
       return;
     }
 
-    // ------------------
     // 🎨 縦線を描く
-    // ------------------
     ctx.strokeStyle = lineColor;
     ctx.lineWidth = 3;
     for (let i = 0; i < n; i++) {
@@ -658,9 +540,7 @@ if (typeof document !== "undefined") {
       ctx.lineTo(xs[i], bottomY);
       ctx.stroke();
     }
-    // ------------------
     // 🎨 横線を描く
-    // ------------------
     for (let r = 0; r < rungs.length; r++) {
       const y = rowY(r);
       rungs[r].forEach((c) => {
@@ -671,28 +551,20 @@ if (typeof document !== "undefined") {
       });
     }
 
-    // -------------------------
     // 🎨 トレース済み経路を描く
-    // -------------------------
     for (let i = 0; i < progressCount; i++) {
       drawPath(tracedPaths[i], COLORS[i % COLORS.length], 1);
     }
-    // ------------------------------------
-    // ▶ アニメーション中の経路（部分描画）
-    // ------------------------------------
+    // 🎨 ▶ アニメーション中の経路（部分描画）
     if (partial && partial.pts) {
       drawPath(partial.pts, COLORS[partial.index % COLORS.length], partial.frac);
     }
   }
 
-  // --------------------------------------------
   // 🎨 経路を描く（frac の割合だけ部分描画する）
-  // --------------------------------------------
   function drawPath(pts, color, frac) {
     if (!pts || pts.length < 2) return;
-    // -----------------------------
     // 📏 経路の総延長と各区間の長さ
-    // -----------------------------
     let total = 0;
     const segs = [];
     for (let i = 1; i < pts.length; i++) {
@@ -723,9 +595,7 @@ if (typeof document !== "undefined") {
     ctx.stroke();
   }
 
-  // =============================
-  // ▶ スタート（1本ずつトレース）
-  // =============================
+  // 📌 ▶ スタート（1本ずつトレース）
   function startTrace() {
     if (!generated || animating) return;
     animating = true;
@@ -762,9 +632,7 @@ if (typeof document !== "undefined") {
     animateOne();
   }
 
-  // -------------------
   // 📊 結果表を表示する
-  // -------------------
   function showResults() {
     resultTableBody.innerHTML = "";
     participants.forEach((name, i) => {
@@ -789,9 +657,7 @@ if (typeof document !== "undefined") {
   $("generateBtn").addEventListener("click", generateLadder);
   startBtn.addEventListener("click", startTrace);
 
-  // ===================
   // 🖼️ 画像ダウンロード
-  // ===================
   downloadBtn.addEventListener("click", () => {
     drawLadder(tracedPaths.length);
     canvas.toBlob((blob) => {
@@ -805,9 +671,7 @@ if (typeof document !== "undefined") {
     }, "image/png");
   });
 
-  // ============================
   // 🔗 共有リンク（URLハッシュ）
-  // ============================
   $("shareBtn").addEventListener("click", async () => {
     const url = location.origin + location.pathname + "#" + encodeState(participants, results);
     try {
@@ -818,9 +682,7 @@ if (typeof document !== "undefined") {
     }
   });
 
-  // ==================
   // 🌙 テーマ切り替え
-  // ==================
   (function initTheme() {
     const root = document.documentElement;
     if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -846,22 +708,16 @@ if (typeof document !== "undefined") {
         try {
           localStorage.setItem(THEME_KEY, next);
         } catch (e) {
-          // -------------------------------------
           // ⚠️ 保存できなくても切り替え自体は有効
-          // -------------------------------------
         }
-        // ------------------------------------------------------------
         // 🎨 キャンバスは CSS 変数（--border / --text）から色を読むため、新テーマで描き直す
-        // ------------------------------------------------------------
         if (!animating) drawLadder(tracedPaths.length);
       });
     }
   })();
 
-  // ============================================================
   // 🚀 初期化
   // 🚀 共有リンク（ハッシュ）を最優先し、なければ保存データを復元する
-  // ============================================================
   let restoredFromHash = false;
   if (location.hash.length > 1) {
     const data = decodeState(location.hash.slice(1));

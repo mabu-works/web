@@ -1,8 +1,6 @@
 "use strict";
 
-// ===============================================
 // 🧪 あみだや 純粋ロジックのテスト（node --test）
-// ===============================================
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
@@ -23,9 +21,7 @@ const {
   decodeState,
 } = require("../js/app.js");
 
-// -----------------------------------------------------
 // 🎲 決定的な乱数（mulberry32）— テストを再現可能にする
-// -----------------------------------------------------
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -37,9 +33,7 @@ function mulberry32(seed) {
   };
 }
 
-// ------------------
 // 📊 段数（8 + 3n）
-// ------------------
 test("rowCount grows as 8 + 3n", () => {
   assert.equal(rowCount(2), 14);
   assert.equal(rowCount(4), 20);
@@ -47,22 +41,16 @@ test("rowCount grows as 8 + 3n", () => {
   assert.equal(rowCount(50), 158);
 });
 
-// ------------------
 // 🖼️ キャンバス幅
-// ------------------
 test("canvasWidthFor keeps a 720px floor and 56px per column", () => {
   assert.equal(canvasWidthFor(2), 720);
-  // -------------------
-  // 12 * 56 = 672 < 720
-  // -------------------
+  // 📌 12 * 56 = 672 < 720
   assert.equal(canvasWidthFor(12), 720);
   assert.equal(canvasWidthFor(13), 728);
   assert.equal(canvasWidthFor(50), 2800);
 });
 
-// ------------------
-// ⏱️ トレース時間
-// ------------------
+// 🕐 ⏱️ トレース時間
 test("traceDuration caps per-person time so the total stays within 10s", () => {
   assert.equal(traceDuration(0), 650);
   assert.equal(traceDuration(1), 650);
@@ -74,9 +62,7 @@ test("traceDuration caps per-person time so the total stays within 10s", () => {
   }
 });
 
-// ---------------------
 // 📋 一括貼り付けの解析
-// ---------------------
 test("parseBulkText splits lines, trims, and drops blank lines", () => {
   assert.deepEqual(parseBulkText(" Aさん \n\nBさん\r\n　\nCさん"), ["Aさん", "Bさん", "Cさん"]);
   assert.deepEqual(parseBulkText(""), []);
@@ -91,35 +77,23 @@ test("parseBulkText truncates each label to 20 chars and caps at 50 items", () =
   assert.equal(parseBulkText(many).length, MAX_ITEMS);
 });
 
-// ------------------
 // 🏷️ ラベル省略
-// ------------------
 test("fitLabel returns the text unchanged when it fits", () => {
   assert.equal(fitLabel("Aさん", 100, 10), "Aさん");
-  // -------------------
-  // exactly 3 chars fit
-  // -------------------
+  // 📌 exactly 3 chars fit
   assert.equal(fitLabel("abc", 30, 10), "abc");
-  // ------------------
-  // no width limit
-  // ------------------
+  // 📌 no width limit
   assert.equal(fitLabel("abc", 0, 10), "abc");
 });
 
 test("fitLabel truncates with an ellipsis", () => {
-  // -------------------------------------------
-  // maxChars = floor(35 / 10) = 3 → 2 chars + …
-  // -------------------------------------------
+  // 📌 maxChars = floor(35 / 10) = 3 → 2 chars + …
   assert.equal(fitLabel("abcdef", 35, 10), "ab…");
-  // ----------------------------------
-  // maxChars は小さい幅でも最低2になる
-  // ----------------------------------
+  // 📌 maxChars は小さい幅でも最低2になる
   assert.equal(fitLabel("abcdef", 5, 10), "a…");
 });
 
-// ---------------------
 // 🎲 あみだ生成の妥当性
-// ---------------------
 test("generateRungs never places adjacent rungs in the same row", () => {
   for (const n of [2, 3, 4, 5, 8, 12, 20, 50]) {
     for (let seed = 1; seed <= 25; seed++) {
@@ -149,34 +123,26 @@ test("generateRungs is deterministic for a seeded RNG and honours edge RNGs", ()
     b.map((s) => [...s]),
   );
 
-  // ------------------------------------------------------------
-  // RNG が常に対象確率未満 → 置ける場所すべてに横線（偶数列のみ）
-  // ------------------------------------------------------------
+  // 📌 RNG が常に対象確率未満 → 置ける場所すべてに横線（偶数列のみ）
   const dense = generateRungs(5, () => 0);
   for (const rowSet of dense)
     assert.deepEqual(
       [...rowSet].sort((x, y) => x - y),
       [0, 2],
     );
-  // ---------------------------------
-  // RNG が常に対象確率以上 → 横線なし
-  // ---------------------------------
+  // 📌 RNG が常に対象確率以上 → 横線なし
   const empty = generateRungs(5, () => 0.99);
   for (const rowSet of empty) assert.equal(rowSet.size, 0);
 });
 
-// ------------------
 // 🧭 経路トレース
-// ------------------
 test("traceOutcome follows a hand-built ladder", () => {
   const rungs = [new Set([0]), new Set([1]), new Set([0])];
   assert.equal(traceOutcome(rungs, 0), 2);
   assert.equal(traceOutcome(rungs, 1), 1);
   assert.equal(traceOutcome(rungs, 2), 0);
   assert.deepEqual(computeOutcomes(rungs, 3), [2, 1, 0]);
-  // ----------------------
-  // 横線がなければまっすぐ
-  // ----------------------
+  // 📌 横線がなければまっすぐ
   assert.deepEqual(computeOutcomes([new Set(), new Set()], 3), [0, 1, 2]);
 });
 
@@ -206,9 +172,7 @@ test("tracing the reversed ladder inverts the permutation", () => {
   }
 });
 
-// -------------------
 // ✅ 状態データの検証
-// -------------------
 test("validateStateData accepts valid data and truncates long labels", () => {
   const ok = validateStateData({ p: ["あ".repeat(25), "B"], r: ["x", "y"] });
   assert.deepEqual(ok, { p: ["あ".repeat(20), "B"], r: ["x", "y"] });
@@ -217,24 +181,16 @@ test("validateStateData accepts valid data and truncates long labels", () => {
 test("validateStateData rejects malformed data", () => {
   assert.equal(validateStateData(null), null);
   assert.equal(validateStateData({}), null);
-  // ------------------
-  // below MIN_ITEMS
-  // ------------------
+  // 📌 below MIN_ITEMS
   assert.equal(validateStateData({ p: ["only"], r: ["one"] }), null);
-  // ------------------
-  // length mismatch
-  // ------------------
+  // 📌 length mismatch
   assert.equal(validateStateData({ p: ["a", "b"], r: ["x"] }), null);
   const tooMany = Array.from({ length: MAX_ITEMS + 1 }, () => "x");
-  // ------------------
-  // above MAX_ITEMS
-  // ------------------
+  // 📌 above MAX_ITEMS
   assert.equal(validateStateData({ p: tooMany, r: tooMany }), null);
 });
 
-// -----------------------------------
 // 🔗 共有リンクのエンコード／デコード
-// -----------------------------------
 test("encodeState/decodeState round-trips Japanese labels", () => {
   const hash = encodeState(DEFAULT_PARTICIPANTS, DEFAULT_RESULTS);
   assert.ok(!/[+/=]/.test(hash), "Base64URL alphabet only");
@@ -244,9 +200,7 @@ test("encodeState/decodeState round-trips Japanese labels", () => {
 test("decodeState rejects broken or invalid hashes", () => {
   assert.equal(decodeState("!!!not-base64!!!"), null);
   assert.equal(decodeState(""), null);
-  // -----------------------------------------------
-  // Base64 として正しくても中身の形が違うものは弾く
-  // -----------------------------------------------
+  // 📌 Base64 として正しくても中身の形が違うものは弾く
   const badShape = encodeState(["only-one"], ["x"]);
   assert.equal(decodeState(badShape), null);
 });

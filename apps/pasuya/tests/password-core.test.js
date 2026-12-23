@@ -19,9 +19,7 @@ const {
   strengthLabel,
 } = Core;
 
-// ===================
 // 🔤 文字セットの内容
-// ===================
 test("character sets have the exact expected contents", () => {
   assert.equal(SETS.lower, "abcdefghijklmnopqrstuvwxyz");
   assert.equal(SETS.upper, "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
@@ -41,9 +39,7 @@ test("no duplicate characters inside any set", () => {
 
 test("ambiguous set is exactly the six documented characters", () => {
   assert.equal(AMBIGUOUS, "0O1lI|");
-  // ----------------------------------------
-  // それぞれが想定する文字種に属していること
-  // ----------------------------------------
+  // 📌 それぞれが想定する文字種に属していること
   assert.ok(SETS.digits.includes("0") && SETS.digits.includes("1"));
   assert.ok(SETS.upper.includes("O") && SETS.upper.includes("I"));
   assert.ok(SETS.lower.includes("l"));
@@ -55,9 +51,7 @@ test("length bounds are 8 and 64", () => {
   assert.equal(MAX_LENGTH, 64);
 });
 
-// ==========================
 // ⚙️ セット構築（buildSets）
-// ==========================
 const ALL = { lower: true, upper: true, digits: true, symbols: true };
 
 test("buildSets returns selected sets in fixed order", () => {
@@ -75,21 +69,13 @@ test("buildSets returns selected sets in fixed order", () => {
 test("buildSets with exclusion removes exactly the ambiguous characters", () => {
   const sets = buildSets(ALL, true);
   assert.deepEqual(sets, [
-    // ------------------
-    // l を除いた 25 文字
-    // ------------------
+    // 📌 l を除いた 25 文字
     "abcdefghijkmnopqrstuvwxyz",
-    // ---------------------
-    // I, O を除いた 24 文字
-    // ---------------------
+    // 📌 I, O を除いた 24 文字
     "ABCDEFGHJKLMNPQRSTUVWXYZ",
-    // --------------------
-    // 0, 1 を除いた 8 文字
-    // --------------------
+    // 📌 0, 1 を除いた 8 文字
     "23456789",
-    // ------------------
-    // | を除いた 26 文字
-    // ------------------
+    // 📌 | を除いた 26 文字
     "!@#$%^&*()-_=+[]{};:,.<>?/",
   ]);
   for (const s of sets) {
@@ -97,9 +83,7 @@ test("buildSets with exclusion removes exactly the ambiguous characters", () => 
   }
 });
 
-// ============================
 // 📏 長さの丸め（clampLength）
-// ============================
 test("clampLength clamps to 8..64 and falls back to 8", () => {
   assert.equal(clampLength(16), 16);
   assert.equal(clampLength("16"), 16);
@@ -114,9 +98,7 @@ test("clampLength clamps to 8..64 and falls back to 8", () => {
   assert.equal(clampLength(undefined), 8);
 });
 
-// ================================
 // 🎲 randomInt（棄却サンプリング）
-// ================================
 test("randomInt rejects invalid max values", () => {
   assert.throws(() => randomInt(0));
   assert.throws(() => randomInt(-1));
@@ -126,21 +108,15 @@ test("randomInt rejects invalid max values", () => {
 });
 
 test("rejection sampling discards values at or above the limit", () => {
-  // ----------------------------------------------------------
-  // max = 10 のとき limit = floor(2^32 / 10) * 10 = 4294967290
-  // ----------------------------------------------------------
+  // 📌 max = 10 のとき limit = floor(2^32 / 10) * 10 = 4294967290
   const limit = Math.floor(4294967296 / 10) * 10;
   assert.equal(limit, 4294967290);
   const feed = [limit, limit + 5, 4294967295, 42];
   let calls = 0;
   const rand = makeRandomInt(() => feed[calls++]);
-  // ------------------
-  // 42 % 10
-  // ------------------
+  // 📌 42 % 10
   assert.equal(rand(10), 2);
-  // ------------------
-  // 3 回棄却された
-  // ------------------
+  // 📌 3 回棄却された
   assert.equal(calls, 4);
 });
 
@@ -179,9 +155,7 @@ test("shuffle keeps the same multiset of elements", () => {
   }
 });
 
-// ==================
 // 🔑 生成の不変条件
-// ==================
 test("generated passwords have the exact length and pool-only characters", () => {
   const sets = buildSets(ALL, false);
   const pool = sets.join("");
@@ -197,9 +171,7 @@ test("generated passwords have the exact length and pool-only characters", () =>
 test("every selected set contributes at least one character", () => {
   const sets = buildSets(ALL, false);
   for (let i = 0; i < 1000; i++) {
-    // --------------------------
-    // 最も短い長さでも保証される
-    // --------------------------
+    // 📌 最も短い長さでも保証される
     const pw = generatePassword(8, sets);
     for (const set of sets) {
       assert.ok(
@@ -226,9 +198,7 @@ test("excluded ambiguous characters never appear", () => {
 });
 
 test("generation is deterministic under an injected random source", () => {
-  // ------------------------------------------------------------
-  // 線形合同法で種を固定し、同じ入力からは同じパスワードが出ることを確認する
-  // ------------------------------------------------------------
+  // 🔐 線形合同法で種を固定し、同じ入力からは同じパスワードが出ることを確認する
   const lcg = (seed) => () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed;
@@ -240,13 +210,9 @@ test("generation is deterministic under an injected random source", () => {
   assert.equal(a.length, 16);
 });
 
-// ===========================
 // 📊 エントロピーと強さラベル
-// ===========================
 test("entropyBits is floor(length * log2(poolSize))", () => {
-  // ---------------------------------
-  // 全セットのプール 26+26+10+27 = 89
-  // ---------------------------------
+  // 📌 全セットのプール 26+26+10+27 = 89
   assert.equal(entropyBits(16, 89), 103);
   assert.equal(entropyBits(8, 26), 37);
   assert.equal(entropyBits(64, 10), 212);

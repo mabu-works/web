@@ -1,14 +1,10 @@
-// ============================================================
 // 🏷️ 種別ラベルと表示整形
 // 各種別のタイトル、メタ行、本文行など、パネル表示の文言を作る。
-// ============================================================
 
 import { fmtTimeJst, parseJstTime } from "./core.js";
-// -------------------------------------------------------
-// 時刻の日本時間整形
+// 🕐 時刻の日本時間整形
 // 生の時刻文字列（ISO の Z 付き等）をそのまま埋め込まず、
 // 解釈できたものは日本時間の「M/D HH:MM」にそろえる。
-// -------------------------------------------------------
 function timeLabel(value) {
   if (!value) return "";
   const d = parseJstTime(value);
@@ -18,10 +14,8 @@ function issuedMeta(reportDatetime) {
   if (!reportDatetime) return "";
   return `\u767A\u8868\u65E5\u6642: ${timeLabel(reportDatetime)}`;
 }
-// --------------------------------------------------
-// 警報の見出し
+// 📌 警報の見出し
 // 都道府県名と区域名が同じ場合は片方だけを表示する。
-// --------------------------------------------------
 function warningTitle(v) {
   const pref = String(v.prefName ?? "").trim();
   const area = String(v.areaName ?? "").trim();
@@ -29,11 +23,9 @@ function warningTitle(v) {
   if (!area || area === pref) return pref;
   return `${pref} ${area}`;
 }
-// --------------------------------------------------
-// 潮位観測の運営表示
+// 🎨 潮位観測の運営表示
 // 運営名が空欄の場合は運営種別コードから補い、それも
 // 分からなければ「―」を表示して空欄列にしない。
-// --------------------------------------------------
 const TIDE_OPERATOR_LABELS = {
   jcg: "\u6D77\u4E0A\u4FDD\u5B89\u5E81",
   phb: "\u6E2F\u6E7E\u5C40",
@@ -430,9 +422,7 @@ function damAdvisoryItem(v) {
   return {
     key: v.key,
     color: damColor(v),
-    // ----------------------------------
-    // ダム名が空欄でも見出しを成立させる
-    // ----------------------------------
+    // 📌 ダム名が空欄でも見出しを成立させる
     title: `${String(v.name ?? "").trim() || "\u540D\u79F0\u4E0D\u660E\u306E\u30C0\u30E0"}${String(v.riverName ?? "").trim() ? `\uFF08${v.riverName}\uFF09` : ""} ${v.discharging ? "\u653E\u6D41\u4E2D" : "\u653E\u6D41\u505C\u6B62"}`,
     meta: metaLine([
       v.systemName ? `\u6C34\u7CFB: ${v.systemName}` : null,
@@ -459,11 +449,9 @@ function quakeAdvisoryItem(v) {
     lines: textLines(v.headline, v.text),
   };
 }
-// ------------------------------------------------------------
-// 気象情報カテゴリの変換表
+// 🌦️ 気象情報カテゴリの変換表
 // 上流が英語コードで返す場合に日本語へ変換する。日本語の
 // カテゴリはそのまま、未知の英語コードは生表示せず一般名にする。
-// ------------------------------------------------------------
 const WEATHER_INFO_CATEGORY_LABELS = {
   "heavy-rain": "\u5927\u96E8",
   rain: "\u96E8",
@@ -641,10 +629,8 @@ function marineForecastItem(v) {
       issuedMeta(v.reportDatetime),
       v.validUntil ? `\u6709\u52B9\u671F\u9650: ${timeLabel(v.validUntil)}` : null,
     ]),
-    // ------------------------------------------------------------
     // 📌 見出しはハブ側でタイトルへフォールバックする。それを本文行
     // として繰り返すと、パネルのタイトルと重複するだけになる
-    // ------------------------------------------------------------
     lines: [
       ...textLines(v.headline && v.headline !== v.title ? v.headline : "", v.text),
       ...marineWarningLines(v.warnings),

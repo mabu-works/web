@@ -1,4 +1,3 @@
-// ============================================================
 // 📄 サブページ群（素JS移植）
 // components/QuakesList.tsx、QuakeDetail.tsx、ForecastCompare.tsx、
 // StatsView.tsx、StationTable.tsx、AmedasTable.tsx、RiverTable.tsx
@@ -7,7 +6,6 @@
 // 再試行ボタン）へ処理をつなぐ。埋め込むデータ値はすべて
 // ./common.js の esc() でエスケープする。scaleBadge() /
 // fetchErrorHtml() は、その共有モジュールが作る信頼済みHTMLを返す。
-// ============================================================
 
 import { esc, scaleBadge, fetchErrorHtml } from "./common.js";
 import { fetchA2sQuakes, QUAKE_LIST_LIMIT, withinQuakeWindow } from "./lib/a2s.js";
@@ -55,27 +53,21 @@ import {
   amedasTimestamp,
 } from "./lib/stats.js";
 
-// ===========================
 // 🔧 移植版で共有するヘルパー
-// ===========================
 function fmtDateTime(s) {
   const d = parseJstTime(s);
   return d ? fmtTime(d) : s;
 }
 
-// ----------------------------------------------------------
 // 🔁 fetchErrorHtml() の出力の中の再試行ボタンに処理をつなぐ
-// ----------------------------------------------------------
 function wireRetry(root, onRetry) {
   const btn = root.querySelector(".retry-btn");
   if (btn) btn.addEventListener("click", onRetry);
 }
 
-// ------------------------------------------------------------
 // 🗺️ components/CanvasSlot.tsx の移植: 非同期ビルダーの実行中は
 // 読み込み中の文言を出し、終わったらキャンバス（class "map-canvas"）に
 // 置き換える。ビルダーが null を返すか失敗したらスロット自体を取り除く
-// ------------------------------------------------------------
 function mountCanvasSlot(slot, build) {
   if (!slot) return;
   slot.innerHTML = `<p class="muted">地図を生成しています…</p>`;
@@ -95,9 +87,7 @@ function mountCanvasSlot(slot, build) {
     });
 }
 
-// ========================================
 // 🌋 地震一覧（components/QuakesList.tsx）
-// ========================================
 export function renderQuakesList(root) {
   let cancelled = false;
 
@@ -152,9 +142,7 @@ export function renderQuakesList(root) {
   };
 }
 
-// =========================================
 // 🔍 地震詳細（components/QuakeDetail.tsx）
-// =========================================
 export function renderQuakeDetail(root, quakeId) {
   let cancelled = false;
 
@@ -176,23 +164,19 @@ export function renderQuakeDetail(root, quakeId) {
   }
 
   function renderFound(record) {
-    // -----------------------------------------------------------
     // 📌 都道府県の要約は地域の点から、観測点の一覧は実測の点から
     // 強い順に作る
-    // -----------------------------------------------------------
     const prefRows = record.points
       .filter((p) => p.isArea)
       .map((p) => ({ name: p.pref, scale: p.scale }))
       .sort((a, b) => b.scale - a.scale);
     const stationRows = record.points.filter((p) => !p.isArea).sort((a, b) => b.scale - a.scale);
 
-    // ----------------------------------------------------------
     // 🔢 指標カード（判断記録 #29）: 最大震度・マグニチュード・
     // 震源の深さを大きな数字で出す。最大震度のカード地は地図と
     // 同じ震度色（lib/map-geo.js の色表）で塗り、震度4のときだけ
     // 地図マーカーと同じ規則で文字を暗くする。値が無い項目は
     // 「―」とし、数値を合成しない
-    // ----------------------------------------------------------
     const scaleCardStyle =
       record.maxScale >= 0
         ? ` style="background-color:${mapScaleColor(record.maxScale)};color:${record.maxScale === 40 ? "#212121" : "#ffffff"}"`
@@ -223,11 +207,9 @@ export function renderQuakeDetail(root, quakeId) {
     html += `<div><div data-canvas-slot="report"></div></div>`;
     html += `<div><div data-canvas-slot="marker"></div></div>`;
 
-    // --------------------------------------------------------
     // 📊 震度別の区域数ストリップ（判断記録 #29）: 地域の点が
     // あるイベントだけ、地図の下に震度色のセルで出す。区域数が
     // 導けないイベントでは帯自体を出さない
-    // --------------------------------------------------------
     const bands = intensityBandCounts(record.points);
     if (bands) {
       const cells = bands
@@ -344,9 +326,7 @@ export function renderQuakeDetail(root, quakeId) {
   };
 }
 
-// ===============================================
 // 🌦️ 予報くらべ（components/ForecastCompare.tsx）
-// ===============================================
 export function renderForecastCompare(root) {
   const SOURCE_KEYS = ["jma", ...COMPARE_MODEL_IDS];
   const DAY_FORMAT = new Intl.DateTimeFormat("ja-JP", {
@@ -453,10 +433,8 @@ export function renderForecastCompare(root) {
     const run = ++runSeq;
     settled = false;
     landed = new Set();
-    // -------------------------------------------------------
     // 📌 新しいキャッシュがあれば即座に描き、通信を丸ごと省く
     // （再試行時は意図的にキャッシュを通らない）
-    // -------------------------------------------------------
     if (attempt === 0) {
       try {
         const cached = parseCompareCache(sessionStorage.getItem(COMPARE_CACHE_KEY), Date.now());
@@ -468,9 +446,7 @@ export function renderForecastCompare(root) {
           return;
         }
       } catch {
-        // ------------------------------------------------------------
         // 📌 保存先が使えない（プライベートモード等）: ライブで取得する
-        // ------------------------------------------------------------
       }
     }
     data = null;
@@ -488,9 +464,7 @@ export function renderForecastCompare(root) {
     try {
       sessionStorage.setItem(COMPARE_CACHE_KEY, serializeCompareCache(result));
     } catch {
-      // -----------------------------------
       // 📌 キャッシュはベストエフォートのみ
-      // -----------------------------------
     }
   }
 
@@ -500,9 +474,7 @@ export function renderForecastCompare(root) {
   };
 }
 
-// ===================================
 // 📊 統計（components/StatsView.tsx）
-// ===================================
 export function renderStats(root) {
   const PERIODS = [7, 30, 90];
   let days = 30;
@@ -604,11 +576,9 @@ export function renderStats(root) {
   };
 }
 
-// ===========================================================
 // 📍 観測点テーブル（components/StationTable.tsx）
 // 📌 よくある応答の形から行の配列を取り出す: 配列そのまま、
 // {stations: [...]}、または最初に見つかった配列値のプロパティ
-// ===========================================================
 function extractRows(data) {
   if (Array.isArray(data)) return data;
   if (data && typeof data === "object") {
@@ -634,10 +604,8 @@ export function renderStationTable(root, url, columns) {
     return rows.filter((r) => columns.some((c) => String(r[c.key] ?? "").includes(q)));
   }
 
-  // ------------------------------------------------------------
   // 📌 件数と表本体だけを更新し、入力中も検索欄のフォーカスを保つ
   // （React版は制御された入力の下で再描画していたが、結果は同じ）
-  // ------------------------------------------------------------
   function renderBody() {
     const filtered = filteredRows();
     const countEl = root.querySelector("[data-station-count]");
@@ -708,9 +676,7 @@ export function renderStationTable(root, url, columns) {
   };
 }
 
-// =================================================
 // 🌡️ アメダステーブル（components/AmedasTable.tsx）
-// =================================================
 export function renderAmedasTable(root) {
   let cancelled = false;
 
@@ -765,9 +731,7 @@ export function renderAmedasTable(root) {
   };
 }
 
-// ============================================
 // 🏞️ 河川テーブル（components/RiverTable.tsx）
-// ============================================
 export function renderRiverTable(root) {
   let cancelled = false;
 

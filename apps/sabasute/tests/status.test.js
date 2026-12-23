@@ -1,11 +1,9 @@
 "use strict";
-// ------------------------------------------------------------
 // 🧪 サーバーステータスの単体テスト（node --test）
 // 対象: status-core.js の純粋ロジック、status.json（手動運用データ）の形と件数、
 // api/sites.js と status.json スナップショットの整合、manifest の固定値。
 // status.json の「値そのもの」は運用データなのでここでは書き換えず、
 // 形・件数・参照整合だけを固定する（値の正しさは運用側の責任）。
-// ------------------------------------------------------------
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -18,9 +16,7 @@ const SITES = require("../api/sites.js");
 const ROOT = path.join(__dirname, "..");
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, "status.json"), "utf8"));
 
-// -----------------------
 // 🎨 ステータスの表示対応
-// -----------------------
 
 test("statusMeta: 既知のステータスは対応するドットとラベルを返す", () => {
   assert.deepEqual(core.statusMeta("online"), { dot: "dot-online", label: "稼働中" });
@@ -37,9 +33,7 @@ test("statusMeta: 未知の値と undefined は unknown に倒れる", () => {
   assert.equal(core.isKnownStatus("weird"), false);
 });
 
-// ------------------
 // 🕐 日時表示
-// ------------------
 
 test("formatDateTime: 年ありは「2026/11/25 17:45」形式（JST）", () => {
   assert.equal(core.formatDateTime("2026-11-25T17:45:16+09:00", true), "2026/11/25 17:45");
@@ -60,9 +54,7 @@ test("formatDateTime: 解釈できない入力は空文字", () => {
   assert.equal(core.formatDateTime(undefined, true), "");
 });
 
-// -----------------------
 // 📶 Ping・メトリクス表示
-// -----------------------
 
 test("formatPing: 数値は ms 表記、ロス率つきも扱う", () => {
   assert.equal(core.formatPing(12, null), "12ms");
@@ -90,9 +82,7 @@ test("buildMetricRows: 値のある項目だけを固定順で返す（無い項
     pm2LogSize: "80K",
     varLogSize: "65.5M",
   });
-  // --------------------------------------------------------
-  // ping11Ms が無いので「Ping（1.1.1.1）」の行だけが省かれる
-  // --------------------------------------------------------
+  // 📌 ping11Ms が無いので「Ping（1.1.1.1）」の行だけが省かれる
   assert.deepEqual(rows, [
     ["Ping（discord.com）", "10ms（ロス 0%）"],
     ["CPU", "4.8%"],
@@ -133,9 +123,7 @@ test("buildMetricRows: null や空オブジェクトは空配列", () => {
   assert.deepEqual(core.buildMetricRows({}), []);
 });
 
-// ------------------
 // 🌐 公式サイト行
-// ------------------
 
 test("siteLineText: 応答時間と稼働率の両方がある場合", () => {
   assert.equal(
@@ -159,9 +147,7 @@ test("siteLineText: 稼働率だけの場合・どちらも無い場合・site�
   assert.equal(core.siteLineText(undefined), null);
 });
 
-// ------------------
 // 🧮 集計
-// ------------------
 
 test("summarizeServers: サーバーとBotの稼働数を数える", () => {
   const s = core.summarizeServers([
@@ -205,9 +191,7 @@ test("groupWebItems: カテゴリ順に並び、空カテゴリと未知カテ�
   assert.equal(groups[0].label, "くらし・実用");
 });
 
-// -----------------------------
 // ✅ status.json の検証ロジック
-// -----------------------------
 
 test("validateStatusData: 最小の正しいデータは問題なし", () => {
   const ok = {
@@ -233,9 +217,7 @@ test("validateStatusData: 全体がオブジェクトでない場合は1件で�
   assert.equal(core.validateStatusData("x").length, 1);
 });
 
-// -------------------------------------------------
 // 📄 引き継いだ status.json（手動運用データ）の固定
-// -------------------------------------------------
 
 test("status.json: 形の検証を通る", () => {
   assert.deepEqual(core.validateStatusData(data), []);
@@ -266,9 +248,7 @@ test("status.json: 全サーバーにメトリクスがあり checkedAt が解�
   }
 });
 
-// ------------------------
 // 🌐 api/sites.js との整合
-// ------------------------
 
 test("api/sites.js: 25サイトで、status.json のスナップショットと name/url/cat が一致する", () => {
   assert.equal(SITES.length, 25);
@@ -282,9 +262,7 @@ test("api/sites.js: URL に重複がなく、カテゴリは表示グループ�
   for (const site of SITES) assert.ok(keys.includes(site.cat), site.name);
 });
 
-// --------------------
 // 📱 manifest の固定値
-// --------------------
 
 test("manifest.webmanifest: 名称とテーマ色を固定する", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
@@ -295,9 +273,7 @@ test("manifest.webmanifest: 名称とテーマ色を固定する", () => {
   assert.equal(manifest.icons.length, 3);
 });
 
-// ---------------------------------
 // 🔗 サーバー詳細ページ（/<slug>/）
-// ---------------------------------
 
 test("詳細ページ: 全サーバーの <slug>/index.html があり、server.js を読み込む", () => {
   for (const server of data.servers) {

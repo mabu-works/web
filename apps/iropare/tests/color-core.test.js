@@ -1,16 +1,12 @@
 "use strict";
 
-// ========================================================
 // 🧪 いろぱれ コアロジックのテスト（node:test、依存なし）
 // 色変換・生成の不変条件・抽出の選色・保存形式を固定する。
-// ========================================================
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../js/color-core.js");
 
-// ---------------------------------------------------------
 // 🎲 決定的な乱数（mulberry32）— 生成テストを再現可能にする
-// ---------------------------------------------------------
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -22,9 +18,7 @@ function mulberry32(seed) {
   };
 }
 
-// -------------------------------
 // 🎨 テスト用に HEX を HSL へ戻す
-// -------------------------------
 function hexToHsl(hex) {
   const { r, g, b } = Core.hexToRgb(hex);
   const rn = r / 255,
@@ -43,18 +37,14 @@ function hexToHsl(hex) {
   return { h: h * 60, s: s * 100, l: l * 100 };
 }
 
-// --------------------------------
 // 📐 色相の符号つき差（-180〜180）
-// --------------------------------
 function signedHueDiff(a, b) {
   return ((((a - b) % 360) + 540) % 360) - 180;
 }
 
 const HEX_RE = /^#[0-9A-F]{6}$/;
 
-// ===========================
 // 📦 定数（保存形式の互換性）
-// ===========================
 test("storage keys and limits stay compatible with existing users", () => {
   assert.equal(Core.STORAGE_KEY, "iropare-favorites-v1");
   assert.equal(Core.THEME_KEY, "iropare-theme");
@@ -64,15 +54,11 @@ test("storage keys and limits stay compatible with existing users", () => {
   assert.equal(Core.SAMPLE_MAX, 150);
 });
 
-// ==================
 // 🎨 色変換
-// ==================
 test("rgbToHex formats, rounds and clamps", () => {
   assert.equal(Core.rgbToHex(255, 0, 0), "#FF0000");
   assert.equal(Core.rgbToHex(10, 11, 12), "#0A0B0C");
-  // --------------------------
-  // 範囲外は丸め、.5は切り上げ
-  // --------------------------
+  // 📌 範囲外は丸め、.5は切り上げ
   assert.equal(Core.rgbToHex(300, -5, 127.5), "#FF0080");
   assert.equal(Core.rgbToHex(106, 141, 255), "#6A8DFF");
 });
@@ -87,21 +73,13 @@ test("hslToHex matches known colors", () => {
 });
 
 test("hslToHex wraps hue and clamps saturation/lightness", () => {
-  // ------------------
-  // 360+120
-  // ------------------
+  // 📌 360+120
   assert.equal(Core.hslToHex(480, 100, 50), "#00FF00");
-  // ------------------
-  // 負の色相
-  // ------------------
+  // 📌 負の色相
   assert.equal(Core.hslToHex(-120, 100, 50), "#0000FF");
-  // ------------------
-  // 彩度は100に丸める
-  // ------------------
+  // 📌 彩度は100に丸める
   assert.equal(Core.hslToHex(0, 200, 50), "#FF0000");
-  // ------------------
-  // 明度は100に丸める
-  // ------------------
+  // 📌 明度は100に丸める
   assert.equal(Core.hslToHex(0, 100, 150), "#FFFFFF");
 });
 
@@ -120,9 +98,7 @@ test("colorDistance is the squared RGB distance", () => {
   assert.equal(Core.colorDistance(black, white), 3 * 255 * 255);
 });
 
-// =========================
 // 🎨 パレット生成の不変条件
-// =========================
 for (const strategy of ["analogous", "complementary", "triadic", "split", "monochrome", "random"]) {
   test(`generatePalette("${strategy}") returns 5 valid HEX colors`, () => {
     const colors = Core.generatePalette(strategy, mulberry32(42));
@@ -195,10 +171,8 @@ test("generated saturation and lightness stay in range", () => {
   }
 });
 
-// =======================================================
 // 🖼️ 画像抽出
 // 🖼️ 指定色の画素列（RGBA）を作る: [[r,g,b,a,count], ...]
-// =======================================================
 function pixels(spec) {
   const arr = [];
   for (const [r, g, b, a, count] of spec) {
@@ -227,17 +201,13 @@ test("pickColorsFromPixels skips nearly transparent pixels", () => {
 });
 
 test("pickColorsFromPixels averages colors inside one quantization bucket", () => {
-  // ------------------------------------------------------------
-  // 248 と 255 はどちらも >>3 で 31 のバケット → 平均 251.5 → 252
-  // ------------------------------------------------------------
+  // 📌 248 と 255 はどちらも >>3 で 31 のバケット → 平均 251.5 → 252
   const data = pixels([
     [248, 0, 0, 255, 1],
     [255, 0, 0, 255, 1],
   ]);
   assert.deepEqual(Core.pickColorsFromPixels(data), ["#FC0000"]);
-  // -------------------------------------------------
-  // 8 と 15 も同じバケット（>>3 = 1）→ 平均 11.5 → 12
-  // -------------------------------------------------
+  // 📌 8 と 15 も同じバケット（>>3 = 1）→ 平均 11.5 → 12
   const data2 = pixels([
     [8, 0, 0, 255, 1],
     [15, 0, 0, 255, 1],
@@ -256,9 +226,7 @@ test("pickColorsFromPixels orders by frequency and caps at 6", () => {
     [0, 255, 255],
     [255, 255, 255],
   ];
-  // ------------------
-  // 件数は 8..1 の降順
-  // ------------------
+  // 📌 件数は 8..1 の降順
   const spec = corners.map(([r, g, b], i) => [r, g, b, 255, 8 - i]);
   const colors = Core.pickColorsFromPixels(pixels(spec));
   assert.equal(colors.length, 6);
@@ -266,9 +234,7 @@ test("pickColorsFromPixels orders by frequency and caps at 6", () => {
 });
 
 test("pickColorsFromPixels thins near colors first, then backfills by frequency", () => {
-  // ------------------------------------------------------------
-  // 近い色同士（距離の二乗 225 < 1600）だけの画像では、間引き後に補充されて両方出る
-  // ------------------------------------------------------------
+  // 🎨 近い色同士（距離の二乗 225 < 1600）だけの画像では、間引き後に補充されて両方出る
   const data = pixels([
     [255, 0, 0, 255, 5],
     [250, 10, 10, 255, 4],
@@ -277,9 +243,7 @@ test("pickColorsFromPixels thins near colors first, then backfills by frequency"
 });
 
 test("pickColorsFromPixels prefers a distant color over a near one", () => {
-  // ------------------------------------------------------------
-  // 赤（最多）→ 近い赤紫は間引き → 青が2番目に来る。補充で赤紫が最後に付く
-  // ------------------------------------------------------------
+  // 📌 赤（最多）→ 近い赤紫は間引き → 青が2番目に来る。補充で赤紫が最後に付く
   const data = pixels([
     [255, 0, 0, 255, 10],
     [250, 10, 10, 255, 8],
@@ -288,9 +252,7 @@ test("pickColorsFromPixels prefers a distant color over a near one", () => {
   assert.deepEqual(Core.pickColorsFromPixels(data), ["#FF0000", "#0000FF", "#FA0A0A"]);
 });
 
-// ==================
 // 📋 コピー形式
-// ==================
 test("paletteToCopyText joins HEX codes with single spaces", () => {
   assert.equal(
     Core.paletteToCopyText(["#FF0000", "#00FF00", "#0000FF"]),
@@ -300,9 +262,7 @@ test("paletteToCopyText joins HEX codes with single spaces", () => {
   assert.equal(Core.paletteToCopyText([]), "");
 });
 
-// ===================
 // ⭐ お気に入りの整形
-// ===================
 test("parseFavorites tolerates broken data and filters invalid entries", () => {
   assert.deepEqual(Core.parseFavorites(null), []);
   assert.deepEqual(Core.parseFavorites(""), []);
@@ -324,9 +284,7 @@ test("parseFavorites tolerates broken data and filters invalid entries", () => {
 test("addFavorite prepends without mutating and caps at MAX_FAVORITES", () => {
   const before = [{ colors: ["#111111"], time: 1 }];
   const after = Core.addFavorite(before, ["#222222"], 2);
-  // ------------------
-  // 元の配列は不変
-  // ------------------
+  // 📌 元の配列は不変
   assert.equal(before.length, 1);
   assert.deepEqual(after, [
     { colors: ["#222222"], time: 2 },
@@ -336,12 +294,8 @@ test("addFavorite prepends without mutating and caps at MAX_FAVORITES", () => {
   let list = [];
   for (let i = 0; i < 55; i++) list = Core.addFavorite(list, ["#00000" + (i % 10)], i);
   assert.equal(list.length, Core.MAX_FAVORITES);
-  // ------------------
-  // 新しい順
-  // ------------------
+  // 📌 新しい順
   assert.equal(list[0].time, 54);
-  // ------------------
-  // 古いものから落ちる
-  // ------------------
+  // 📌 古いものから落ちる
   assert.equal(list[list.length - 1].time, 5);
 });

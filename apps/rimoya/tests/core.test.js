@@ -1,16 +1,12 @@
 "use strict";
 
-// ============================================
 // 🧪 リモや共有コアの単体テスト（node --test）
-// ============================================
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../js/rimoya-core.js");
 
-// -----------------------------
 // 🎲 共有コード／パスコード生成
-// -----------------------------
 test("randomDigits: injected values map to digits via % 10", () => {
   const fill = (arr) => {
     arr.set([0, 15, 4294967295, 7, 100, 999999999]);
@@ -56,9 +52,7 @@ test("peerIdForCode: prefixes the share code", () => {
   assert.equal(Core.peerIdForCode("042069"), "rimoya-042069");
 });
 
-// ---------------------------
 // 📨 データチャネルメッセージ
-// ---------------------------
 test("message makers produce the exact wire shapes", () => {
   assert.deepEqual(Core.makeAuthMessage("123456"), { type: "auth", pass: "123456" });
   assert.deepEqual(Core.makeAuthResultMessage(true), { type: "auth-result", ok: true });
@@ -112,9 +106,7 @@ test("parseDataMessage: input requires a well-formed event", () => {
   });
 });
 
-// -------------------
 // 🖱️ 入力イベント検証
-// -------------------
 test("isInputEvent: accepts every valid kind", () => {
   assert.equal(Core.isInputEvent({ kind: "ping" }), true);
   assert.equal(Core.isInputEvent({ kind: "move", x: 0, y: 1 }), true);
@@ -151,9 +143,7 @@ test("isInputEvent: rejects malformed events", () => {
   }
 });
 
-// ------------------
 // 📐 座標変換
-// ------------------
 test("computeContentRect: exact fit has no letterbox", () => {
   assert.deepEqual(Core.computeContentRect(1600, 900, 1600, 900), {
     left: 0,
@@ -209,17 +199,13 @@ test("clamp01: bounds values to 0..1", () => {
   assert.equal(Core.clamp01(1.7), 1);
 });
 
-// -------------------------
 // 🎡 ホイール・移動の間引き
-// -------------------------
 test("wheelDeltaPx: pixel mode passes through, line mode multiplies by 33", () => {
   assert.equal(Core.wheelDeltaPx(120, 0), 120);
   assert.equal(Core.wheelDeltaPx(-53.5, 0), -53.5);
   assert.equal(Core.wheelDeltaPx(3, 1), 99);
   assert.equal(Core.wheelDeltaPx(-2, 1), -66);
-  // ------------------------
-  // その他のモードはそのまま
-  // ------------------------
+  // 📌 その他のモードはそのまま
   assert.equal(Core.wheelDeltaPx(5, 2), 5);
 });
 
@@ -229,9 +215,7 @@ test("shouldSendMove: enforces the 40ms throttle", () => {
   assert.equal(Core.shouldSendMove(1040, 1000), true);
 });
 
-// ---------------------------------------------
 // 🔒 プロトコル定数（セキュリティモデルの固定）
-// ---------------------------------------------
 test("protocol constants keep the security model intact", () => {
   assert.equal(Core.HELPER_URL, "ws://127.0.0.1:39011");
   assert.equal(Core.PEER_ID_PREFIX, "rimoya-");

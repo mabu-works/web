@@ -23,18 +23,14 @@
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <script>
-      // -------------------------------------------------
       // 🌙 保存済みテーマを描画前に反映し、ちらつきを防ぐ
-      // -------------------------------------------------
       try {
         var savedTheme = localStorage.getItem("chibigame-theme");
         if (savedTheme === "light" || savedTheme === "dark") {
           document.documentElement.setAttribute("data-theme", savedTheme);
         }
       } catch (e) {
-        // -------------------------------------------------
         // ⚠️ テーマ保存が使えない環境ではダークを既定にする
-        // -------------------------------------------------
       }
     </script>
     <link rel="stylesheet" href="css/style.css" />
@@ -61,9 +57,7 @@
 
     <main id="main">
       <!--
-      -----------------------
       🏠 トップ（ゲーム選択）
-      -----------------------
       -->
       <section id="screen-home" class="screen" aria-label="ゲーム選択">
         <div class="game-grid">
@@ -99,9 +93,7 @@
       </section>
 
       <!--
-      ------------------
       ⚡ 反射神経テスト
-      ------------------
       -->
       <section id="screen-reaction" class="screen hidden" aria-labelledby="reaction-heading">
         <div class="card">
@@ -129,9 +121,7 @@
       </section>
 
       <!--
-      ------------------
       🎨 色違い当て
-      ------------------
       -->
       <section id="screen-color" class="screen hidden" aria-labelledby="color-heading">
         <div class="card">
@@ -153,9 +143,7 @@
       </section>
 
       <!--
-      ------------------
       🔢 数字記憶
-      ------------------
       -->
       <section id="screen-memory" class="screen hidden" aria-labelledby="memory-heading">
         <div class="card">
@@ -204,9 +192,7 @@
     <script src="js/game-core.js"></script>
     <script src="js/app.js"></script>
     <script>
-      // ----------------------------
       // 📦 Service Worker を登録する
-      // ----------------------------
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("sw.js").catch(() => {});

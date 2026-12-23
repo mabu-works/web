@@ -1,23 +1,17 @@
 "use strict";
 
-// ============================================================
 // 🎨 きゅるや Web アプリ（DOM 配線）
 // 純粋なロジックは js/qr-core.js（QruyaCore）に分離し、ここは画面との接続だけを行う。
-// ============================================================
 
 const Core = window.QruyaCore;
 
-// ----------------------------------------------------
 // 🔤 日本語などを正しく符号化するため、UTF-8変換を使う
 // （qrcode-generator 同梱ライブラリの機能）
-// ----------------------------------------------------
 if (typeof qrcode !== "undefined") {
   Core.useUtf8(qrcode);
 }
 
-// ==================
 // 🧩 DOM
-// ==================
 const $ = (id) => document.getElementById(id);
 const inputText = $("inputText");
 const sizeSelect = $("sizeSelect");
@@ -32,10 +26,8 @@ const downloadBtn = $("downloadBtn");
 
 let hasQr = false;
 
-// =====================================
 // 🔳 QRコード描画
 // 🔳 生成済みマトリクスを Canvas に描く
-// =====================================
 function drawQr(matrix, size, fg, bg) {
   const { moduleCount, modules } = matrix;
   const layout = Core.computeLayout(size, moduleCount);
@@ -61,9 +53,7 @@ function drawQr(matrix, size, fg, bg) {
   return moduleCount;
 }
 
-// ---------------------------------
 // 🔳 プレビューを隠して空表示に戻す
-// ---------------------------------
 function showEmpty() {
   hasQr = false;
   downloadBtn.disabled = true;
@@ -71,9 +61,7 @@ function showEmpty() {
   emptyMsg.style.display = "";
 }
 
-// ------------------------------------
 // 🔳 入力から QRコードを生成・表示する
-// ------------------------------------
 function generate() {
   const text = inputText.value;
   errorMsg.textContent = "";
@@ -82,9 +70,7 @@ function generate() {
   const kind = Core.classifyText(text);
   if (kind !== "ok") {
     showEmpty();
-    // -----------------------------------------------------------
     // 💬 入力途中（完全に空）のときはエラーではなく案内だけにする
-    // -----------------------------------------------------------
     if (kind === "blank") {
       errorMsg.textContent = Core.EMPTY_ERROR;
     }
@@ -109,9 +95,7 @@ function generate() {
   statusMsg.textContent = Core.statusText(size, moduleCount, eclSelect.value);
 }
 
-// -----------------------------------------------
 // 🔄 入力・設定変更でその場でプレビューを更新する
-// -----------------------------------------------
 [inputText, sizeSelect, eclSelect, fgColor, bgColor].forEach((el) => {
   el.addEventListener("input", generate);
   el.addEventListener("change", generate);
@@ -126,9 +110,7 @@ $("generateBtn").addEventListener("click", () => {
   generate();
 });
 
-// ==================
 // 🎛️ プリセット
-// ==================
 $("urlPresetBtn").addEventListener("click", () => {
   inputText.value = Core.URL_SAMPLE;
   generate();
@@ -146,9 +128,7 @@ $("clearBtn").addEventListener("click", () => {
   inputText.focus();
 });
 
-// ==================
 // 💾 PNGダウンロード
-// ==================
 downloadBtn.addEventListener("click", () => {
   if (!hasQr) return;
   qrCanvas.toBlob((blob) => {
@@ -164,9 +144,7 @@ downloadBtn.addEventListener("click", () => {
   }, "image/png");
 });
 
-// ==================
 // 🌙 テーマ切り替え
-// ==================
 (function initTheme() {
   var root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -192,15 +170,11 @@ downloadBtn.addEventListener("click", () => {
       try {
         localStorage.setItem(Core.THEME_KEY, next);
       } catch (e) {
-        // -------------------------------------
         // 💾 保存できなくても切り替え自体は有効
-        // -------------------------------------
       }
     });
   }
 })();
 
-// ==================
 // 🚀 初期化
-// ==================
 generate();

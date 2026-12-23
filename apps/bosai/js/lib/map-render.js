@@ -1,7 +1,5 @@
-// ====================================================
 // 🎨 地図の描画
 // キャンバスへ地図タイル、震源・観測点、ラベルを描く。
-// ====================================================
 
 import { quakeMapCredit } from "./attribution.js";
 import {
@@ -17,10 +15,8 @@ import {
   tsunamiGradeLabel,
 } from "./core.js";
 import { regionLabel } from "./regions.js";
-// ----------------------------------------------------
-// 日本時間の日時表示
+// 🎨 日本時間の日時表示
 // 端末の時間帯によらず、地図内の時刻は日本時間で描く。
-// ----------------------------------------------------
 function jstMonthDayTime(dt) {
   const [monthDay, hourMinute] = fmtTimeJst(dt).split(" ");
   const [month, day] = monthDay.split("/");
@@ -622,11 +618,9 @@ async function buildIntensityMarkerCanvas(points, record, opts = {}) {
       : "\u5730\u9707\u767A\u751F";
   const lines = [
     `\u9707\u5EA6\u901F\u5831 ${timeText} ${hypoText}`.trim(),
-    // ------------------------------------------------------------
     // 📌 観測の無い国外地震には名指せる最大震度が無い。バナーには
     // 「最大震度不明」の代わりにマグニチュードを出す（報告パネルの
     // 主表示と同じ規則）
-    // ------------------------------------------------------------
     useMagnitudeHero(record)
       ? `\u898F\u6A21 M${magnitudeLabel(record.magnitude)}`
       : `\u6700\u5927\u9707\u5EA6 ${mapScaleLabel(record?.maxScale ?? 0)}`,

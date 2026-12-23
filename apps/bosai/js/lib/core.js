@@ -1,8 +1,6 @@
-// ============================================================
 // 🧰 共通基盤
 // 時刻・数値の変換、取得ヘルパー、震度・津波などの表示規則と、
 // 全体で使う定数をまとめる。
-// ============================================================
 
 const P2P_HISTORY = "https://api.p2pquake.net/v2/history";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
@@ -211,12 +209,10 @@ function numOrNull(v) {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
   return Number.isFinite(n) ? n : null;
 }
-// ------------------------------------------------------------
-// 時刻文字列の解釈
+// 📌 時刻文字列の解釈
 // 日本時間の素朴な文字列（2026/11/28 07:05:00 等）は日本時間として、
 // オフセット付き ISO（+09:00 や Z）はそのオフセットどおりに解釈する。
 // 日付だけの文字列は日本時間の午前0時として扱う。
-// ------------------------------------------------------------
 function parseJstTime(s) {
   if (typeof s !== "string" || !s.trim()) return null;
   const raw = s.trim();
@@ -232,10 +228,8 @@ function parseJstTime(s) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 const parseP2pTime = parseJstTime;
-// ------------------------------------------------------------
-// 日本時間での整形
+// 🕐 日本時間での整形
 // 閲覧者の端末の時間帯によらず、表示は常に日本時間にそろえる。
-// ------------------------------------------------------------
 function fmtTime(d) {
   return fmtTimeJst(d);
 }
@@ -287,10 +281,8 @@ function scaleStyle(scale) {
   for (const s of SCALE_COLORS) if (scale >= s.min) return s;
   return { color: "#3a465c", cls: "scale-unknown" };
 }
-// ------------------------------------------------------------
-// 深さとマグニチュードの整形
+// 🌋 深さとマグニチュードの整形
 // 深さは整数kmに丸め、マグニチュードは小数第1位まででそろえる。
-// ------------------------------------------------------------
 function depthLabel(depthKm) {
   if (depthKm === null || depthKm === void 0 || !Number.isFinite(depthKm)) return "\u4E0D\u660E";
   if (depthKm < 0) return "\u4E0D\u660E";

@@ -1,7 +1,5 @@
-// ======================================================
 // 📊 統計とアメダスのデータ処理
 // 地震履歴の集計と、アメダス観測の行データの構築を担う。
-// ======================================================
 
 import { fetchJson, numOrNull, P2P_HISTORY, parseJstTime } from "./core.js";
 const AMEDAS_TABLE_URL = "/api/a2s/master/amedas";

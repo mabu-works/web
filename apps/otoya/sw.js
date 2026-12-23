@@ -1,7 +1,5 @@
-// ============================================================
 // 📦 おとや Service Worker
 // 殻（HTML・CSS・JS・アイコン）をキャッシュし、オフラインでも動くようにする。
-// ============================================================
 
 const CACHE_NAME = "otoya-v2.0.1";
 const ASSETS = [
@@ -15,17 +13,13 @@ const ASSETS = [
   "./icons/icon-512.png",
 ];
 
-// -------------------------------------
 // 📦 インストール時に殻をキャッシュする
-// -------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
-// ---------------------------
 // 📦 古いキャッシュを削除する
-// ---------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -37,9 +31,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ------------------------------------------------------------
 // 📦 同一オリジンの GET はキャッシュ優先で応答し、取得した分は保存する
-// ------------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) {

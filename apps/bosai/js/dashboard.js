@@ -1,4 +1,3 @@
-// ============================================================
 // 📊 トップページのダッシュボード
 // components/Dashboard.tsx の素JS移植。ライブデータは ATLAS
 // クライアントストア（js/lib/a2s.js）から受け取る。SSEストリームに
@@ -8,7 +7,6 @@
 // ATLAS のステータス行。描画はストアの変化ごとにルートHTMLを
 // 作り直すが、描画済みキャンバス（地図スロットと雨雲レーダー）は
 // 要素ごと保持して空白に戻さない。フォームのフォーカスは保持する。
-// ============================================================
 
 import {
   a2sConnectionState,
@@ -141,9 +139,7 @@ import {
   fmtDateTime,
 } from "./kind.js";
 
-// ------------------------------------------------
 // 🕐 時間帯予報の帯表示用に "HH:MM" だけを取り出す
-// ------------------------------------------------
 function fmtHour(s) {
   const d = parseJstTime(s);
   if (!d) return s;
@@ -178,12 +174,10 @@ function slot(key, id) {
   return `<div class="canvas-slot" id="${id}" data-slot-key="${esc(key)}"></div>`;
 }
 
-// ------------------------------------------------------------
-// 地図キャンバスの保持
+// 🗺️ 地図キャンバスの保持
 // ルートHTMLの作り直しでスロットが空白に戻らないよう、描画済み
 // キャンバスをデータキーごとに保持し、新しいスロットへ移し替える。
 // 生成中に再描画されても、完了時点で現在のスロットへ置く。
-// ------------------------------------------------------------
 const slotCanvasCache = new Map();
 const slotBuilds = new Map();
 function mountSlot(id, key, build) {
@@ -222,11 +216,9 @@ function mountSlot(id, key, build) {
   });
 }
 
-// --------------------------------------------------------
-// 雨雲レーダーの状態表示
+// 🎨 雨雲レーダーの状態表示
 // 鮮度とタイル取得失敗はこの行だけを更新し、全体の再描画で
 // 描画済みキャンバスを空白に置き換えない。
-// --------------------------------------------------------
 function radarStatusText(nowMs) {
   if (radarFailed) return "レーダー情報を取得できませんでした";
   const parts = [];
@@ -259,9 +251,7 @@ function mountAdvisory(id, title, items, opts = {}) {
 
 function render() {
   const nowMs = state.nowMs;
-  // ------------------------------------------------------------
   // 📌 作り直しの前後で地点フォームのフォーカスと入力値を保持する
-  // ------------------------------------------------------------
   const active = document.activeElement;
   const focusId = active && root.contains(active) ? active.id : null;
   const selStart = focusId === "place-query" ? active.selectionStart : null;
@@ -445,9 +435,7 @@ function render() {
     html += `</section>`;
   }
 
-  // ------------------
   // 🌋 最新の地震
-  // ------------------
   html += `<section class="card"><h2>最新の地震</h2>`;
   if (latest) {
     html += `<p class="quake-summary">${showScaleBadge(latest.maxScale) ? scaleBadge(latest.maxScale, "lg") : esc(maxScaleText(latest.maxScale))} ${esc(fmtDateTime(latest.time))}ごろ ${esc(latest.hypocenter)} ${magnitudeLabel(latest.magnitude) !== null ? `M${magnitudeLabel(latest.magnitude)}` : ""} 深さ${esc(depthLabel(latest.depthKm))}</p>
@@ -481,9 +469,7 @@ function render() {
   }
   html += `</section>`;
 
-  // ------------------
   // 📍 登録地点
-  // ------------------
   html += `<section class="card"><h2>登録地点</h2>`;
   if (state.places.length === 0) {
     html += `<p class="muted">地点を登録すると、その場所の実測震度と EEW 予測震度を表示します（この端末にのみ保存されます）。</p>`;
@@ -503,9 +489,7 @@ function render() {
     ${state.placeMsg ? `<p class="muted">${esc(state.placeMsg)}</p>` : ""}
   </section>`;
 
-  // ------------------
   // 🌦️ 天気
-  // ------------------
   html += `<section class="card"><h2>天気（${esc(weatherPoint.name)}）</h2>`;
   if (forecast) {
     html += `<p class="weather-current"><span class="weather-emoji">${esc(WMO_EMOJI[forecast.current.code ?? -1] ?? "")}</span>${esc(WMO_WEATHER[forecast.current.code ?? -1] ?? "―")} ${esc(formatTemp(forecast.current.temp))} 風速${esc(formatRound(forecast.current.windSpeed))}m/s 降水${esc(formatRound(forecast.current.precip))}mm</p>
@@ -530,14 +514,10 @@ function render() {
   }
   html += `</section>`;
 
-  // ------------------
   // 📡 レーダー
-  // ------------------
   html += `<section class="card"><h2>雨雲レーダー（${esc(weatherPoint.name)}）</h2><canvas id="radar-canvas" class="radar-canvas"></canvas><p class="muted" id="radar-status">${esc(radarStatusText(nowMs))}</p></section>`;
 
-  // ------------------
   // ⚠️ 警報
-  // ------------------
   if (warnings.length > 0) {
     html += `<section class="card"><h2>気象警報・注意報</h2>`;
     if (warningsStale) {
@@ -556,9 +536,7 @@ function render() {
     html += `</section>`;
   }
 
-  // ------------------
   // 🌀 台風
-  // ------------------
   if (typhoons.length > 0) {
     html += `<section class="card"><h2>台風情報</h2>${typhoons
       .map(
@@ -646,10 +624,8 @@ function render() {
   html += `<p class="status-line muted">${esc(statusText)}${dataUpdatedDate ? ` ｜ 最終更新 ${esc(fmtTimeJst(dataUpdatedDate))}（日本時間）${connState !== "connected" ? "（更新が止まっています）" : ""}` : ""}</p>`;
   html += `</div>`;
 
-  // --------------------------------------------------------
-  // レーダーキャンバスの保持
+  // 📌 レーダーキャンバスの保持
   // 作り直し前の要素をそのまま移し替え、描画結果を消さない。
-  // --------------------------------------------------------
   const preservedRadar = document.getElementById("radar-canvas");
   root.innerHTML = html;
   if (preservedRadar) {
@@ -678,9 +654,7 @@ function render() {
     });
   }
 
-  // -------------------------------------------
   // 📋 助言セクションと、ストア連動のセクション
-  // -------------------------------------------
   for (const [id, title, items, opts] of advisories) {
     mountAdvisory(id, title, items, opts);
   }
@@ -841,11 +815,9 @@ async function loadForecast(force) {
   render();
 }
 
-// ------------------------------------------------------------
-// 雨雲レーダーの描画
+// 🎨 雨雲レーダーの描画
 // 完了後に全体を再描画せず、状態行だけを更新する。再描画すると
 // 描画済みキャンバスが空白の新しい要素に置き換わってしまう。
-// ------------------------------------------------------------
 async function drawRadarOnce() {
   const canvas = document.getElementById("radar-canvas");
   if (!canvas) return;
@@ -898,9 +870,7 @@ function refresh() {
   state.nowMs = Date.now();
 }
 
-// -----------------------------------------------------
 // 📡 ライブストア: ストリーム＋定期REST回収＋ステータス
-// -----------------------------------------------------
 setA2sOnChange(() => render());
 startA2sStream();
 refresh();

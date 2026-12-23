@@ -3,9 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// ----------------------
-// アプリ単位のテスト実行
-// ----------------------
+// 🧪 アプリ単位のテスト実行
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(readFileSync(path.join(root, "apps.json"), "utf8"));

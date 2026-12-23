@@ -2,10 +2,8 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// --------------------------------------------------
-// VercelのIgnored Build Step判定
+// 🎨 VercelのIgnored Build Step判定
 // 終了コード0でビルドを省略し、1でビルドを続行する。
-// --------------------------------------------------
 
 function git(args, cwd) {
   return spawnSync("git", args, { cwd, encoding: "utf8" });

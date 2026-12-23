@@ -1,37 +1,25 @@
 "use strict";
 
-// ============================================================
 // 🎨 いろぱれ Web アプリ（画面まわり）
 // 色の計算は js/color-core.js（IropareCore）に寄せ、ここは DOM と
 // ブラウザ API（Canvas / Clipboard / localStorage）の配線だけを行う。
-// ============================================================
 const Core = window.IropareCore;
 
-// ==================
 // 🗂️ 状態
-// ==================
-// ----------------------------
-// HEX文字列の配列（"#RRGGBB"）
-// ----------------------------
+// 📌 HEX文字列の配列（"#RRGGBB"）
 let currentPalette = [];
-// -----------------------------------------
-// {colors: string[], time: number} 新しい順
-// -----------------------------------------
+// 📌 {colors: string[], time: number} 新しい順
 let favorites = loadFavorites();
 
-// ==================
 // 🧩 DOM要素
-// ==================
 const $ = (id) => document.getElementById(id);
 const paletteArea = $("paletteArea");
 const copyMsg = $("copyMsg");
 const imageMsg = $("imageMsg");
 const strategySelect = $("strategySelect");
 
-// =============================
 // 🖼️ パレット表示
 // 🖼️ 現在のパレットを画面に描く
-// =============================
 function renderPalette() {
   paletteArea.innerHTML = "";
   currentPalette.forEach((hex) => {
@@ -52,25 +40,19 @@ function renderPalette() {
   });
 }
 
-// ---------------------------------
 // 🎨 パレットを差し替えて再描画する
-// ---------------------------------
 function setPalette(colors) {
   currentPalette = colors.slice();
   renderPalette();
 }
 
-// ---------------------------------------
 // 📋 テキストをクリップボードへコピーする
-// ---------------------------------------
 async function copyText(text, doneMsg) {
   try {
     await navigator.clipboard.writeText(text);
     copyMsg.textContent = doneMsg;
   } catch (e) {
-    // ------------------------------------------------------------
     // 📋 クリップボードが使えない環境ではテキストを表示して手動コピーを促す
-    // ------------------------------------------------------------
     copyMsg.textContent = text;
   }
 }
@@ -81,18 +63,14 @@ $("copyAllBtn").addEventListener("click", () => {
   copyText(text, "すべてのHEXをコピーしました：" + text);
 });
 
-// ==================
 // 🎨 パレット生成
-// ==================
 $("generateBtn").addEventListener("click", () => {
   setPalette(Core.generatePalette(strategySelect.value));
   copyMsg.textContent = "新しいパレットを生成しました。";
 });
 
-// ============================================================
 // 🖼️ 画像からの色抽出
 // 🖼️ 画像を縮小キャンバスへ描き、画素データをコアへ渡して代表色を得る
-// ============================================================
 function extractColors(img) {
   const canvas = $("workCanvas");
   const size = Core.sampleSize(img.naturalWidth, img.naturalHeight);
@@ -104,9 +82,7 @@ function extractColors(img) {
   return Core.pickColorsFromPixels(data);
 }
 
-// ---------------------------------------
 // 📷 画像ファイルを受け取って色を抽出する
-// ---------------------------------------
 function handleImageFile(file) {
   if (!file) return;
   if (!file.type.startsWith("image/")) {
@@ -168,10 +144,8 @@ dropZone.addEventListener("drop", (e) => {
   handleImageFile(file);
 });
 
-// =======================================
 // ⭐ お気に入り（localStorage）
 // ⭐ お気に入りをlocalStorageから読み込む
-// =======================================
 function loadFavorites() {
   try {
     return Core.parseFavorites(localStorage.getItem(Core.STORAGE_KEY));
@@ -180,22 +154,16 @@ function loadFavorites() {
   }
 }
 
-// -------------------------------------
 // ⭐ お気に入りをlocalStorageへ保存する
-// -------------------------------------
 function saveFavorites() {
   try {
     localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(favorites));
   } catch (e) {
-    // ---------------------------
     // 💾 保存できない環境では無視
-    // ---------------------------
   }
 }
 
-// -----------------------
 // ⭐ お気に入り一覧を描く
-// -----------------------
 function renderFavorites() {
   const list = $("favoritesList");
   list.innerHTML = "";
@@ -271,10 +239,8 @@ $("clearFavoritesBtn").addEventListener("click", () => {
   renderFavorites();
 });
 
-// =============================================
 // 🌙 テーマ（ダーク／ライト）
 // 🌙 テーマを初期化し、切り替えボタンを設定する
-// =============================================
 (function initTheme() {
   var root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -300,16 +266,12 @@ $("clearFavoritesBtn").addEventListener("click", () => {
       try {
         localStorage.setItem(Core.THEME_KEY, next);
       } catch (e) {
-        // -------------------------------------
         // 💾 保存できなくても切り替え自体は有効
-        // -------------------------------------
       }
     });
   }
 })();
 
-// ==================
 // 🚀 初期化
-// ==================
 setPalette(Core.generatePalette("analogous"));
 renderFavorites();

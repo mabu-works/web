@@ -23,18 +23,14 @@
     <link rel="icon" href="icons/icon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <script>
-      // ---------------------------------------------------
       // 🌙 保存済みテーマを描画前に反映して、ちらつきを防ぐ
-      // ---------------------------------------------------
       try {
         var savedTheme = localStorage.getItem("ruletto-theme");
         if (savedTheme === "light" || savedTheme === "dark") {
           document.documentElement.setAttribute("data-theme", savedTheme);
         }
       } catch (e) {
-        // -------------------------------------------------
         // ⚠️ テーマ保存が使えない環境ではダークを既定にする
-        // -------------------------------------------------
       }
     </script>
     <link rel="stylesheet" href="style.css" />
@@ -161,9 +157,7 @@
     </main>
 
     <!--
-    -------------------------------------------------
     🖨️ 印刷用エリア（画面では非表示、印刷時のみ出す）
-    -------------------------------------------------
     -->
     <section class="print-only" id="printArea" aria-hidden="true">
       <h2>ルレット｜項目一覧と当選結果</h2>

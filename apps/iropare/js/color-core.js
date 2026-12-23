@@ -1,64 +1,40 @@
 "use strict";
 
-// ============================================================
 // 🎨 いろぱれ コアロジック（DOM非依存）
 // 色変換・パレット生成・画像抽出の選色・お気に入りの整形を担う。
 // ブラウザでは window.IropareCore、Node では module.exports として使う。
-// ============================================================
 (function (global) {
-  // ==================
   // 📦 定数
-  // ==================
-  // ------------------------------
-  // お気に入りの localStorage キー
-  // ------------------------------
+  // 📌 お気に入りの localStorage キー
   const STORAGE_KEY = "iropare-favorites-v1";
-  // --------------------------
-  // テーマの localStorage キー
-  // --------------------------
+  // 📌 テーマの localStorage キー
   const THEME_KEY = "iropare-theme";
-  // ------------------
-  // お気に入りの上限
-  // ------------------
+  // 📌 お気に入りの上限
   const MAX_FAVORITES = 50;
-  // ----------------------
-  // 画像抽出で表示する色数
-  // ----------------------
+  // 🎨 画像抽出で表示する色数
   const IMAGE_COLOR_COUNT = 6;
-  // ------------------
-  // 生成パレットの色数
-  // ------------------
+  // 📌 生成パレットの色数
   const GENERATED_COLOR_COUNT = 5;
-  // --------------------------------------
-  // 抽出時のサンプリング用キャンバス最大辺
-  // --------------------------------------
+  // 📌 抽出時のサンプリング用キャンバス最大辺
   const SAMPLE_MAX = 150;
-  // -------------------------------------------
-  // 抽出時に「近すぎる色」とみなすRGB距離の二乗
-  // -------------------------------------------
+  // 📌 抽出時に「近すぎる色」とみなすRGB距離の二乗
   const MIN_DISTANCE = 40 * 40;
   const STRATEGIES = ["random", "analogous", "complementary", "triadic", "split", "monochrome"];
   const RANDOM_POOL = ["analogous", "complementary", "triadic", "split", "monochrome"];
 
-  // =========================
   // 🎨 色ユーティリティ
   // 🔧 値を指定範囲内に収める
-  // =========================
   function clamp(v, min, max) {
     return Math.min(max, Math.max(min, v));
   }
 
-  // ------------------------------------------
   // 🎨 RGBをHEXに変換する（"#RRGGBB"、大文字）
-  // ------------------------------------------
   function rgbToHex(r, g, b) {
     const p = (v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0");
     return ("#" + p(r) + p(g) + p(b)).toUpperCase();
   }
 
-  // ---------------------------------------------
   // 🎨 HSLをHEXに変換する（h: 0–359、s/l: 0–100）
-  // ---------------------------------------------
   function hslToHex(h, s, l) {
     h = ((h % 360) + 360) % 360;
     s = clamp(s, 0, 100) / 100;
@@ -91,9 +67,7 @@
     return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
   }
 
-  // ---------------------
   // 🎨 HEXをRGBに変換する
-  // ---------------------
   function hexToRgb(hex) {
     return {
       r: parseInt(hex.slice(1, 3), 16),
@@ -102,9 +76,7 @@
     };
   }
 
-  // ---------------------------------
   // 📏 2色のRGB距離（二乗和）を求める
-  // ---------------------------------
   function colorDistance(a, b) {
     const dr = a.r - b.r,
       dg = a.g - b.g,
@@ -112,24 +84,18 @@
     return dr * dr + dg * dg + db * db;
   }
 
-  // ===============================
   // 🎲 乱数（テストで差し替え可能）
   // 🎲 min以上max未満の乱数を返す
-  // ===============================
   function rand(rng, min, max) {
     return min + rng() * (max - min);
   }
-  // ---------------------------------
   // 🎲 min以上max以下の整数乱数を返す
-  // ---------------------------------
   function randInt(rng, min, max) {
     return Math.floor(rand(rng, min, max + 1));
   }
 
-  // ==========================================================
   // 🎨 パレット生成（HSLハーモニー）
   // 🎨 調和ルールでパレットを生成する（HEX文字列の配列を返す）
-  // ==========================================================
   function generatePalette(strategy, rng) {
     rng = rng || Math.random;
     if (strategy === "random") {
@@ -141,9 +107,7 @@
     const hslList = [];
 
     if (strategy === "analogous") {
-      // -------------------------------
-      // ↔️ 基準色の前後30度ずつに広げる
-      // -------------------------------
+      // 📌 ↔️ 基準色の前後30度ずつに広げる
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
         hslList.push([
           baseHue + (i - 2) * 18,
@@ -152,9 +116,7 @@
         ]);
       }
     } else if (strategy === "complementary") {
-      // ---------------------------------------------------------
       // 🔄 基準色とその補色（+180度）を交互に、明度を変えて並べる
-      // ---------------------------------------------------------
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
         const hue = i % 2 === 0 ? baseHue : baseHue + 180;
         hslList.push([
@@ -164,9 +126,7 @@
         ]);
       }
     } else if (strategy === "triadic") {
-      // -----------------------------------
       // 🔺 120度ずつ離れた3色相を循環させる
-      // -----------------------------------
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
         const hue = baseHue + (i % 3) * 120;
         hslList.push([
@@ -176,9 +136,7 @@
         ]);
       }
     } else if (strategy === "split") {
-      // --------------------------------------
       // 🔀 基準色 + 補色の両隣（150度・210度）
-      // --------------------------------------
       const hues = [baseHue, baseHue + 150, baseHue + 210, baseHue, baseHue + 150];
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
         hslList.push([
@@ -188,9 +146,7 @@
         ]);
       }
     } else {
-      // ------------------------------------------------------------
       // 🎨 モノクローム：色相を固定し、明度（と少しの彩度）を段階的に変える
-      // ------------------------------------------------------------
       for (let i = 0; i < GENERATED_COLOR_COUNT; i++) {
         hslList.push([baseHue, clamp(baseSat + (i - 2) * 5, 15, 95), 24 + i * 14]);
       }
@@ -198,10 +154,8 @@
     return hslList.map(([h, s, l]) => hslToHex(h, s, l));
   }
 
-  // ============================================================
   // 🖼️ 画像からの色抽出（画素データに対する純粋処理）
   // 📐 サンプリング用キャンバスの寸法を求める（最大辺 SAMPLE_MAX、拡大はしない）
-  // ============================================================
   function sampleSize(naturalWidth, naturalHeight) {
     const scale = Math.min(1, SAMPLE_MAX / Math.max(naturalWidth, naturalHeight));
     return {
@@ -210,21 +164,15 @@
     };
   }
 
-  // ------------------------------------------------------------
   // 🖼️ RGBA画素データから代表色を選ぶ
   // RGBを32段階に量子化したバケットの出現頻度（簡易クラスタリング）で平均色を作り、
   // 頻度順に、既に選んだ色と近すぎないものを優先して選ぶ。足りなければ頻度順に補充する。
-  // ------------------------------------------------------------
   function pickColorsFromPixels(data) {
-    // -------------------------------
-    // key -> {count, r, g, b（合計）}
-    // -------------------------------
+    // 📌 key -> {count, r, g, b（合計）}
     const buckets = new Map();
     for (let i = 0; i < data.length; i += 4) {
       const a = data[i + 3];
-      // --------------------
-      // ほぼ透明な画素は除外
-      // --------------------
+      // 📌 ほぼ透明な画素は除外
       if (a < 125) continue;
       const r = data[i],
         g = data[i + 1],
@@ -250,17 +198,13 @@
       }))
       .sort((x, y) => y.count - x.count);
 
-    // -------------------------------------------------------
     // 🔍 頻度順に、既に選んだ色と近すぎないものを優先して選ぶ
-    // -------------------------------------------------------
     const picked = [];
     for (const c of averaged) {
       if (picked.length >= IMAGE_COLOR_COUNT) break;
       if (picked.every((p) => colorDistance(p, c) >= MIN_DISTANCE)) picked.push(c);
     }
-    // -------------------------------------
     // ➕ 色数が足りなければ頻度順に補充する
-    // -------------------------------------
     if (picked.length < IMAGE_COLOR_COUNT) {
       for (const c of averaged) {
         if (picked.length >= IMAGE_COLOR_COUNT) break;
@@ -270,18 +214,14 @@
     return picked.map((c) => rgbToHex(c.r, c.g, c.b));
   }
 
-  // ============================================================
   // 📋 コピー形式
   // 📋 「HEXをすべてコピー」の文字列を作る（半角スペース区切り）
-  // ============================================================
   function paletteToCopyText(colors) {
     return colors.join(" ");
   }
 
-  // ===========================================================
   // ⭐ お気に入り（localStorage のデータ整形）
   // ⭐ 保存済みJSONを検証して配列に戻す（壊れたデータは空扱い）
-  // ===========================================================
   function parseFavorites(raw) {
     if (!raw) return [];
     let parsed;
@@ -294,9 +234,7 @@
     return parsed.filter((f) => f && Array.isArray(f.colors) && f.colors.length > 0);
   }
 
-  // ------------------------------------------------------------
   // ⭐ 先頭に1件追加して上限に収めた新しい配列を返す（元の配列は変更しない）
-  // ------------------------------------------------------------
   function addFavorite(favorites, colors, time) {
     const next = [{ colors: colors.slice(), time: time }].concat(favorites);
     if (next.length > MAX_FAVORITES) next.length = MAX_FAVORITES;

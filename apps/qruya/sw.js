@@ -1,8 +1,6 @@
-// ============================================================
 // 📦 きゅるや Service Worker
 // 殻（HTML・CSS・JS・アイコン・QR生成ライブラリ）をキャッシュし、
 // オフラインでも動くようにする。
-// ============================================================
 
 const CACHE_NAME = "qruya-v2";
 const CORE = [
@@ -17,9 +15,7 @@ const CORE = [
   "./lib/qrcode.js",
 ];
 
-// -------------------------------------
 // 📥 インストール時に殻をキャッシュする
-// -------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -29,9 +25,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// ---------------------------
 // 🧹 古いキャッシュを削除する
-// ---------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -43,9 +37,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// -----------------------------------------------------------
 // 🌐 キャッシュ優先で応答し、取得した分はキャッシュへ保存する
-// -----------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;

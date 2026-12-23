@@ -1,17 +1,13 @@
 "use strict";
 
-// ============================================================
 // 🖥️ 接続側（閲覧・操作）
 // 映像は WebRTC（PeerJS）で受け取り、入力はデータチャネルで共有側へ送る。
 // 共有側のホストページが入力エージェントへ中継し、PC 上で実行される。
 // プロトコルの定数と純粋な計算は js/rimoya-core.js（RimoyaCore）に集約している。
-// ============================================================
 
 const Core = window.RimoyaCore;
 
-// ------------------
 // 🧩 画面要素の取得
-// ------------------
 const codeInput = $("codeInput");
 const passInput = $("passInput");
 const connectBtn = $("connectBtn");
@@ -24,39 +20,29 @@ const videoHint = $("videoHint");
 const keyboardToggle = $("keyboardToggle");
 const textInput = $("textInput");
 
-// ------------------
 // 🔌 接続状態
-// ------------------
 let peer = null;
 let conn = null;
 let call = null;
 let authed = false;
 let lastMoveSent = 0;
 
-// ---------------------------
 // 💬 状態メッセージを表示する
-// ---------------------------
 function setStatus(text) {
   statusMsg.textContent = text;
 }
 
-// ---------------------------------------------------
 // 📤 入力イベントを共有側へ送る（認証済みのときだけ）
-// ---------------------------------------------------
 function sendInput(ev) {
   if (!conn || !authed || !conn.open) return;
   try {
     conn.send(Core.makeInputMessage(ev));
   } catch (e) {
-    // ------------------
-    // 送信失敗は無視
-    // ------------------
+    // ⚠️ 送信失敗は無視
   }
 }
 
-// -------------------------------
 // 🔌 接続を片付けて初期状態に戻す
-// -------------------------------
 function resetConnection(message) {
   authed = false;
   try {
@@ -78,9 +64,7 @@ function resetConnection(message) {
   if (message) setStatus(message);
 }
 
-// ---------------------------------------------------------
 // 🔗 接続ボタン：コードとパスコードを検証して共有へ接続する
-// ---------------------------------------------------------
 connectBtn.addEventListener("click", () => {
   const code = codeInput.value.trim();
   const pass = passInput.value.trim();
@@ -105,9 +89,7 @@ connectBtn.addEventListener("click", () => {
   peer.on("open", () => {
     conn = peer.connect(Core.peerIdForCode(code), { reliable: true });
     conn.on("open", () => {
-      // -----------------------------------------------------------
       // 🔐 まずパスコード認証。映像も入力も認証が通るまで始まらない
-      // -----------------------------------------------------------
       conn.send(Core.makeAuthMessage(pass));
       setStatus("パスコードを確認しています…");
     });
@@ -172,15 +154,11 @@ connectBtn.addEventListener("click", () => {
   });
 });
 
-// -------------------------
 // 🔌 切断ボタン：接続を切る
-// -------------------------
 disconnectBtn.addEventListener("click", () => resetConnection("切断しました。"));
 
-// -----------------------------------------------------------
 // 🖱️ 入力の送信
 // 📐 映像の表示領域（レターボックス込み）をページ座標で求める
-// -----------------------------------------------------------
 function contentRect() {
   const rect = videoWrap.getBoundingClientRect();
   const inner = Core.computeContentRect(
@@ -197,22 +175,16 @@ function contentRect() {
   };
 }
 
-// -----------------------------------------------
 // 📍 ポインター位置を正規化座標（0..1）に変換する
-// -----------------------------------------------
 function toNorm(e) {
   return Core.normalizePoint(e.clientX, e.clientY, contentRect());
 }
 
-// ---------------------------------------
 // 🖱️ マウス移動・クリック・ホイールを送る
-// ---------------------------------------
 videoWrap.addEventListener("pointermove", (e) => {
   if (!authed) return;
   const now = Date.now();
-  // ---------------------------------------
-  // 送りすぎ防止（40ms間隔＝約25回/秒まで）
-  // ---------------------------------------
+  // 📌 送りすぎ防止（40ms間隔＝約25回/秒まで）
   if (!Core.shouldSendMove(now, lastMoveSent)) return;
   lastMoveSent = now;
   const p = toNorm(e);
@@ -248,24 +220,18 @@ videoWrap.addEventListener(
   (e) => {
     if (!authed) return;
     e.preventDefault();
-    // -------------------------------------
-    // 行単位の場合は1行＝33pxとして換算する
-    // -------------------------------------
+    // 📌 行単位の場合は1行＝33pxとして換算する
     const dy = Core.wheelDeltaPx(e.deltaY, e.deltaMode);
     sendInput({ kind: "wheel", deltaY: dy });
   },
   { passive: false },
 );
 
-// -------------------------------------------------------
-// ⌨️ キー入力を送る（入力欄では通常の文字入力を優先する）
-// -------------------------------------------------------
+// 📌 ⌨️ キー入力を送る（入力欄では通常の文字入力を優先する）
 document.addEventListener("keydown", (e) => {
   if (!authed || !keyboardToggle.checked) return;
   const tag = (document.activeElement && document.activeElement.tagName) || "";
-  // ------------------------------
-  // 入力欄では通常の文字入力を優先
-  // ------------------------------
+  // 📌 入力欄では通常の文字入力を優先
   if (tag === "INPUT" || tag === "TEXTAREA") return;
   e.preventDefault();
   sendInput({ kind: "key", action: "down", code: e.code });
@@ -279,9 +245,7 @@ document.addEventListener("keyup", (e) => {
   sendInput({ kind: "key", action: "up", code: e.code });
 });
 
-// ---------------------
 // 📝 テキスト入力を送る
-// ---------------------
 $("textSendBtn").addEventListener("click", () => {
   const text = textInput.value;
   if (!text) return;
@@ -297,9 +261,7 @@ textInput.addEventListener("keydown", (e) => {
   }
 });
 
-// -------------------------
 // 🖥️ 全画面表示に切り替える
-// -------------------------
 $("fullscreenBtn").addEventListener("click", () => {
   if (videoWrap.requestFullscreen) videoWrap.requestFullscreen().catch(() => {});
 });

@@ -1,15 +1,11 @@
 "use strict";
 
-// ------------------------------------------------------------
 // 📄 lib/pdfwriter.js の単体テスト（Node 標準の node:test を使用）
-// ------------------------------------------------------------
 const { test } = require("node:test");
 const assert = require("node:assert");
 const { buildPdf } = require("../lib/pdfwriter.js");
 
-// ------------------------------------------------------------
 // 🖼️ ダミーの JPEG バイト列（SOI + 中身 + EOI 風の固定パターン）
-// ------------------------------------------------------------
 function fakeJpeg(seed) {
   return new Uint8Array([0xff, 0xd8, 0xff, 0xe0, seed, 0x10, 0x20, 0x30, 0xff, 0xd9]);
 }
@@ -65,15 +61,11 @@ test("xref の startxref が xref 表を指し、各オフセットが obj 開�
   const xrefPos = Number(m[1]);
   assert.strictEqual(text.slice(xrefPos, xrefPos + 4), "xref");
 
-  // ---------------------------------------------------------
-  // xref 行を読み取り、オブジェクトごとのオフセットを検証する
-  // ---------------------------------------------------------
+  // 🧪 xref 行を読み取り、オブジェクトごとのオフセットを検証する
   const lines = text.slice(xrefPos).split("\n");
   assert.strictEqual(lines[0], "xref");
   const count = Number(lines[1].split(" ")[1]);
-  // ----------------------------------
-  // 固定2 + ページ2×3 + 先頭の free 行
-  // ----------------------------------
+  // 📌 固定2 + ページ2×3 + 先頭の free 行
   assert.strictEqual(count, 2 + 2 * 3 + 1);
   for (let n = 1; n < count; n++) {
     const offset = Number(lines[2 + n].slice(0, 10));

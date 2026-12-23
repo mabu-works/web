@@ -1,10 +1,6 @@
-// ========================
 // 📦 くじや Service Worker
-// ========================
 
-// ---------------------------------------
 // 🗂️ キャッシュ名とオフライン対象ファイル
-// ---------------------------------------
 const CACHE_NAME = "kujiya-v2";
 const CORE = [
   "./",
@@ -17,9 +13,7 @@ const CORE = [
   "./icons/icon-512.png",
 ];
 
-// ------------------------------------------------------------
 // 📥 インストール時に主要ファイルをキャッシュしてすぐ有効化する
-// ------------------------------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -29,9 +23,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// -------------------------------------
 // 🧹 有効化時に古いキャッシュを削除する
-// -------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -43,9 +35,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ------------------------------------------------------------
 // 🌐 キャッシュ優先で応答し、未取得の同一オリジン GET は取得して保存する
-// ------------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;

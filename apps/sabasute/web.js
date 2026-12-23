@@ -1,14 +1,10 @@
 "use strict";
-// ============================================================
 // 🌐 Webサービス詳細ページ（/web/）の描画
 // /api/web-status のライブ値を優先し、失敗時は status.json の
 // webServices スナップショットで表示する（トップページと同じ方式）。
 // チップの描画はトップページと揃えるため、このファイルに置く。
-// ============================================================
 
-// ------------------------------------------------------------
 // 🌐 Webサービス1件分のチップ（リンク＋状態ドット＋応答時間）を作る
-// ------------------------------------------------------------
 function webChip(svc) {
   var meta = statusMeta(svc.status);
   var chip = el("a", "chip");
@@ -23,9 +19,7 @@ function webChip(svc) {
   return chip;
 }
 
-// ------------------------------------------------------
 // 🌐 Webサービス一覧（サマリ行・カテゴリ別チップ）を描く
-// ------------------------------------------------------
 function renderWeb(items, checkedAt) {
   var summary = summarizeWeb(items);
   var webLine = document.getElementById("webLine");
@@ -54,9 +48,7 @@ function renderWeb(items, checkedAt) {
   if (checked && text) checked.textContent = text;
 }
 
-// ------------------------------------------------------------
 // 📡 スナップショット→ライブ値の順に読み込んで描く（両方失敗したらエラーを出す）
-// ------------------------------------------------------------
 async function load() {
   var shown = false;
   try {
@@ -86,7 +78,5 @@ async function load() {
 initTheme();
 registerServiceWorker();
 load();
-// -----------------------
-// 5分（自動再取得の間隔）
-// -----------------------
+// 📌 5分（自動再取得の間隔）
 setInterval(load, 5 * 60 * 1000);

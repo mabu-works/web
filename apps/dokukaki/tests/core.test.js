@@ -1,15 +1,11 @@
 "use strict";
 
-// -----------------------------------------------------------
 // 🧩 lib/core.js の単体テスト（Node 標準の node:test を使用）
-// -----------------------------------------------------------
 const { test } = require("node:test");
 const assert = require("node:assert");
 const Core = require("../lib/core.js");
 
-// ------------------
 // 🔑 ファイル識別
-// ------------------
 
 test("buildFileKey は 名前:サイズ:最終更新 を作る", () => {
   assert.strictEqual(Core.buildFileKey("a.pdf", 123, 456), "a.pdf:123:456");
@@ -21,9 +17,7 @@ test("storageKeyFor は dokukaki: 接頭辞を付ける", () => {
   assert.strictEqual(Core.storageKeyFor("a.pdf:123:456"), "dokukaki:a.pdf:123:456");
 });
 
-// -------------------
 // 📂 ファイル種別判定
-// -------------------
 
 test("detectFileKind は PDF を MIME と拡張子で判定する", () => {
   assert.strictEqual(Core.detectFileKind("a.pdf", ""), "pdf");
@@ -44,9 +38,7 @@ test("detectFileKind は対象外を null にする", () => {
   assert.strictEqual(Core.detectFileKind("", ""), null);
 });
 
-// -----------------------
 // 📝 書き出し名・寸法換算
-// -----------------------
 
 test("baseNameWithoutExt は最後の拡張子だけを除く", () => {
   assert.strictEqual(Core.baseNameWithoutExt("report.pdf"), "report");
@@ -61,9 +53,7 @@ test("imagePagePoints は 150dpi 相当で pt 換算する", () => {
   assert.ok(Math.abs(p.ptW - 46.08) < 1e-9 && Math.abs(p.ptH - 46.08) < 1e-9);
 });
 
-// ------------------
 // 🕘 履歴スタック
-// ------------------
 
 test("履歴: push → stepBack → stepForward の往復", () => {
   const h = Core.createHistory();
@@ -72,14 +62,10 @@ test("履歴: push → stepBack → stepForward の往復", () => {
   h.push("s0");
   h.push("s1");
   assert.strictEqual(h.canUndo(), true);
-  // ------------------
-  // 戻り先
-  // ------------------
+  // 📌 戻り先
   assert.strictEqual(h.stepBack("s2"), "s1");
   assert.strictEqual(h.canRedo(), true);
-  // ------------------
-  // 進み先
-  // ------------------
+  // 📌 進み先
   assert.strictEqual(h.stepForward("s1"), "s2");
   assert.strictEqual(h.canRedo(), false);
   assert.strictEqual(h.stepForward("x"), null);
@@ -98,13 +84,9 @@ test("履歴: 上限 50 を超えたら古い順に捨てる", () => {
   const h = Core.createHistory();
   for (let i = 0; i < 60; i++) h.push("s" + i);
   assert.strictEqual(h.undo.length, Core.MAX_HISTORY);
-  // ------------------
-  // 新しいものから戻る
-  // ------------------
+  // 📌 新しいものから戻る
   assert.strictEqual(h.stepBack("cur"), "s59");
-  // -----------------------
-  // s0..s9 は捨てられている
-  // -----------------------
+  // 📌 s0..s9 は捨てられている
   assert.strictEqual(h.undo[0], "s10");
 });
 
@@ -117,9 +99,7 @@ test("履歴: clear で空になる", () => {
   assert.strictEqual(h.canRedo(), false);
 });
 
-// ------------------
 // 💾 保存データ
-// ------------------
 
 test("buildSaveData は保存形をそのまま作り、pages を複製する", () => {
   const pages = ["data:a", null];

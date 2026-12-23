@@ -1,9 +1,7 @@
 "use strict";
 
-// ------------------------------------------------------------
 // 🧪 診断メーカーの純ロジックの単体テスト（Node 標準テストランナー、依存なし）
 // ゴールデン値は旧実装の出力から採取したもの。決定的乱数の仕様が変わると落ちる。
-// ------------------------------------------------------------
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -23,9 +21,7 @@ const {
   wrapText,
 } = require("../app.js");
 
-// ----------------------------------
 // 🔑 FNV-1a ハッシュ（ゴールデン値）
-// ----------------------------------
 test("hashString matches golden values from the previous implementation", () => {
   const cases = [
     ["", 2166136261],
@@ -40,9 +36,7 @@ test("hashString matches golden values from the previous implementation", () => 
   }
 });
 
-// -----------------------------
 // 🎲 mulberry32（ゴールデン値）
-// -----------------------------
 test("mulberry32 matches golden sequences from the previous implementation", () => {
   const cases = [
     [0, [0.26642920868471265, 0.0003297457005828619, 0.2232720274478197]],
@@ -65,9 +59,7 @@ test("mulberry32 output stays within [0, 1)", () => {
   }
 });
 
-// ---------------------
 // 📋 診断データの完全性
-// ---------------------
 test("THEMES has 6 themes in the fixed order with fixed labels and questions", () => {
   assert.deepEqual(
     THEMES.map((t) => [t.id, t.label, t.question]),
@@ -102,9 +94,7 @@ test("THEMES content is byte-identical to the previous implementation (canonical
   assert.equal(hash, "6325085220ede6585f630f18997eec7904c0e059f1d00cd0813a7f8835d1de70");
 });
 
-// --------------------------------------
 // 🎯 結果選択（ゴールデンケース 192 件）
-// --------------------------------------
 const GOLDEN_CASES = [
   ["まぶ", "2026-11-28", "weather", 5, "雷"],
   ["まぶ", "2026-11-28", "color", 0, "情熱の赤"],
@@ -323,9 +313,7 @@ test("selectResult returns null for an unknown theme", () => {
   assert.equal(findTheme("weather").label, "天気");
 });
 
-// -----------------------------
 // 🐦 共有文・見出し・ファイル名
-// -----------------------------
 test("share text and URL follow the fixed format", () => {
   const theme = findTheme("weather");
   const result = theme.results[0];
@@ -346,32 +334,20 @@ test("result heading and card file name follow the fixed format", () => {
   assert.equal(cardFileName("weather", "2026-11-28"), "shindan-weather-2026-11-28.png");
 });
 
-// ------------------
 // 📅 日付
-// ------------------
 test("todayString returns a YYYY-MM-DD string", () => {
   assert.match(todayString(), /^\d{4}-\d{2}-\d{2}$/);
 });
 
-// ------------------
 // 📐 Canvas 折り返し
-// ------------------
 test("wrapText wraps by measured width and keeps paragraph breaks", () => {
   const ctx = { measureText: (s) => ({ width: [...s].length * 10 }) };
-  // --------------------
-  // 幅 30（3文字）で折る
-  // --------------------
+  // 📌 幅 30（3文字）で折る
   assert.deepEqual(wrapText(ctx, "abcdefg", 30), ["abc", "def", "g"]);
-  // ------------------------
-  // 改行は段落として保持する
-  // ------------------------
+  // 📌 改行は段落として保持する
   assert.deepEqual(wrapText(ctx, "ab\ncd", 100), ["ab", "cd"]);
-  // --------------------------------
-  // ちょうど幅に収まる場合は折らない
-  // --------------------------------
+  // 📌 ちょうど幅に収まる場合は折らない
   assert.deepEqual(wrapText(ctx, "abc", 30), ["abc"]);
-  // ------------------
-  // 空文字列は空行1つ
-  // ------------------
+  // 📌 空文字列は空行1つ
   assert.deepEqual(wrapText(ctx, "", 30), [""]);
 });

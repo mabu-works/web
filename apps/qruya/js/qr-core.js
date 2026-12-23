@@ -1,20 +1,14 @@
 "use strict";
 
-// ============================================================
 // 🧩 きゅるや コアロジック（DOM 非依存）
 // QR コード生成まわりの定数・検証・レイアウト計算・生成をまとめたモジュール。
 // ブラウザではグローバル `QruyaCore`、Node では module.exports として使う。
-// ============================================================
 
 const QruyaCore = (() => {
-  // ==================
   // 📏 定数
-  // ==================
   const URL_SAMPLE = "https://example.com/";
   const MABUSABA_INVITE = "https://discord.gg/GKkW4wCAVp";
-  // ----------------------------------
-  // QRコード周囲の余白（モジュール数）
-  // ----------------------------------
+  // 📌 QRコード周囲の余白（モジュール数）
   const QUIET_ZONE = 4;
 
   const SIZES = [256, 512, 1024, 2048];
@@ -31,31 +25,25 @@ const QruyaCore = (() => {
   const TOO_LONG_ERROR =
     "入力が長すぎてQRコードに収まりません。文字を減らすか、誤り訂正レベルを下げてください。";
 
-  // ======================================================
   // 🔍 入力の分類
   // "empty" = 完全に空（案内だけ表示し、エラーは出さない）
   // "blank" = 空白のみ（エラー表示の対象）
   // "ok"    = 生成できる
-  // ======================================================
   function classifyText(text) {
     if (text === "") return "empty";
     if (text.trim() === "") return "blank";
     return "ok";
   }
 
-  // ============================================================
   // 🎛️ 設定値のパース
   // セレクトの値を整数化する。読めなければ既定サイズに倒す（従来仕様）。
-  // ============================================================
   function parseSize(value) {
     return Number.parseInt(value, 10) || DEFAULT_SIZE;
   }
 
-  // ============================================================
   // 📐 描画レイアウト
   // クワイエットゾーン込みの総モジュール数・セルサイズ・描画幅・
   // 中央寄せオフセットを求める。セルサイズは整数へ切り捨てる。
-  // ============================================================
   function computeLayout(size, moduleCount) {
     const total = moduleCount + QUIET_ZONE * 2;
     const cell = Math.floor(size / total);
@@ -64,9 +52,7 @@ const QruyaCore = (() => {
     return { total, cell, drawn, offset };
   }
 
-  // -----------------------------------------
   // 💬 生成完了メッセージ（従来の文言どおり）
-  // -----------------------------------------
   function statusText(size, moduleCount, ecl) {
     return (
       "生成しました（" +
@@ -81,10 +67,8 @@ const QruyaCore = (() => {
     );
   }
 
-  // ============================================================
   // 🔳 QR コード生成（同梱ライブラリのラッパー）
   // 🔤 日本語などを正しく符号化するため、ライブラリの UTF-8 変換へ切り替える。
-  // ============================================================
   function useUtf8(qrcodeLib) {
     if (qrcodeLib && qrcodeLib.stringToBytesFuncs && qrcodeLib.stringToBytesFuncs["UTF-8"]) {
       qrcodeLib.stringToBytes = qrcodeLib.stringToBytesFuncs["UTF-8"];
@@ -93,11 +77,9 @@ const QruyaCore = (() => {
     return false;
   }
 
-  // ------------------------------------------------------------
   // 🔳 typeNumber 0 は自動選択（ライブラリが収まる最小の型番を探す）。
   // 収まらない場合はライブラリが例外を投げるので、呼び出し側で捕捉する。
   // 戻り値は { moduleCount, modules }（modules は boolean の二次元配列）。
-  // ------------------------------------------------------------
   function generateMatrix(text, ecl, qrcodeLib) {
     const qr = qrcodeLib(0, ecl);
     qr.addData(text);

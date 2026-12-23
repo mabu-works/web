@@ -1,15 +1,9 @@
 "use strict";
 
-// ==================
 // 📌 定数
-// ==================
-// ------------------------------
-// シャッフル演出の時間（ミリ秒）
-// ------------------------------
+// 🕐 シャッフル演出の時間（ミリ秒）
 const SHUFFLE_DURATION = 1200;
-// ------------------------------
-// 名前が切り替わる間隔（ミリ秒）
-// ------------------------------
+// 📌 名前が切り替わる間隔（ミリ秒）
 const SHUFFLE_INTERVAL = 50;
 const SAMPLE_NAMES = [
   "田中",
@@ -25,17 +19,13 @@ const SAMPLE_NAMES = [
   "吉田",
   "山田",
 ];
-// ----------------------------------------------------------
-// 入力と主要設定の保存キー（テーマキー wakeya-theme とは別）
-// ----------------------------------------------------------
+// ⚙️ 入力と主要設定の保存キー（テーマキー wakeya-theme とは別）
 const STORAGE_KEY = "wakeya-data";
 const THEME_KEY = "wakeya-theme";
 
-// ============================================================
 // 🧩 純粋ロジック（DOM に触れない部分）
 // 📝 テキストを参加者リストに変換する。空行は無視し、前後の空白は取り除く。
 // 同名でも別々の人として扱うため、重複は保持し入力順も保つ（名簿の同姓同名対応）
-// ============================================================
 function parseParticipants(text) {
   const result = [];
   String(text)
@@ -47,9 +37,7 @@ function parseParticipants(text) {
   return result;
 }
 
-// ------------------------------------------------------------
 // 🎲 Fisher-Yates シャッフル。元の配列は変更しない。乱数は差し替え可能（テスト用）
-// ------------------------------------------------------------
 function shuffleList(list, random) {
   const rand = typeof random === "function" ? random : Math.random;
   const arr = list.slice();
@@ -62,9 +50,7 @@ function shuffleList(list, random) {
   return arr;
 }
 
-// ------------------------------------------------------------
 // 🔢 シャッフルした参加者を先頭から順に配り、人数差が最大1になるよう均等に分ける
-// ------------------------------------------------------------
 function splitIntoGroups(participants, groupCount, random) {
   const shuffled = shuffleList(participants, random);
   const base = Math.floor(shuffled.length / groupCount);
@@ -79,10 +65,8 @@ function splitIntoGroups(participants, groupCount, random) {
   return groups;
 }
 
-// ------------------------------------------------------------
 // ✅ 設定を検証する。問題なければ { groupCount }、問題があれば { error } を返す
 // mode が "size" のときはグループ数を ceil(人数 ÷ 1グループの人数) で求める
-// ------------------------------------------------------------
 function resolveGroupCount(participantCount, mode, groupCountValue, groupSizeValue) {
   if (participantCount === 0) {
     return { error: "参加者を1人以上入れてください。" };
@@ -117,9 +101,7 @@ function resolveGroupCount(participantCount, mode, groupCountValue, groupSizeVal
   return { groupCount: Math.ceil(participantCount / size) };
 }
 
-// ---------------------------------------
 // 🏆 結果をコピー・共有用のテキストにする
-// ---------------------------------------
 function buildResultText(groups) {
   const lines = ["わけや グループ分け結果"];
   groups.forEach((members, i) => {
@@ -128,9 +110,7 @@ function buildResultText(groups) {
   return lines.join("\n");
 }
 
-// -------------------------------------------------------
 // 💾 保存データの形を作る（入力欄の文字列をそのまま持つ）
-// -------------------------------------------------------
 function makeSavedState(participantsText, mode, groupCountValue, groupSizeValue) {
   return {
     participants: participantsText,
@@ -140,10 +120,8 @@ function makeSavedState(participantsText, mode, groupCountValue, groupSizeValue)
   };
 }
 
-// ------------------------------------------------------------
 // 💾 保存データを検証して復元用の値に整える。使えない項目は null のままにする
 // groupCount / groupSize は未指定・null・空文字のときだけ復元しない（数値は文字列化する）
-// ------------------------------------------------------------
 function parseSavedState(raw) {
   if (!raw) return null;
   let data = null;
@@ -174,22 +152,14 @@ function parseSavedState(raw) {
   return state;
 }
 
-// ====================================================
 // 🌐 ブラウザ側の配線（Node のテストでは読み込まない）
-// ====================================================
 if (typeof document !== "undefined") {
-  // ------------------
   // 📊 状態
-  // ------------------
   let splitting = false;
-  // ----------------------------
-  // 直近の結果（グループの配列）
-  // ----------------------------
+  // 📌 直近の結果（グループの配列）
   let lastGroups = [];
 
-  // ------------------
   // 🧩 DOM 要素
-  // ------------------
   const $ = (id) => document.getElementById(id);
   const participantsArea = $("participantsArea");
   const participantCount = $("participantCount");
@@ -206,9 +176,7 @@ if (typeof document !== "undefined") {
   const splitMsg = $("splitMsg");
   const copyMsg = $("copyMsg");
 
-  // -------------------------------------------
   // 💾 入力と主要設定を保存する（localStorage）
-  // -------------------------------------------
   function saveData() {
     try {
       localStorage.setItem(
@@ -223,28 +191,20 @@ if (typeof document !== "undefined") {
         ),
       );
     } catch (e) {
-      // ---------------------------------------------
       // 💾 保存できない環境でも入力・分け自体は使える
-      // ---------------------------------------------
     }
   }
 
-  // ---------------------------
   // 💾 保存した入力と設定を消す
-  // ---------------------------
   function clearSavedData() {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) {
-      // -----------------------------------
       // 🧹 削除できなくてもクリア自体は有効
-      // -----------------------------------
     }
   }
 
-  // -------------------------------
   // 💾 保存した入力と設定を復元する
-  // -------------------------------
   function restoreData() {
     let raw = null;
     try {
@@ -270,9 +230,7 @@ if (typeof document !== "undefined") {
     }
   }
 
-  // ---------------------
   // 👀 参加者数を表示する
-  // ---------------------
   function updateCount() {
     participantCount.textContent = String(parseParticipants(participantsArea.value).length);
   }
@@ -297,17 +255,13 @@ if (typeof document !== "undefined") {
     saveData();
   });
 
-  // ---------------------------
   // 🎛️ 現在の分け方モードを返す
-  // ---------------------------
   function currentMode() {
     const checked = document.querySelector('input[name="splitMode"]:checked');
     return checked ? checked.value : "groups";
   }
 
-  // -------------------------------------------
   // 🎛️ 分け方モードに合わせて入力欄を切り替える
-  // -------------------------------------------
   function syncModeControls() {
     const mode = currentMode();
     groupsControl.hidden = mode !== "groups";
@@ -319,9 +273,7 @@ if (typeof document !== "undefined") {
     radio.addEventListener("change", saveData);
   });
 
-  // -----------------------------------------------
   // ✅ グループ分けを開始する（設定を検証してから）
-  // -----------------------------------------------
   function split() {
     if (splitting) return;
     const participants = parseParticipants(participantsArea.value);
@@ -339,9 +291,7 @@ if (typeof document !== "undefined") {
     animateAndFinish(participants, groups);
   }
 
-  // -----------------------------------------
   // 🔀 シャッフル演出をしてから結果を表示する
-  // -----------------------------------------
   function animateAndFinish(pool, groups) {
     splitting = true;
     updateButtons();
@@ -365,9 +315,7 @@ if (typeof document !== "undefined") {
     }, SHUFFLE_INTERVAL);
   }
 
-  // -----------------------------
   // 🏆 グループ分け結果を表示する
-  // -----------------------------
   function finishSplit(groups) {
     lastGroups = groups.map((g) => g.slice());
     shuffleDisplay.textContent = "グループ分け完了（" + groups.length + "グループ）";
@@ -394,9 +342,7 @@ if (typeof document !== "undefined") {
     updateButtons();
   }
 
-  // ---------------------------------
   // 🔘 ボタンの有効・無効を切り替える
-  // ---------------------------------
   function updateButtons() {
     splitBtn.disabled = splitting;
     reshuffleBtn.disabled = splitting || lastGroups.length === 0;
@@ -407,9 +353,7 @@ if (typeof document !== "undefined") {
   splitBtn.addEventListener("click", split);
   reshuffleBtn.addEventListener("click", split);
 
-  // ------------------------------------------------------------
   // 🏆 結果をコピーする（失敗したらテキスト自体を表示して手でコピーできるようにする）
-  // ------------------------------------------------------------
   copyResultBtn.addEventListener("click", async () => {
     if (lastGroups.length === 0) return;
     const text = buildResultText(lastGroups);
@@ -421,9 +365,7 @@ if (typeof document !== "undefined") {
     }
   });
 
-  // ------------------------------------------------------------
   // 🖨️ 結果を印刷する（印刷用CSSで入力UIを隠し、グループ表だけを出す）
-  // ------------------------------------------------------------
   if (printBtn) {
     printBtn.addEventListener("click", () => {
       if (lastGroups.length === 0) return;
@@ -433,10 +375,8 @@ if (typeof document !== "undefined") {
     });
   }
 
-  // ------------------------------------------------------------
   // 🌙 テーマ切り替え（保存値がなければダークを既定にする手動トグル）
   // アイコンの出し分けは style.css の data-theme セレクタが行う
-  // ------------------------------------------------------------
   (function initTheme() {
     var root = document.documentElement;
     if (!root || !root.getAttribute || !root.setAttribute) return;
@@ -460,26 +400,20 @@ if (typeof document !== "undefined") {
         try {
           localStorage.setItem(THEME_KEY, next);
         } catch (e) {
-          // -------------------------------------
           // 💾 保存できなくても切り替え自体は有効
-          // -------------------------------------
         }
       });
     }
   })();
 
-  // ------------------
   // 🚀 初期化
-  // ------------------
   restoreData();
   updateCount();
   syncModeControls();
   updateButtons();
 }
 
-// ------------------------------------------------------------
 // 🧪 Node のテストから純粋ロジックを読み込むための公開口（ブラウザでは無効）
-// ------------------------------------------------------------
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     SAMPLE_NAMES,

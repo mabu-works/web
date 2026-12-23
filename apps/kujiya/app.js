@@ -1,29 +1,19 @@
 "use strict";
 
-// ===========================================================
 // 🎰 くじや｜抽選ツール - 画面まわり
 // 抽選の純粋ロジックは js/draw-core.js（KujiCore）にあり、
 // このファイルは DOM の読み書きとイベント接続だけを担当する。
-// ===========================================================
 
 const Core = window.KujiCore;
 
-// ==================
 // 📊 状態
-// ==================
 let drawing = false;
-// ----------------------
-// 直近の当選者（表示名）
-// ----------------------
+// 🎨 直近の当選者（表示名）
 let lastWinners = [];
-// ------------------------------------------------------------
-// {winners: string[], winnerIds: string[], time: Date} 新しい順
-// ------------------------------------------------------------
+// 📌 {winners: string[], winnerIds: string[], time: Date} 新しい順
 let history = [];
 
-// ==================
 // 🧩 DOM要素
-// ==================
 const $ = (id) => document.getElementById(id);
 const participantsArea = $("participantsArea");
 const participantCount = $("participantCount");
@@ -38,37 +28,27 @@ const drawMsg = $("drawMsg");
 const copyMsg = $("copyMsg");
 const clearHistoryBtn = $("clearHistoryBtn");
 
-// ===================================================
 // 💾 リストと設定の自動保存（localStorage）
 // 💾 参加者リストと当選人数を localStorage に保存する
-// ===================================================
 function saveData() {
   try {
     localStorage.setItem(
       Core.DATA_KEY,
       JSON.stringify(Core.buildSaveData(participantsArea.value, winnerCountInput.value)),
     );
-    // ---------------------------------------
     // 💾 保存できなくても利用自体は継続できる
-    // ---------------------------------------
   } catch (e) {}
 }
 
-// ---------------------
 // 🗑️ 自動保存を消去する
-// ---------------------
 function clearSavedData() {
-  // ------------------
   // 💾 同上
-  // ------------------
   try {
     localStorage.removeItem(Core.DATA_KEY);
   } catch (e) {}
 }
 
-// -----------------------------------
 // 🔄 保存済みのリストと設定を復元する
-// -----------------------------------
 function restoreData() {
   let raw = null;
   try {
@@ -82,17 +62,13 @@ function restoreData() {
   if (plan.winnerCount !== null) winnerCountInput.value = plan.winnerCount;
 }
 
-// ===========================
 // 👥 参加者リスト
 // 👥 参加者数を数えて表示する
-// ===========================
 function updateCount() {
   participantCount.textContent = String(Core.parseNames(participantsArea.value).length);
 }
 
-// ---------------------------------------------
-// ⌨️ 入力のたびに参加者数を更新して自動保存する
-// ---------------------------------------------
+// 📁 ⌨️ 入力のたびに参加者数を更新して自動保存する
 participantsArea.addEventListener("input", () => {
   updateCount();
   saveData();
@@ -100,32 +76,24 @@ participantsArea.addEventListener("input", () => {
 winnerCountInput.addEventListener("input", saveData);
 winnerCountInput.addEventListener("change", saveData);
 
-// ---------------------
 // 🗑️ リストをクリアする
-// ---------------------
 $("clearBtn").addEventListener("click", () => {
   participantsArea.value = "";
   updateCount();
-  // ------------------------------------------
-  // リストのクリアに連動して自動保存も消去する
-  // ------------------------------------------
+  // 📁 リストのクリアに連動して自動保存も消去する
   clearSavedData();
   participantsArea.focus();
 });
 
-// -------------------------------
 // 🧑‍🤝‍🧑 サンプル参加者を入れる
-// -------------------------------
 $("sampleBtn").addEventListener("click", () => {
   participantsArea.value = Core.SAMPLE.join("\n");
   updateCount();
   saveData();
 });
 
-// ============================================================
 // 🎲 抽選
 // 🎲 抽選する（excludePast=true なら過去の当選者を候補から除く）
-// ============================================================
 function draw(excludePast) {
   if (drawing) return;
   const entries = Core.parseEntries(participantsArea.value);
@@ -142,9 +110,7 @@ function draw(excludePast) {
   animateAndFinish(pool, winners);
 }
 
-// -----------------------------------------
 // ✨ シャッフル演出をしてから当選を確定する
-// -----------------------------------------
 function animateAndFinish(pool, winners) {
   drawing = true;
   drawBtn.disabled = true;
@@ -171,9 +137,7 @@ function animateAndFinish(pool, winners) {
   }, Core.SHUFFLE_INTERVAL);
 }
 
-// -------------------------------------
 // 🎉 当選を確定して表示と履歴に反映する
-// -------------------------------------
 function finishDraw(winnerEntries) {
   const winners = winnerEntries.map((entry) => entry.name);
   const winnerIds = winnerEntries.map((entry) => entry.id);
@@ -199,9 +163,7 @@ function finishDraw(winnerEntries) {
   updateButtons();
 }
 
-// -------------------------------------
 // 🔘 ボタンの有効・無効を状態に合わせる
-// -------------------------------------
 function updateButtons() {
   drawBtn.disabled = drawing;
   redrawBtn.disabled = drawing || history.length === 0;
@@ -210,19 +172,13 @@ function updateButtons() {
   clearHistoryBtn.disabled = history.length === 0;
 }
 
-// ------------------
 // 🎲 抽選ボタン
-// ------------------
 drawBtn.addEventListener("click", () => draw(false));
-// ---------------------------------------
 // 🔁 過去の当選者を除いて再抽選するボタン
-// ---------------------------------------
 redrawBtn.addEventListener("click", () => draw(true));
 
-// =====================
 // 🕘 履歴
 // 🕘 履歴一覧を描き直す
-// =====================
 function renderHistory() {
   const list = $("historyList");
   list.innerHTML = "";
@@ -242,18 +198,14 @@ function renderHistory() {
   updateButtons();
 }
 
-// -------------------
 // 🗑️ 履歴をクリアする
-// -------------------
 clearHistoryBtn.addEventListener("click", () => {
   history = [];
   renderHistory();
 });
 
-// ===================================
 // 📋 結果コピー
 // 📋 結果をクリップボードにコピーする
-// ===================================
 copyResultBtn.addEventListener("click", async () => {
   if (lastWinners.length === 0) return;
   const text = Core.resultText(lastWinners);
@@ -265,10 +217,8 @@ copyResultBtn.addEventListener("click", async () => {
   }
 });
 
-// ==================
 // 🖨️ 結果の印刷
 // 🖨️ 結果を印刷する
-// ==================
 if (printBtn) {
   printBtn.addEventListener("click", () => {
     if (lastWinners.length === 0) return;
@@ -276,28 +226,22 @@ if (printBtn) {
   });
 }
 
-// =======================================
 // 🚀 初期化
 // 🚀 保存済みデータを復元して初期表示する
-// =======================================
 restoreData();
 updateCount();
 renderHistory();
 updateButtons();
 
-// ===================================================
 // 🌙 テーマ切り替え
 // 🌙 テーマを切り替える（選択は localStorage に保存）
-// ===================================================
 (function initTheme() {
   var root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
   function apply(theme) {
     root.setAttribute("data-theme", theme);
     var btn = document.getElementById("themeToggle");
-    // ------------------------------------------------
     // 🎨 アイコン表示は CSS が data-theme で切り替える
-    // ------------------------------------------------
   }
   var current = root.getAttribute("data-theme");
   if (current !== "light" && current !== "dark") {
@@ -313,9 +257,7 @@ updateButtons();
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       apply(next);
-      // -------------------------------------
       // 💾 保存できなくても切り替え自体は有効
-      // -------------------------------------
       try {
         localStorage.setItem(Core.THEME_KEY, next);
       } catch (e) {}

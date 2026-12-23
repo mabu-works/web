@@ -1,16 +1,12 @@
 "use strict";
 
-// ===========================================
 // 🧪 くじや 抽選ロジックのテスト（node:test）
-// ===========================================
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../js/draw-core.js");
 
-// ---------------------------------------------------
 // 🎲 決定的な乱数（mulberry32）で抽選を再現可能にする
-// ---------------------------------------------------
 function seededRng(seed) {
   let a = seed >>> 0;
   return function () {
@@ -22,9 +18,7 @@ function seededRng(seed) {
   };
 }
 
-// =============================
 // 📏 定数（保存キー互換の固定）
-// =============================
 test("constants keep the storage keys and limits", () => {
   assert.equal(Core.DATA_KEY, "kujiya-data");
   assert.equal(Core.THEME_KEY, "kujiya-theme");
@@ -34,9 +28,7 @@ test("constants keep the storage keys and limits", () => {
   assert.deepEqual(Core.SAMPLE, ["田中", "佐藤", "鈴木", "高橋", "伊藤", "渡辺"]);
 });
 
-// ==================
 // 👥 参加者の解析
-// ==================
 test("parseEntries ignores blank lines and trims names", () => {
   const entries = Core.parseEntries(" 田中 \n\n佐藤\n　\n鈴木");
   assert.deepEqual(
@@ -71,9 +63,7 @@ test("parseNames returns only the names", () => {
   assert.deepEqual(Core.parseNames("田中\n田中"), ["田中", "田中"]);
 });
 
-// ==================
 // 🎲 抽選
-// ==================
 test("pickWinners returns the requested count without duplicates", () => {
   const pool = Core.parseEntries("A\nB\nC\nD\nE\nF");
   for (let seed = 1; seed <= 40; seed++) {
@@ -108,9 +98,7 @@ test("pickWinners can pick a duplicate-name person distinctly", () => {
   assert.deepEqual(winners.map((w) => w.id).sort(), ["田中\u00000", "田中\u00001"]);
 });
 
-// =====================
 // 🚫 過去の当選者の除外
-// =====================
 test("poolExcludingPast excludes only the exact occurrence that won", () => {
   const entries = Core.parseEntries("田中\n佐藤\n田中");
   const history = [{ winners: ["田中"], winnerIds: ["田中\u00000"], time: new Date() }];
@@ -131,9 +119,7 @@ test("pastWinnerIds collects ids across history and tolerates missing winnerIds"
   assert.deepEqual([...Core.pastWinnerIds([])], []);
 });
 
-// ===========================
 // 🔢 当選人数と検証メッセージ
-// ===========================
 test("parseWinnerCount follows parseInt semantics", () => {
   assert.equal(Core.parseWinnerCount("3"), 3);
   assert.equal(Core.parseWinnerCount(" 4 "), 4);
@@ -175,9 +161,7 @@ test("drawError returns null for a valid draw", () => {
   assert.equal(Core.drawError(entries, entries.slice(0, 2), 2, true), null);
 });
 
-// ==================
 // 🕘 履歴
-// ==================
 test("pushHistory prepends and caps at MAX_HISTORY", () => {
   let history = [];
   for (let i = 0; i < 55; i++) {
@@ -206,9 +190,7 @@ test("resultText joins winners with the copy prefix", () => {
   assert.equal(Core.resultText(["田中"]), "当選者：田中");
 });
 
-// ===============================
 // 💾 自動保存データの形（互換性）
-// ===============================
 test("buildSaveData keeps the exact saved shape", () => {
   const data = Core.buildSaveData("田中\n佐藤", "2");
   assert.deepEqual(Object.keys(data), ["participants", "winnerCount"]);

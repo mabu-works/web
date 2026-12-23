@@ -1,17 +1,13 @@
 "use strict";
 
-// =========================================
 // 🧪 wheel-core の単体テスト（node --test）
-// =========================================
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../js/wheel-core.js");
 
 const TAU = Math.PI * 2;
 
-// ------------------------
 // 🎯 当選判定: winnerIndex
-// ------------------------
 test("winnerIndex: 回転角 0 では第 1 項目が当選する", () => {
   for (const n of [2, 3, 4, 8, 50]) {
     assert.equal(Core.winnerIndex(0, n), 0);
@@ -24,9 +20,7 @@ test("winnerIndex: 項目数 0 では -1", () => {
 });
 
 test("winnerIndex: 区画の中央にポインタが来る回転角で、その区画が選ばれる", () => {
-  // ------------------------------------------------------------
-  // 区画 i の中央が真上に来るのは rotation = -(i + 0.5) * seg のとき
-  // ------------------------------------------------------------
+  // 📌 区画 i の中央が真上に来るのは rotation = -(i + 0.5) * seg のとき
   for (const n of [2, 3, 5, 8, 12, 24, 50]) {
     const seg = TAU / n;
     for (let i = 0; i < n; i++) {
@@ -37,22 +31,16 @@ test("winnerIndex: 区画の中央にポインタが来る回転角で、その�
 });
 
 test("winnerIndex: 幾何学的な区画判定と一致する（境界付近を除く）", () => {
-  // ------------------------------------------------------------
-  // 独立した照合: ポインタ（真上 = 角度 -π/2）が区画 i の描画範囲
+  // 🎨 独立した照合: ポインタ（真上 = 角度 -π/2）が区画 i の描画範囲
   // [-π/2 + rotation + seg*i, +seg) に入っているかを直接調べる。
-  // ------------------------------------------------------------
   const norm = (a) => ((a % TAU) + TAU) % TAU;
   for (const n of [2, 3, 4, 7, 10, 16, 33, 50]) {
     const seg = TAU / n;
     for (let k = 0; k < 720; k++) {
-      // ------------------
-      // -2π 〜 4π を走査
-      // ------------------
+      // 📌 -2π 〜 4π を走査
       const rotation = (k / 720) * TAU * 3 - TAU;
       const local = norm(-rotation);
-      // ------------------------------------------------------------
-      // 境界ちょうど（浮動小数点の同点）は既知事象として照合から外す
-      // ------------------------------------------------------------
+      // 📌 境界ちょうど（浮動小数点の同点）は既知事象として照合から外す
       const frac = (local / seg) % 1;
       if (frac < 1e-9 || frac > 1 - 1e-9) continue;
       let expected = -1;
@@ -85,9 +73,7 @@ test("winnerIndex: 逆回転（負の角）でも範囲内の index を返す", 
   }
 });
 
-// ---------------------
 // 🔄 回転アニメーション
-// ---------------------
 test("easeOutQuart: 端点と単調増加", () => {
   assert.equal(Core.easeOutQuart(0), 0);
   assert.equal(Core.easeOutQuart(1), 1);
@@ -97,9 +83,7 @@ test("easeOutQuart: 端点と単調増加", () => {
     assert.ok(v > prev, `t=${k / 20}`);
     prev = v;
   }
-  // ------------------------------------------------------------
-  // 中点では 1 - (1/2)^4 = 0.9375 まで進む（最初に速く、最後はゆっくり）
-  // ------------------------------------------------------------
+  // 📌 中点では 1 - (1/2)^4 = 0.9375 まで進む（最初に速く、最後はゆっくり）
   assert.equal(Core.easeOutQuart(0.5), 0.9375);
 });
 
@@ -124,9 +108,7 @@ test("定数: 回転時間は 4200ms、上限は項目 50 件・履歴 20 件", 
   assert.equal(Core.THEME_KEY, "ruletto-theme");
 });
 
-// ------------------
 // 🎨 色とラベル
-// ------------------
 test("PALETTE: 12 色で、index の循環で割り当てる", () => {
   assert.equal(Core.PALETTE.length, 12);
   assert.equal(Core.PALETTE[0], "#f03e3e");
@@ -167,36 +149,24 @@ test("labelFontSize: 区画数での段階と半径スケール、最小 9px", (
   assert.equal(Core.labelFontSize(36, 306), 14);
   assert.equal(Core.labelFontSize(37, 306), 12);
   assert.equal(Core.labelFontSize(50, 306), 12);
-  // ------------------------------------------------------
-  // 半径が半分ならフォントもほぼ半分、半径省略時は基準 306
-  // ------------------------------------------------------
+  // 📌 半径が半分ならフォントもほぼ半分、半径省略時は基準 306
   assert.equal(Core.labelFontSize(8, 153), 12);
   assert.equal(Core.labelFontSize(8), 24);
-  // -------------------------------
-  // 小さい半径でも 9px を下回らない
-  // -------------------------------
+  // 📌 小さい半径でも 9px を下回らない
   assert.equal(Core.labelFontSize(50, 10), 9);
 });
 
 test("truncateLabel: 上限以下はそのまま、超えたら省略記号を付ける", () => {
   assert.equal(Core.truncateLabel("短い", 4), "短い");
-  // ------------------
-  // ちょうど上限
-  // ------------------
+  // 📌 ちょうど上限
   assert.equal(Core.truncateLabel("1234567890", 8), "1234567890");
-  // ------------------
-  // 上限 10 文字 + …
-  // ------------------
+  // 📌 上限 10 文字 + …
   assert.equal(Core.truncateLabel("12345678901", 8), "1234567890…");
-  // ------------------
-  // 50 件時は 6 文字
-  // ------------------
+  // 📌 50 件時は 6 文字
   assert.equal(Core.truncateLabel("あいうえおかきくけこさ", 50), "あいうえおか…");
 });
 
-// ---------------------
 // ✏️ 項目テキストの解釈
-// ---------------------
 test("parseBulkText: 1 行 1 項目、空白行と前後空白を除く", () => {
   assert.deepEqual(Core.parseBulkText("  A \n\nB\r\n C \n"), ["A", "B", "C"]);
   assert.deepEqual(Core.parseBulkText(""), []);
@@ -243,15 +213,11 @@ test("PRESETS: 3 種の内容が従来どおり", () => {
   assert.deepEqual(Core.DEFAULT_ITEMS, ["A", "B", "C", "D"]);
 });
 
-// ------------------
 // 🔗 共有リンク
-// ------------------
 test("共有リンク: 日本語を含む項目が往復で戻る", () => {
   const items = ["カレー", "ラーメン", "寿司 🍣", "A&B", "a+b/c=?"];
   const hash = Core.encodeShareHash(items);
-  // -----------------------------
-  // Base64URL（= パディングなし）
-  // -----------------------------
+  // 📌 Base64URL（= パディングなし）
   assert.match(hash, /^[A-Za-z0-9_-]+$/);
   assert.deepEqual(Core.decodeShareHash(hash), items);
 });
@@ -267,13 +233,9 @@ test("共有リンク: 壊れたハッシュや不正な項目数は null", () =
     });
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   };
-  // ------------------
-  // 0 件は受理しない
-  // ------------------
+  // 📌 0 件は受理しない
   assert.equal(Core.decodeShareHash(encodeRaw({ items: [] })), null);
-  // ------------------
-  // 51 件は受理しない
-  // ------------------
+  // 📌 51 件は受理しない
   assert.equal(Core.decodeShareHash(encodeRaw({ items: Array(51).fill("x") })), null);
   assert.equal(Core.decodeShareHash(encodeRaw({ items: "abc" })), null);
   assert.equal(Core.decodeShareHash(encodeRaw({ foo: 1 })), null);
@@ -290,9 +252,7 @@ test("共有リンク: 復元時に文字列化と 30 文字丸めがかかる",
   assert.deepEqual(Core.decodeShareHash(hash), ["123", "あ".repeat(30)]);
 });
 
-// ------------------
 // 💾 保存データ
-// ------------------
 test("保存データ: 往復で項目・結果・履歴が戻る（時刻は ISO 文字列経由）", () => {
   const time = new Date("2026-11-28T10:20:30.000Z");
   const json = Core.serializeSavedData(["A", "B"], "B", [{ label: "B", time }]);
@@ -324,13 +284,9 @@ test("保存データ: lastResult が文字列でなければ null、履歴は�
     lastResult: 123,
     history: [
       { label: "X", time: "2026-11-28T01:02:03.000Z" },
-      // ----------------------------
-      // ラベルが文字列でないので除外
-      // ----------------------------
+      // 📌 ラベルが文字列でないので除外
       { label: 99, time: "2026-11-28T01:02:03.000Z" },
-      // --------------------------
-      // 時刻不正は fallback で補う
-      // --------------------------
+      // 📌 時刻不正は fallback で補う
       { label: "Y", time: "not-a-date" },
       null,
     ],

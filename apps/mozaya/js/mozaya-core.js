@@ -1,49 +1,35 @@
 "use strict";
 
-// ============================================================
 // 🧩 もざや コアロジック（DOM 非依存）
 // 加工パラメータの換算・矩形計算・座標変換など、ブラウザでも Node でも
 // 同じ結果になる純粋関数だけをここに置く。app.js は画面側の配線に徹し、
 // 計算はすべてこのモジュールへ寄せる（単体テストで仕様を固定するため）。
-// ============================================================
 
 (function (global) {
-  // -----------------------------------------------
   // 📥 読み込みを許可する画像形式（PNG / JPG のみ）
-  // -----------------------------------------------
   const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
 
-  // ------------------------------------------------------------
   // 🎚️ 強さスライダーの範囲と既定値（index.html の range と一致させる）
-  // ------------------------------------------------------------
   const STRENGTH_MIN = 4;
   const STRENGTH_MAX = 40;
   const STRENGTH_DEFAULT = 16;
 
-  // ------------------------------------------------------------
   // 🖱️ これ未満のドラッグは誤操作として無視する（元画像ピクセル）
-  // ------------------------------------------------------------
   const MIN_REGION_SIZE = 4;
 
-  // ------------------------------------------------------------
   // 🎚️ スライダーの生値を強さとして解釈する。不正な値は既定値 16。
-  // ------------------------------------------------------------
   function parseStrength(value) {
     const n = Number.parseInt(value, 10);
     return Number.isFinite(n) ? n : STRENGTH_DEFAULT;
   }
 
-  // ---------------------------------------------------------
   // 🧱 モザイクのブロック一辺（元画像ピクセル）。最低でも 2。
-  // ---------------------------------------------------------
   function mosaicBlockSize(strength) {
     return Math.max(2, strength);
   }
 
-  // -------------------------------------------------------
   // 🧱 モザイク用に範囲を縮小したときのピクセル数。
   // 範囲を block 単位で割り、端数は切り上げる（最低 1×1）。
-  // -------------------------------------------------------
   function mosaicSmallSize(w, h, strength) {
     const block = mosaicBlockSize(strength);
     return {
@@ -52,17 +38,13 @@
     };
   }
 
-  // ------------------------------------------------------
   // 🌀 ぼかしの半径換算：強さの半分（四捨五入、最低 1）。
   // Web 版は Canvas の blur フィルター半径にそのまま使う。
-  // ------------------------------------------------------
   function blurRadius(strength) {
     return Math.max(1, Math.round(strength / 2));
   }
 
-  // ------------------------------------------------------------
   // 🌀 Windows 版ぼかしの下準備：半径で割って縮小したときのピクセル数。
-  // ------------------------------------------------------------
   function blurSmallSize(w, h, strength) {
     const radius = blurRadius(strength);
     return {
@@ -71,28 +53,22 @@
     };
   }
 
-  // --------------------------------------
   // 📐 2点を左上・右下にそろえて矩形にする
-  // --------------------------------------
   function normalizeRect(a, b) {
     const x = Math.min(a.x, b.x);
     const y = Math.min(a.y, b.y);
     return { x: x, y: y, w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
   }
 
-  // ------------------------------------------------------------
   // ✅ ドラッグで確定した矩形が、範囲として採用できる大きさかどうか
-  // ------------------------------------------------------------
   function isRegionBigEnough(rect) {
     return rect.w >= MIN_REGION_SIZE && rect.h >= MIN_REGION_SIZE;
   }
 
-  // ------------------------------------------------------------
   // 🔁 表示座標（CSSピクセル）→ 元画像座標への変換。
   // rect は Canvas の表示矩形（getBoundingClientRect の left/top/width/height）、
   // canvasWidth/canvasHeight は Canvas の実ピクセル数。
   // 結果は画像の範囲内に収め、整数へ丸める。
-  // ------------------------------------------------------------
   function displayToImage(clientX, clientY, rect, canvasWidth, canvasHeight) {
     const scaleX = canvasWidth / rect.width;
     const scaleY = canvasHeight / rect.height;
@@ -104,30 +80,22 @@
     };
   }
 
-  // ---------------------------------------------
   // 🖼️ 範囲ガイド枠の線幅（画像幅に応じて決める）
-  // ---------------------------------------------
   function guideLineWidth(imageWidth) {
     return Math.max(2, Math.round(imageWidth / 400));
   }
 
-  // -------------------------------------
   // 📂 ファイル形式が読み込み対象かどうか
-  // -------------------------------------
   function isAcceptedType(type) {
     return ACCEPTED_TYPES.indexOf(type) !== -1;
   }
 
-  // ---------------------
   // 🏷️ 加工モードの表示名
-  // ---------------------
   function modeLabel(mode) {
     return mode === "mosaic" ? "モザイク" : "ぼかし";
   }
 
-  // --------------------------------------------------------
   // 📋 範囲リストの1行分テキスト（Web / Windows で同じ書式）
-  // --------------------------------------------------------
   function regionInfoText(index, region) {
     return (
       index +
@@ -148,19 +116,15 @@
     );
   }
 
-  // ------------------------------------------------------------
   // 💾 書き出しファイル名：元の名前から拡張子を除き「-mozaya.png」を付ける
-  // ------------------------------------------------------------
   function exportFileName(imageName) {
     const base = String(imageName || "").replace(/\.[^.]+$/, "") || "image";
     return base + "-mozaya.png";
   }
 
-  // ------------------------------------------------------------
   // 🧮 矩形範囲内のピクセル平均（RGBA、data は行優先の配列状データ）。
   // モザイク1ブロック分の色の定義：縮小描画は元範囲の平均色で塗ることに等しい。
   // 範囲は画像内に収まる前提で、はみ出しは切り取る。
-  // ------------------------------------------------------------
   function blockAverage(data, imageWidth, imageHeight, rx, ry, rw, rh) {
     const x0 = Math.max(0, rx);
     const y0 = Math.max(0, ry);
@@ -185,11 +149,9 @@
     return { r: r / count, g: g / count, b: b / count, a: a / count };
   }
 
-  // ------------------------------------------------------------
   // 🧮 範囲をモザイクのブロック格子に分け、各ブロックの平均色を返す。
   // 格子の数（smallW × smallH）は mosaicSmallSize と同じで、
   // ブロック境界は範囲を等分した位置に取る。
-  // ------------------------------------------------------------
   function mosaicBlocks(data, imageWidth, imageHeight, region) {
     const size = mosaicSmallSize(region.w, region.h, region.strength);
     const blocks = [];

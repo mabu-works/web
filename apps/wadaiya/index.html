@@ -22,18 +22,14 @@
     <meta name="theme-color" content="#0a0f1c" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <script>
-      // ------------------------------------------------------------
       // 🌙 テーマの初期値を、描画前に保存済み設定から復元する（ちらつき防止）
-      // ------------------------------------------------------------
       try {
         var savedTheme = localStorage.getItem("wadaiya-theme");
         if (savedTheme === "light" || savedTheme === "dark") {
           document.documentElement.setAttribute("data-theme", savedTheme);
         }
       } catch (e) {
-        // -------------------------------------------------
         // ⚠️ テーマ保存が使えない環境ではダークを既定にする
-        // -------------------------------------------------
       }
     </script>
     <link rel="stylesheet" href="style.css" />
@@ -205,9 +201,7 @@
     <script src="gacha-core.js"></script>
     <script src="app.js"></script>
     <script>
-      // ----------------------------------------------
       // 📦 Service Worker を登録する（オフライン対応）
-      // ----------------------------------------------
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("/sw.js").catch(() => {});

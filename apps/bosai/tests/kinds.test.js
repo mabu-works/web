@@ -473,9 +473,7 @@ const fixtures = {
     time: "2026-09-21T06:00:00+09:00",
     sourceUrl: "https://www.docomo.ne.jp/info/outage/",
   },
-  // ------------------------------------------------------------
-  // forecast: real payload captured 2026-12-03 via /api/a2s/events?kind=forecast
-  // ------------------------------------------------------------
+  // 🌐 forecast: real payload captured 2026-12-03 via /api/a2s/events?kind=forecast
   forecast: {
     kind: "forecast",
     key: "forecast:VPFD51:\u798F\u5CF6\u5730\u65B9\u6C17\u8C61\u53F0:2026-12-03T14:00:00+09:00",
@@ -493,9 +491,7 @@ const fixtures = {
     sources: ["jma-xml"],
     updatedAt: "2026-12-03T04:48:31.846Z",
   },
-  // ------------------------------------------------------------
-  // outlook: real payload captured 2026-12-03 via /api/a2s/events?kind=outlook
-  // ------------------------------------------------------------
+  // 🌐 outlook: real payload captured 2026-12-03 via /api/a2s/events?kind=outlook
   outlook: {
     kind: "outlook",
     key: "outlook:VPCK50:\u6C96\u7E04\u6C17\u8C61\u53F0:2026-12-03T14:30:00+09:00",
@@ -514,9 +510,7 @@ const fixtures = {
     sources: ["jma-xml"],
     updatedAt: "2026-12-03T05:12:46.505Z",
   },
-  // ------------------------------------------------------------
-  // marine-warning: real payload captured 2026-12-03 via /api/a2s/events?kind=marine-warning
-  // ------------------------------------------------------------
+  // 🌐 marine-warning: real payload captured 2026-12-03 via /api/a2s/events?kind=marine-warning
   "marine-warning": {
     kind: "marine-warning",
     key: "marine-warning:VPCU51:\u51FD\u9928\u5730\u65B9\u6C17\u8C61\u53F0:2026-12-03T14:35:00+09:00",
@@ -587,9 +581,7 @@ const fixtures = {
     sources: ["jma-xml"],
     updatedAt: "2026-12-03T05:36:50.815Z",
   },
-  // ------------------------------------------------------------
-  // marine-forecast: real payload captured 2026-12-03 via /api/a2s/events?kind=marine-forecast
-  // ------------------------------------------------------------
+  // 🌐 marine-forecast: real payload captured 2026-12-03 via /api/a2s/events?kind=marine-forecast
   "marine-forecast": {
     kind: "marine-forecast",
     key: "marine-forecast:VPCY51:\u9E7F\u5150\u5CF6\u5730\u65B9\u6C17\u8C61\u53F0:2026-12-03T07:00:00+09:00",
@@ -612,9 +604,7 @@ const fixtures = {
     sources: ["jma-xml"],
     updatedAt: "2026-12-03T04:43:47.740Z",
   },
-  // ------------------------------------------------------------
-  // fdma-report: real payload captured 2026-12-03 via /api/a2s/events?kind=fdma-report
-  // ------------------------------------------------------------
+  // 🌐 fdma-report: real payload captured 2026-12-03 via /api/a2s/events?kind=fdma-report
   "fdma-report": {
     kind: "fdma-report",
     key: "fdma-report:20260427tokatijishin",
@@ -675,9 +665,7 @@ const fixtures = {
     sources: ["fdma"],
     updatedAt: "2026-12-03T05:45:59.811Z",
   },
-  // ------------------------------------------------------------
-  // tide: real payload captured 2026-12-03 via /api/a2s/events?kind=tide
-  // ------------------------------------------------------------
+  // 🌐 tide: real payload captured 2026-12-03 via /api/a2s/events?kind=tide
   tide: {
     kind: "tide",
     key: "tide:124533",
@@ -706,9 +694,7 @@ const fixtures = {
     sources: ["jma"],
     updatedAt: "2026-12-03T05:45:58.031Z",
   },
-  // ------------------------------------------------------------
-  // lightning: real payload captured 2026-12-03 via /api/a2s/events?kind=lightning
-  // ------------------------------------------------------------
+  // 🌐 lightning: real payload captured 2026-12-03 via /api/a2s/events?kind=lightning
   lightning: {
     kind: "lightning",
     key: "lightning:31",
@@ -738,9 +724,7 @@ const fixtures = {
     sources: ["jma-nowcast"],
     updatedAt: "2026-12-03T05:43:49.745Z",
   },
-  // ------------------------------------------------------------
-  // road-closure: real payload captured 2026-12-04 via /api/a2s/events?kind=road-closure
-  // ------------------------------------------------------------
+  // 🌐 road-closure: real payload captured 2026-12-04 via /api/a2s/events?kind=road-closure
   "road-closure": {
     kind: "road-closure",
     key: "road-closure:\u56FD\u571F\u4EA4\u901A\u7701:\u56FD\u9053439\u53F7:\u4E09\u597D\u5E02\u843D\u5408\u6A4B\u6771",
@@ -775,9 +759,7 @@ const fixtures = {
   },
 };
 const parityFixtures = {
-  // ------------------------------------------------------------
-  // forecast-overview: real payload captured 2026-12-03 via /api/a2s/events?kind=forecast
-  // ------------------------------------------------------------
+  // 🌐 forecast-overview: real payload captured 2026-12-03 via /api/a2s/events?kind=forecast
   "forecast-overview": {
     kind: "forecast",
     key: "forecast:VPFG50:\u7DB2\u8D70\u5730\u65B9\u6C17\u8C61\u53F0:2026-12-03T10:45:00+09:00",
@@ -795,9 +777,7 @@ const parityFixtures = {
     sources: ["jma-xml"],
     updatedAt: "2026-12-03T04:43:46.789Z",
   },
-  // ------------------------------------------------------------
-  // outlook-possibility: real payload captured 2026-12-03 via /api/a2s/events?kind=outlook
-  // ------------------------------------------------------------
+  // 🌐 outlook-possibility: real payload captured 2026-12-03 via /api/a2s/events?kind=outlook
   "outlook-possibility": {
     kind: "outlook",
     key: "outlook:VPFW60:\u7532\u5E9C\u5730\u65B9\u6C17\u8C61\u53F0:2026-12-03T11:00:00+09:00",
@@ -817,9 +797,7 @@ const parityFixtures = {
     sources: ["jma-xml"],
     updatedAt: "2026-12-03T04:43:46.785Z",
   },
-  // ------------------------------------------------------------
-  // marine-warning-general: real payload captured 2026-12-03 via /api/a2s/events?kind=marine-warning
-  // ------------------------------------------------------------
+  // 🌐 marine-warning-general: real payload captured 2026-12-03 via /api/a2s/events?kind=marine-warning
   "marine-warning-general": {
     kind: "marine-warning",
     key: "marine-warning:VPZU54:\u6C17\u8C61\u5E81\u672C\u5E81:2026-12-03T11:30:00+09:00",
@@ -883,9 +861,7 @@ const parityFixtures = {
     sources: ["jma-xml"],
     updatedAt: "2026-12-03T04:43:47.747Z",
   },
-  // ------------------------------------------------------------
-  // fdma-report-rich: real payload captured 2026-12-03 via /api/a2s/events?kind=fdma-report
-  // ------------------------------------------------------------
+  // 🌐 fdma-report-rich: real payload captured 2026-12-03 via /api/a2s/events?kind=fdma-report
   "fdma-report-rich": {
     kind: "fdma-report",
     key: "fdma-report:20260918taihuu25gou",
@@ -1127,9 +1103,7 @@ const parityFixtures = {
     sources: ["fdma"],
     updatedAt: "2026-12-03T05:45:59.807Z",
   },
-  // ------------------------------------------------------------
-  // tide-warning: real payload captured 2026-12-03 via /api/a2s/events?kind=tide
-  // ------------------------------------------------------------
+  // 🌐 tide-warning: real payload captured 2026-12-03 via /api/a2s/events?kind=tide
   "tide-warning": {
     kind: "tide",
     key: "tide:188121",
@@ -1159,9 +1133,7 @@ const parityFixtures = {
     sources: ["jma"],
     updatedAt: "2026-12-03T05:45:58.031Z",
   },
-  // ------------------------------------------------------------
-  // lightning-wide: real payload captured 2026-12-03 via /api/a2s/events?kind=lightning
-  // ------------------------------------------------------------
+  // 🌐 lightning-wide: real payload captured 2026-12-03 via /api/a2s/events?kind=lightning
   "lightning-wide": {
     kind: "lightning",
     key: "lightning:28",
@@ -1299,11 +1271,9 @@ const parityFixtures = {
     sources: ["jma-nowcast"],
     updatedAt: "2026-12-03T05:43:49.745Z",
   },
-  // ------------------------------------------------------------
-  // road-closure-rss: NEXCO東日本 RSS draft shape (aegis-lib-road-closure
+  // 📌 road-closure-rss: NEXCO東日本 RSS draft shape (aegis-lib-road-closure
   // expected fixture) in the hub envelope — no prefecture, no start
   // or planned-lift times, announcement time only.
-  // ------------------------------------------------------------
   "road-closure-rss": {
     kind: "road-closure",
     key: "road-closure:NEXCO\u6771\u65E5\u672C:\u9053\u592E\u81EA\u52D5\u8ECA\u9053:\u9577\u4E07\u90E8IC\uFF5E\u8C4A\u6D66IC",

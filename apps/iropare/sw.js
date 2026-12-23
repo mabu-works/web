@@ -1,11 +1,7 @@
-// ===========================================
 // ⚙️ サービスワーカー（オフラインキャッシュ）
 // 📦 キャッシュ名
-// ===========================================
 const CACHE_NAME = "iropare-v3";
-// -----------------------------------------
 // 📦 起動時にキャッシュへ入れる主要ファイル
-// -----------------------------------------
 const CORE = [
   "./",
   "./index.html",
@@ -17,9 +13,7 @@ const CORE = [
   "./icons/icon-512.png",
 ];
 
-// -----------------------------------------------
 // 📦 インストール時に主要ファイルをキャッシュする
-// -----------------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -29,9 +23,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// -------------------------------------
 // 🧹 有効化時に古いキャッシュを削除する
-// -------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -43,9 +35,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ---------------------------------------------------
 // 🌐 キャッシュ優先で応答し、無ければ取得して保存する
-// ---------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;

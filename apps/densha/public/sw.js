@@ -1,8 +1,6 @@
-// ============================================================
 // 🗄️ densha Service Worker
 // 静的なページ資産だけをキャッシュする。運行情報（/api/）は鮮度が重要なため
 // 絶対にキャッシュしない。HTML（ページ遷移）はネットワーク優先。
-// ============================================================
 const CACHE = "densha-v2";
 const CORE = [
   "/",
@@ -39,15 +37,11 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // -----------------------------
   // 📡 運行情報はネットワークのみ
-  // -----------------------------
   if (url.pathname.startsWith("/api/")) return;
 
-  // ------------------------------------------------------------
   // 📄 HTML（ページ遷移）はネットワーク優先: 取得できたらキャッシュも更新し、
   // 失敗したときだけキャッシュにフォールバックする
-  // ------------------------------------------------------------
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
@@ -63,9 +57,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // ---------------------------------------------
   // 💾 静的アセットはキャッシュ優先＋裏で更新する
-  // ---------------------------------------------
   event.respondWith(
     caches.match(req).then((hit) => {
       const network = fetch(req)

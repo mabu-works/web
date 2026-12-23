@@ -1,38 +1,26 @@
 "use strict";
 
-// ============================================================
 // 🖼️ もざや 画面側の配線
 // 計算（パラメータ換算・矩形・座標変換）は js/mozaya-core.js に寄せ、
 // ここでは DOM と Canvas の操作だけを行う。
-// ============================================================
 
 const Core = window.MozayaCore;
 
-// ============================================================
 // 🗂️ 状態
 // 🖼️ もとの画像を保持するオフスクリーン Canvas（元の解像度）。
 // 描画は毎回ここから描き直すので、加工が重ねがけで劣化しない。
-// ============================================================
 const srcCanvas = document.createElement("canvas");
 let hasImage = false;
 let imageName = "";
-// ----------------------------------------------------------
 // ✂️ 加工範囲: {x, y, w, h, mode: "mosaic"|"blur", strength}
 // 座標はすべて元の画像のピクセル単位。
-// ----------------------------------------------------------
 let regions = [];
-// -----------------------------------
-// ドラッグ開始点 {x, y}（元画像座標）
-// -----------------------------------
+// 🗺️ ドラッグ開始点 {x, y}（元画像座標）
 let dragStart = null;
-// ---------------------------------------
-// ドラッグ中の現在点 {x, y}（元画像座標）
-// ---------------------------------------
+// 🗺️ ドラッグ中の現在点 {x, y}（元画像座標）
 let dragCurrent = null;
 
-// ==================
 // 🧩 DOM
-// ==================
 const $ = (id) => document.getElementById(id);
 const dropZone = $("dropZone");
 const fileInput = $("fileInput");
@@ -51,17 +39,13 @@ const regionEmpty = $("regionEmpty");
 const regionCount = $("regionCount");
 const noImageMsg = $("noImageMsg");
 
-// ---------------------------
 // 🔘 選択中の加工モードを返す
-// ---------------------------
 function currentMode() {
   const checked = document.querySelector('input[name="mode"]:checked');
   return checked ? checked.value : "mosaic";
 }
 
-// -----------------------------------------------
 // 🎚️ 強さスライダーの値を返す（不正な値は既定値）
-// -----------------------------------------------
 function currentStrength() {
   return Core.parseStrength(strengthRange.value);
 }
@@ -70,10 +54,8 @@ strengthRange.addEventListener("input", () => {
   strengthValue.textContent = String(currentStrength());
 });
 
-// =========================================
 // 🖼️ 画像読み込み
 // 📂 ファイルを受け取り、画像として読み込む
-// =========================================
 function loadFile(file) {
   if (!file) return;
   if (!Core.isAcceptedType(file.type)) {
@@ -144,18 +126,14 @@ dropZone.addEventListener("drop", (e) => {
   if (files && files.length > 0) loadFile(files[0]);
 });
 
-// ============================================================
 // 🎨 加工の適用
 // 🎨 1つの範囲を targetCtx 上に適用する。元画像（srcCanvas）から読むので、
 // 隣接ピクセルを使ったぼかしも正しく計算できる。
-// ============================================================
 function applyRegion(targetCtx, region) {
   const { x, y, w, h, mode, strength } = region;
   if (w < 1 || h < 1) return;
   if (mode === "mosaic") {
-    // -----------------------------------------------------------
     // 🧱 範囲を小さく縮小してから、スムージングなしで拡大して描く
-    // -----------------------------------------------------------
     const { smallW, smallH } = Core.mosaicSmallSize(w, h, strength);
     const tmp = document.createElement("canvas");
     tmp.width = smallW;
@@ -167,9 +145,7 @@ function applyRegion(targetCtx, region) {
     targetCtx.drawImage(tmp, 0, 0, smallW, smallH, x, y, w, h);
     targetCtx.restore();
   } else {
-    // -----------------------------------------------------------
     // 🌀 ぼかし：範囲でクリップしたうえで元画像全体をぼかして描く
-    // -----------------------------------------------------------
     const radius = Core.blurRadius(strength);
     targetCtx.save();
     targetCtx.beginPath();
@@ -181,9 +157,7 @@ function applyRegion(targetCtx, region) {
   }
 }
 
-// ------------------------------------------------------------
 // 🎨 元画像＋全範囲を描く。showGuides=true のときは範囲の枠とドラッグ中プレビューも描く。
-// ------------------------------------------------------------
 function paint(targetCtx, width, height, showGuides) {
   targetCtx.save();
   targetCtx.filter = "none";
@@ -209,17 +183,13 @@ function paint(targetCtx, width, height, showGuides) {
   }
 }
 
-// ------------------
 // 🖼️ 画面を描き直す
-// ------------------
 function render() {
   paint(ctx, canvas.width, canvas.height, true);
 }
 
-// ============================================
 // 🖱️ 範囲のドラッグ追加
 // 🔁 表示座標（CSSピクセル）→ 元画像座標へ変換
-// ============================================
 function toImageCoords(event) {
   const rect = canvas.getBoundingClientRect();
   return Core.displayToImage(event.clientX, event.clientY, rect, canvas.width, canvas.height);
@@ -242,9 +212,7 @@ canvas.addEventListener("pointermove", (e) => {
   render();
 });
 
-// ---------------------------------
 // 🖱️ ドラッグ終了時に範囲を確定する
-// ---------------------------------
 function finishDrag(e) {
   if (!dragStart) return;
   const end = toImageCoords(e);
@@ -253,9 +221,7 @@ function finishDrag(e) {
   dragCurrent = null;
   if (!Core.isRegionBigEnough(rect)) {
     render();
-    // --------------------------------
-    // 小さすぎる範囲は誤操作として無視
-    // --------------------------------
+    // 📌 小さすぎる範囲は誤操作として無視
     return;
   }
   regions.push({
@@ -277,9 +243,7 @@ canvas.addEventListener("pointercancel", () => {
   render();
 });
 
-// ==================
 // 📋 範囲リスト
-// ==================
 function renderRegionList() {
   regionList.innerHTML = "";
   regions.forEach((r, i) => {
@@ -318,17 +282,13 @@ clearRegionsBtn.addEventListener("click", () => {
   renderRegionList();
 });
 
-// ==================
 // 💾 PNG書き出し
-// ==================
 exportBtn.addEventListener("click", () => {
   if (!hasImage) {
     exportMsg.textContent = "まず画像を読み込んでください。";
     return;
   }
-  // -----------------------------------------------------
   // 🖼️ 枠線なし・元解像度で書き出し用の Canvas に描き直す
-  // -----------------------------------------------------
   const out = document.createElement("canvas");
   out.width = srcCanvas.width;
   out.height = srcCanvas.height;
@@ -350,25 +310,19 @@ exportBtn.addEventListener("click", () => {
   }, "image/png");
 });
 
-// ==================
 // 🚀 初期化
-// ==================
 strengthValue.textContent = String(currentStrength());
 renderRegionList();
 
-// ============================================================
 // 🌙 テーマ（ダーク既定＋ライト切り替え）
 // 保存キーは localStorage の "mozaya-theme" のみ。それ以外の状態は保存しない。
-// ============================================================
 (function initTheme() {
   var root = document.documentElement;
   if (!root || !root.getAttribute || !root.setAttribute) return;
   function apply(theme) {
     root.setAttribute("data-theme", theme);
     var btn = document.getElementById("themeToggle");
-    // ------------------------------------------------------------
     // 🖼️ アイコン表示は CSS が data-theme で切り替える。ここではラベルだけ更新する
-    // ------------------------------------------------------------
     if (btn)
       btn.setAttribute(
         "aria-label",
@@ -392,9 +346,7 @@ renderRegionList();
       try {
         localStorage.setItem("mozaya-theme", next);
       } catch (e) {
-        // -------------------------------------
         // 💾 保存できなくても切り替え自体は有効
-        // -------------------------------------
       }
     });
   }

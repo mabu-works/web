@@ -1,6 +1,4 @@
-// ------------------------------------------------
 // 🧪 ガチャのコアロジック（gacha-core.js）のテスト
-// ------------------------------------------------
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -40,9 +38,7 @@ test("countByCategory はカテゴリごとの件数を返す", () => {
 test("poolFor は「すべて」で全件のコピーを返す", () => {
   const pool = core.poolFor(SAMPLE, core.ALL);
   assert.deepEqual(pool, SAMPLE);
-  // ------------------
-  // 元配列を共有しない
-  // ------------------
+  // 📌 元配列を共有しない
   assert.notEqual(pool, SAMPLE);
 });
 
@@ -75,16 +71,12 @@ test("drawTopic は空の候補で null を返す", () => {
 });
 
 test("drawTopic は直前と同じ話題を避ける（候補が2件以上）", () => {
-  // --------------------------------------------------------
-  // lastText = a1 のとき、rng が a1 を指しても a1 は返らない
-  // --------------------------------------------------------
+  // 📌 lastText = a1 のとき、rng が a1 を指しても a1 は返らない
   for (const v of [0, 0.25, 0.5, 0.75, 0.999]) {
     const got = core.drawTopic(SAMPLE, "a1", () => v);
     assert.notEqual(got.text, "a1", "rng=" + v);
   }
-  // -------------------------------
-  // 2件プールでは常にもう一方になる
-  // -------------------------------
+  // 📌 2件プールでは常にもう一方になる
   const two = [SAMPLE[0], SAMPLE[1]];
   assert.equal(core.drawTopic(two, "a1", () => 0).text, "a2");
   assert.equal(core.drawTopic(two, "a2", () => 0.999).text, "a1");
@@ -153,9 +145,7 @@ test("computeStats は残り件数と引いた回数を計算する", () => {
     remaining: 2,
     drawn: 0,
   });
-  // ------------------------------------
-  // プール外の履歴は残り件数に影響しない
-  // ------------------------------------
+  // 📝 プール外の履歴は残り件数に影響しない
   const history = [SAMPLE[0], SAMPLE[0], SAMPLE[2]];
   assert.deepEqual(core.computeStats(SAMPLE, pool, history), {
     total: 3,

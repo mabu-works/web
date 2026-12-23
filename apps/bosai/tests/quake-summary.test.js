@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { intensityBandCounts } from "../js/lib/quake-summary.js";
 
-// ------------------------------------------------------------
 // 📊 intensityBandCounts: 地震詳細の震度別区域数ストリップの集計。
 // 地域の点（isArea）だけを数え、観測点は数えない
-// ------------------------------------------------------------
 describe("intensityBandCounts", () => {
   const area = (addr, scale, pref = "\u5BAE\u57CE\u770C") => ({ pref, addr, isArea: true, scale });
   const station = (addr, scale, pref = "\u5BAE\u57CE\u770C") => ({

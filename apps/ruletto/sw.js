@@ -1,6 +1,4 @@
-// =========================================
 // 📦 Service Worker（オフラインキャッシュ）
-// =========================================
 const CACHE_NAME = "ruletto-v2";
 const CORE_FILES = [
   "./",
@@ -13,9 +11,7 @@ const CORE_FILES = [
   "./icons/icon-512.png",
 ];
 
-// -------------------------------------------------------
 // 📥 インストール時に中核ファイルをまとめてキャッシュする
-// -------------------------------------------------------
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -25,9 +21,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// -------------------------------------------
 // 🧹 有効化時に旧バージョンのキャッシュを消す
-// -------------------------------------------
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -39,9 +33,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ------------------------------------------------------------
 // 🌐 同一オリジンの GET はキャッシュ優先。なければ取得してキャッシュへ足す
-// ------------------------------------------------------------
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;

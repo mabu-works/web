@@ -1,9 +1,7 @@
 "use strict";
 
-// ============================================================
 // 🎲 決定的乱数（シード付き）
 // 🔢 文字列を FNV-1a でハッシュ化する（UTF-16 コード単位ごと）
-// ============================================================
 function hashString(str) {
   let h = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) {
@@ -13,9 +11,7 @@ function hashString(str) {
   return h >>> 0;
 }
 
-// ---------------------------------------------------------
 // 🎲 mulberry32：シードから再現可能な乱数列を返す関数を作る
-// ---------------------------------------------------------
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -26,9 +22,7 @@ function mulberry32(seed) {
   };
 }
 
-// -----------------------------------------------------
 // 📅 今日の日付を YYYY-MM-DD 形式で返す（ローカル時刻）
-// -----------------------------------------------------
 function todayString() {
   const d = new Date();
   const y = d.getFullYear();
@@ -37,9 +31,7 @@ function todayString() {
   return `${y}-${m}-${day}`;
 }
 
-// ====================================
 // 🩺 診断データ（テーマ6種 × 各8結果）
-// ====================================
 const THEMES = [
   {
     id: "weather",
@@ -277,16 +269,12 @@ const THEMES = [
   },
 ];
 
-// =========================================
 // 🩺 診断の純ロジック（DOM に触らない部分）
-// =========================================
 function findTheme(themeId) {
   return THEMES.find((t) => t.id === themeId) || null;
 }
 
-// ------------------------------------------------------------
 // 🩺 名前・日付・テーマから結果を1件選ぶ。シードは「名前|日付|テーマID」
-// ------------------------------------------------------------
 function selectResult(name, dateStr, themeId) {
   const theme = findTheme(themeId);
   if (!theme) return null;
@@ -296,9 +284,7 @@ function selectResult(name, dateStr, themeId) {
   return { theme, index, result: theme.results[index] };
 }
 
-// -----------------------
 // 🔗 X 共有の投稿文を作る
-// -----------------------
 function buildShareText(name, theme, result) {
   return `${name}さんを${theme.label}に例えると「${result.title}」でした！ #診断メーカー`;
 }
@@ -310,23 +296,17 @@ function buildShareUrl(name, theme, result) {
   );
 }
 
-// -------------------------------------
 // 🏷️ 結果カードの見出し文（名前と日付）
-// -------------------------------------
 function resultForText(name, dateStr) {
   return `${name} さんの診断結果（${dateStr}）`;
 }
 
-// -----------------------------------------
 // ⬇️ 結果カード画像のダウンロードファイル名
-// -----------------------------------------
 function cardFileName(themeId, dateStr) {
   return `shindan-${themeId}-${dateStr}.png`;
 }
 
-// ------------------------------------------------------------
 // 🎨 Canvas 用の折り返し：改行で段落を分け、1文字ずつ測って行に詰める
-// ------------------------------------------------------------
 function wrapText(ctx, text, maxWidth) {
   const lines = [];
   for (const paragraph of text.split("\n")) {
@@ -345,9 +325,7 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
-// -----------------------------------------------------
 // 🧪 Node（テスト）から純ロジックを読み込めるようにする
-// -----------------------------------------------------
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     hashString,
@@ -364,9 +342,7 @@ if (typeof module !== "undefined" && module.exports) {
   };
 }
 
-// ===================================
 // 🖥️ 画面まわり（ブラウザでのみ実行）
-// ===================================
 if (typeof document !== "undefined") {
   const nameInput = document.getElementById("nameInput");
   const chipsContainer = document.getElementById("themeChips");
@@ -382,14 +358,10 @@ if (typeof document !== "undefined") {
   const canvas = document.getElementById("cardCanvas");
 
   let selectedThemeId = THEMES[0].id;
-  // -----------------------
-  // { name, theme, result }
-  // -----------------------
+  // 📌 { name, theme, result }
   let currentResult = null;
 
-  // ---------------------------
   // 🎛️ テーマ選択チップを並べる
-  // ---------------------------
   THEMES.forEach((theme, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -406,9 +378,7 @@ if (typeof document !== "undefined") {
     chipsContainer.appendChild(btn);
   });
 
-  // -------------------------------------
   // 🩺 診断を実行して結果カードに表示する
-  // -------------------------------------
   function diagnose() {
     const name = nameInput.value.trim();
     if (!name) {
@@ -436,9 +406,7 @@ if (typeof document !== "undefined") {
     if (e.key === "Enter") diagnose();
   });
 
-  // ================================
   // 🎨 結果カード（Canvas 1200×630）
-  // ================================
   function drawCard() {
     if (!currentResult) return;
     const { name, theme, result } = currentResult;
@@ -489,18 +457,14 @@ if (typeof document !== "undefined") {
     a.click();
   });
 
-  // ===========================================
   // 🌙 テーマ切り替え（ダーク既定＋ライト切替）
-  // ===========================================
   (function initTheme() {
     const root = document.documentElement;
     if (!root || !root.getAttribute || !root.setAttribute) return;
     const btn = document.getElementById("themeToggle");
     function apply(theme) {
       root.setAttribute("data-theme", theme);
-      // ------------------------------------------------
       // 🎨 アイコン表示は CSS が data-theme で切り替える
-      // ------------------------------------------------
     }
     let current = root.getAttribute("data-theme");
     if (current !== "light" && current !== "dark") {
@@ -518,9 +482,7 @@ if (typeof document !== "undefined") {
         try {
           localStorage.setItem("shindanya-theme", next);
         } catch (e) {
-          // -------------------------------------
           // 💾 保存できなくても切り替え自体は有効
-          // -------------------------------------
         }
       });
     }

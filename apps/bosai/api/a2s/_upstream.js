@@ -1,9 +1,7 @@
-// ============================================================
 // 🔐 ATLAS 代理の上流設定
 // 上流の基底URL、サーバー側トークンの取得、マスターデータセットの
 // 一覧とキャッシュ方針、JSON中継の共通部品を、代理Functions全体で
 // 共有する。
-// ============================================================
 
 const DEFAULT_UPSTREAM_BASE = "https://a2s.taildf0a89.ts.net";
 function getUpstreamBase(env = process.env) {
@@ -34,10 +32,8 @@ function isMasterDataset(name) {
   return MASTER_DATASETS.includes(name);
 }
 const MASTER_CACHE_CONTROL = "public, s-maxage=3600, stale-while-revalidate=86400";
-// ------------------------------------------------------------
-// forecast-compare はハブが30分周期で更新する実行時データのため、
+// 📌 forecast-compare はハブが30分周期で更新する実行時データのため、
 // 長い共有キャッシュでは古く見える。短いキャッシュで中継する。
-// ------------------------------------------------------------
 const FORECAST_COMPARE_CACHE_CONTROL =
   "public, max-age=300, s-maxage=300, stale-while-revalidate=300";
 function getToken(env = process.env) {
@@ -67,12 +63,10 @@ async function relayJson(req, upstreamPath, cacheControl) {
   } catch {
     return jsonError(502, "a2s_upstream_unavailable");
   }
-  // ------------------------------------------------------
-  // ストリーミング転送
+  // 📌 ストリーミング転送
   // 河川の全量シードのように応答が数MBを超える場合、本文を
   // 文字列化して返すと関数の応答サイズ上限に当たる。上流の
   // ストリームをそのまま流し、上限を避ける。
-  // ------------------------------------------------------
   return new Response(upstream.body, {
     status: upstream.status,
     headers: {

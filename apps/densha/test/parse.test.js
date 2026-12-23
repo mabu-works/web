@@ -1,10 +1,8 @@
-// ------------------------------------------------------------
 // 🧪 Yahoo!路線情報パーサの単体テスト。
 // フィクスチャは 2026-11-28 に実際の Yahoo!路線情報ページから取得した HTML
 // （line-suspended.html のみ、実ページの elmServiceStatus ブロックの文言を
 // 運転見合わせに差し替えた合成フィクスチャ）。
 // ネットワークにはアクセスしない（取得系のテストは fetch を差し替える）。
-// ------------------------------------------------------------
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -42,19 +40,15 @@ test("parseAreaPage: 関東（実ページ）の会社・路線・ステータ�
   assert.equal(takasaki.statusText, "列車遅延");
   assert.equal(lib.classify(takasaki.statusText), "delay");
 
-  // ------------------------------------------------------------
   // 📝 ステータス表記のない路線は statusText: null（平常運転として扱う根拠は DESIGN.md）
-  // ------------------------------------------------------------
   const yamanote = jr.lines.find((l) => l.name === "山手線");
   assert.equal(yamanote.statusText, null);
 
   const keihin = jr.lines.find((l) => l.name === "京浜東北根岸線");
   assert.equal(keihin.statusText, "平常運転");
 
-  // ------------------------------------------------------------
   // 📝 先頭の「現在運行情報のある路線」セクションは重複として読み飛ばすため、
   // 高崎線は会社セクションに1回だけ現れる
-  // ------------------------------------------------------------
   const all = parsed.companies.flatMap((c) => c.lines);
   assert.equal(all.filter((l) => l.name === "高崎線").length, 1);
   assert.ok(all.length >= 140, `関東の路線数: ${all.length}`);
@@ -65,9 +59,7 @@ test("parseAreaPage: 関東（実ページ）の新幹線サイドバー", () =>
   assert.equal(parsed.shinkansen.length, 10);
   const sanyo = parsed.shinkansen.find((s) => s.name === "山陽新幹線");
   assert.equal(sanyo.diainfoId, "8");
-  // --------------------------------
-  // フィクスチャ取得時点では異常あり
-  // --------------------------------
+  // 📌 フィクスチャ取得時点では異常あり
   assert.equal(sanyo.trouble, true);
   const tokaido = parsed.shinkansen.find((s) => s.name === "東海道新幹線");
   assert.equal(tokaido.trouble, false);
@@ -121,9 +113,7 @@ test("parseLinePage: 壊れた HTML は null", () => {
   assert.equal(lib.parseLinePage("<html></html>"), null);
 });
 
-// ---------------------------------------------------------
 // 🌐 ここから取得系（fetch をフィクスチャ応答に差し替える）
-// ---------------------------------------------------------
 function stubFetch(handler) {
   const original = globalThis.fetch;
   globalThis.fetch = handler;
@@ -190,9 +180,7 @@ test("getRegion: 取得成功後はメモが効き、再取得失敗でも前回
   try {
     const first = await lib.getRegion("kanto");
     assert.equal(first.ok, true);
-    // ------------------------
-    // メモ内なので再取得しない
-    // ------------------------
+    // 📌 メモ内なので再取得しない
     const second = await lib.getRegion("kanto");
     assert.equal(second.ok, true);
     assert.equal(second.counts.total, first.counts.total);

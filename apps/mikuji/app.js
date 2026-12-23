@@ -1,12 +1,8 @@
 "use strict";
 
-// =============================================
 // 🎲 決定的乱数（FNV-1a ハッシュ + mulberry32）
-// =============================================
 
-// ------------------------------------------
 // 🔤 文字列の FNV-1a ハッシュ（32bit）を返す
-// ------------------------------------------
 function hashString(str) {
   let h = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) {
@@ -16,9 +12,7 @@ function hashString(str) {
   return h >>> 0;
 }
 
-// ---------------------------------------------------
 // 🎲 シードから決定的な乱数列（0以上1未満）を生成する
-// ---------------------------------------------------
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -29,13 +23,9 @@ function mulberry32(seed) {
   };
 }
 
-// =====================
 // 📅 日付ユーティリティ
-// =====================
 
-// ----------------------------------------
 // 🔤 Date を YYYY-MM-DD 形式の文字列にする
-// ----------------------------------------
 function dateString(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -43,29 +33,21 @@ function dateString(d) {
   return `${y}-${m}-${day}`;
 }
 
-// -------------------------------------
 // 📅 今日の日付を YYYY-MM-DD 形式で返す
-// -------------------------------------
 function todayString() {
   return dateString(new Date());
 }
 
-// ---------------------------------------------
 // 🔤 指定した日付文字列の前日の日付文字列を返す
-// ---------------------------------------------
 function previousDayString(dateStr) {
   const d = new Date(`${dateStr}T00:00:00`);
   d.setDate(d.getDate() - 1);
   return dateString(d);
 }
 
-// ==================
 // 🔮 運勢データ
-// ==================
 
-// ---------------------------------------------
 // 🎲 運勢7段階（重み付き抽選。重みの合計は100）
-// ---------------------------------------------
 const FORTUNES = [
   { name: "大吉", weight: 10 },
   { name: "中吉", weight: 18 },
@@ -76,9 +58,7 @@ const FORTUNES = [
   { name: "大凶", weight: 6 },
 ];
 
-// ---------------------------
 // 📌 ラッキーアイテム（20種）
-// ---------------------------
 const LUCKY_ITEMS = [
   "ハンカチ",
   "青いペン",
@@ -102,9 +82,7 @@ const LUCKY_ITEMS = [
   "季節の花",
 ];
 
-// -------------------------
 // 📌 ラッキーカラー（12種）
-// -------------------------
 const LUCKY_COLORS = [
   { name: "赤", hex: "#dc2626" },
   { name: "青", hex: "#2563eb" },
@@ -120,9 +98,7 @@ const LUCKY_COLORS = [
   { name: "若草色", hex: "#84cc16" },
 ];
 
-// ---------------------
 // 📅 今日の一言（16種）
-// ---------------------
 const HITOKOTO = [
   "焦らず一歩ずつ。今日の積み重ねが明日を作ります。",
   "笑顔は最強のお守り。まず自分から笑ってみましょう。",
@@ -142,9 +118,7 @@ const HITOKOTO = [
   "背筋を伸ばすだけで気分は上向きます。",
 ];
 
-// --------------------------------------
 // 🔮 ミニ運勢（カテゴリごとに6パターン）
-// --------------------------------------
 const MINI = {
   wish: [
     "願いは近づいています。具体的に言葉にすると叶いやすくなります。",
@@ -172,13 +146,9 @@ const MINI = {
   ],
 };
 
-// ==================
 // 🎲 運勢の決定
-// ==================
 
-// ------------------------------------------------------------
 // 🎲 重み付き抽選で運勢の名前を1つ選ぶ（rand は 0以上1未満を返す関数）
-// ------------------------------------------------------------
 function pickFortuneName(rand) {
   const totalWeight = FORTUNES.reduce((sum, f) => sum + f.weight, 0);
   let r = rand() * totalWeight;
@@ -193,10 +163,8 @@ function pickFortuneName(rand) {
   return name;
 }
 
-// ------------------------------------------------------------
 // 🔮 名前と日付から今日の運勢を決定的に決める
 // 乱数の消費順は 運勢 → アイテム → カラー → 一言 → 願い事 → 学業・仕事 → 恋愛
-// ------------------------------------------------------------
 function computeFortune(name, dateStr) {
   const rand = mulberry32(hashString(`mikuji|${dateStr}|${name || ""}`));
   const pick = (arr) => arr[Math.floor(rand() * arr.length)];
@@ -213,27 +181,19 @@ function computeFortune(name, dateStr) {
   };
 }
 
-// ===========================
 // 💾 保存（ストリーク・履歴）
-// ===========================
 
-// --------------------------
 // 📌 localStorage のキー一覧
-// --------------------------
 const LS_KEYS = {
   lastVisit: "mikuji_last_visit",
   streak: "mikuji_streak",
   history: "mikuji_history",
 };
 
-// -------------------------
 // 📜 履歴の保持上限（日分）
-// -------------------------
 const HISTORY_LIMIT = 30;
 
-// ---------------------------------------------------------
 // 📜 保存済みの履歴を読み込む（壊れたデータは空として扱う）
-// ---------------------------------------------------------
 function loadHistoryFrom(storage) {
   try {
     const raw = storage.getItem(LS_KEYS.history);
@@ -244,30 +204,22 @@ function loadHistoryFrom(storage) {
   }
 }
 
-// ---------------------------------
 // 📜 履歴を保存する（最新30件まで）
-// ---------------------------------
 function saveHistoryTo(storage, arr) {
   try {
     storage.setItem(LS_KEYS.history, JSON.stringify(arr.slice(0, HISTORY_LIMIT)));
   } catch {
-    // ---------------------------
     // 💾 保存できない環境では無視
-    // ---------------------------
   }
 }
 
-// ------------------------------------------------------------
 // 📅 ストリークの遷移ルール: 今日なら維持、昨日なら+1、それ以外は1にリセット
-// ------------------------------------------------------------
 function nextStreak(lastVisit, streak, today, yesterday) {
   if (lastVisit === today) return streak || 1;
   return lastVisit === yesterday ? streak + 1 : 1;
 }
 
-// -----------------------------------------------
 // 🔥 訪問ストリークを更新して現在の連続日数を返す
-// -----------------------------------------------
 function updateStreakIn(storage, today, yesterday) {
   let last = null;
   let streak = 0;
@@ -275,9 +227,7 @@ function updateStreakIn(storage, today, yesterday) {
     last = storage.getItem(LS_KEYS.lastVisit);
     streak = parseInt(storage.getItem(LS_KEYS.streak) || "0", 10) || 0;
   } catch {
-    // -----------------------------------------
     // 📥 読み込めない環境では初回訪問として扱う
-    // -----------------------------------------
   }
   const next = nextStreak(last, streak, today, yesterday);
   if (last !== today) {
@@ -285,19 +235,15 @@ function updateStreakIn(storage, today, yesterday) {
       storage.setItem(LS_KEYS.lastVisit, today);
       storage.setItem(LS_KEYS.streak, String(next));
     } catch {
-      // ---------------------------
       // 💾 保存できない環境では無視
-      // ---------------------------
     }
   }
   return next;
 }
 
-// ------------------------------------------------------------
 // 📅 今日の結果を履歴に記録し、保存後の履歴を返す（同じ日付は二重に記録しない）
 // 名前も保存する: 結果は「日付＋名前」で決まるため、開き直したときに
 // 引いた時点の結果をそのまま再現できる
-// ------------------------------------------------------------
 function recordHistoryIn(storage, result) {
   const history = loadHistoryFrom(storage);
   if (!history.some((h) => h.date === result.date)) {
@@ -307,27 +253,19 @@ function recordHistoryIn(storage, result) {
   return loadHistoryFrom(storage);
 }
 
-// =======================
 // 💾 共有・保存用テキスト
-// =======================
 
-// -------------------------
 // 🔗 X 共有用の投稿文を作る
-// -------------------------
 function buildShareText(result) {
   return `${result.date} の運勢は「${result.fortune}」でした！ ラッキーアイテムは${result.item}。 #おみくじ`;
 }
 
-// -----------------------------------------------
 // 💾 結果カード画像のダウンロードファイル名を作る
-// -----------------------------------------------
 function cardFileName(dateStr) {
   return `mikuji-${dateStr}.png`;
 }
 
-// ------------------------------------------------------------
 // 🔤 テキストを指定幅で折り返す（measure は文字列の描画幅を返す関数）
-// ------------------------------------------------------------
 function wrapText(measure, text, maxWidth) {
   const lines = [];
   for (const paragraph of text.split("\n")) {
@@ -346,9 +284,7 @@ function wrapText(measure, text, maxWidth) {
   return lines;
 }
 
-// ======================================================
 // 🧪 Node テスト用エクスポート（ブラウザでは何もしない）
-// ======================================================
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     hashString,
@@ -376,9 +312,7 @@ if (typeof module !== "undefined" && module.exports) {
   };
 }
 
-// ===========================
 // 🖥️ UI（ブラウザでのみ実行）
-// ===========================
 if (typeof document !== "undefined") {
   const nameInput = document.getElementById("nameInput");
   const drawBtn = document.getElementById("drawBtn");
@@ -402,22 +336,16 @@ if (typeof document !== "undefined") {
   const historyEmpty = document.getElementById("historyEmpty");
   const canvas = document.getElementById("cardCanvas");
 
-  // -------------------
   // 📋 現在表示中の結果
-  // -------------------
   let currentResult = null;
 
-  // ---------------------------
   // 🔥 訪問ストリークを表示する
-  // ---------------------------
   const today = todayString();
   const streak = updateStreakIn(localStorage, today, previousDayString(today));
   streakText.textContent =
     streak > 1 ? `🔥 ${streak}日連続で訪問中！` : "今日も来てくれてありがとうございます";
 
-  // -----------------------
   // 📜 履歴一覧を画面に描く
-  // -----------------------
   function renderHistory() {
     const history = loadHistoryFrom(localStorage);
     historyList.innerHTML = "";
@@ -435,9 +363,7 @@ if (typeof document !== "undefined") {
     }
   }
 
-  // -----------------------
   // 📋 結果を画面に表示する
-  // -----------------------
   function showResult(result) {
     currentResult = result;
     resultDate.textContent = `${result.date} の運勢`;
@@ -458,11 +384,9 @@ if (typeof document !== "undefined") {
     resultCard.hidden = false;
   }
 
-  // ------------------------------------------------------------
   // 📅 今日すでに引いている場合は、開いた時点で結果を表示する
   // 復元は履歴に保存した名前で再計算する（空の名前欄で再計算すると、
   // 名前を入れて引いた人では履歴と違う結果が表示されてしまうため）
-  // ------------------------------------------------------------
   (function initToday() {
     const history = loadHistoryFrom(localStorage);
     const todayEntry = history.find((h) => h.date === todayString());
@@ -473,9 +397,7 @@ if (typeof document !== "undefined") {
     renderHistory();
   })();
 
-  // ------------------------------------------------------------
   // 🎉 引くボタン: 振るアニメーション（約1.2秒）のあとに結果を表示する
-  // ------------------------------------------------------------
   drawBtn.addEventListener("click", () => {
     if (drawBtn.disabled) return;
     drawBtn.disabled = true;
@@ -492,13 +414,9 @@ if (typeof document !== "undefined") {
     }, 1200);
   });
 
-  // ================================
   // 🎨 結果カード（Canvas 1200×630）
-  // ================================
 
-  // -----------------------------
   // 🎨 結果カードを Canvas に描く
-  // -----------------------------
   function drawCard() {
     if (!currentResult) return;
     const r = currentResult;
@@ -506,9 +424,7 @@ if (typeof document !== "undefined") {
     const W = 1200;
     const H = 630;
 
-    // ---------------------------------------------
     // 🎨 背景: 赤のグラデーション＋クリーム色の内枠
-    // ---------------------------------------------
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, "#b91c1c");
     grad.addColorStop(1, "#7f1d1d");
@@ -519,23 +435,17 @@ if (typeof document !== "undefined") {
 
     ctx.textAlign = "center";
 
-    // ------------------
     // 📅 日付（と名前）
-    // ------------------
     ctx.fillStyle = "#7a6a58";
     ctx.font = "28px sans-serif";
     ctx.fillText(`${r.date} の運勢${r.name ? ` ・ ${r.name} さん` : ""}`, W / 2, 140);
 
-    // ------------------
     // 🔮 運勢
-    // ------------------
     ctx.fillStyle = "#b91c1c";
     ctx.font = "bold 130px sans-serif";
     ctx.fillText(r.fortune, W / 2, 285);
 
-    // --------------------------
     // 👀 一言（最大2行まで表示）
-    // --------------------------
     ctx.fillStyle = "#2b2118";
     ctx.font = "bold 30px sans-serif";
     const lines = wrapText((t) => ctx.measureText(t).width, r.hitokoto, W - 240);
@@ -543,24 +453,18 @@ if (typeof document !== "undefined") {
       ctx.fillText(line, W / 2, 360 + i * 44);
     });
 
-    // -----------------------------------
     // 📌 ラッキーアイテム／ラッキーカラー
-    // -----------------------------------
     ctx.font = "28px sans-serif";
     ctx.fillStyle = "#333333";
     ctx.fillText(`ラッキーアイテム：${r.item}　／　ラッキーカラー：${r.color.name}`, W / 2, 480);
 
-    // ------------------
     // 📌 フッター
-    // ------------------
     ctx.fillStyle = "#8a7a68";
     ctx.font = "22px sans-serif";
     ctx.fillText("おみくじ ・ 今日の運勢", W / 2, H - 85);
   }
 
-  // --------------------------------------
   // 💾 結果カードを PNG 画像として保存する
-  // --------------------------------------
   downloadBtn.addEventListener("click", () => {
     if (!currentResult) return;
     drawCard();
@@ -570,9 +474,7 @@ if (typeof document !== "undefined") {
     a.click();
   });
 
-  // =======================================
   // 🌙 テーマ切り替え（ダーク既定／ライト）
-  // =======================================
   (function initTheme() {
     const root = document.documentElement;
     const btn = document.getElementById("themeToggle");
@@ -580,9 +482,7 @@ if (typeof document !== "undefined") {
       root.setAttribute("data-theme", theme);
       if (btn) btn.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
     }
-    // ------------------------------------------------------------
     // 🌙 head 内の先行スクリプトが data-theme を設定済み。無い場合は保存値を見る
-    // ------------------------------------------------------------
     let current = root.getAttribute("data-theme");
     if (current !== "light" && current !== "dark") {
       try {
@@ -599,9 +499,7 @@ if (typeof document !== "undefined") {
         try {
           localStorage.setItem("mikuji-theme", next);
         } catch {
-          // -------------------------------------
           // 💾 保存できなくても切り替え自体は有効
-          // -------------------------------------
         }
       });
     }

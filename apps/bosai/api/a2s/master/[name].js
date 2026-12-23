@@ -1,4 +1,3 @@
-// ============================================================
 // 🗂️ ATLAS 代理: マスターデータの中継
 // Vercel Function の素JS。観測点、予報区、ポリゴン等のマスター
 // データは ATLAS が集約し、ブラウザはこの同一オリジンの窓口からのみ
@@ -7,7 +6,6 @@
 // リクエストを抑える。中継するのは ATLAS の契約にあるデータセット名
 // （api/a2s/_upstream.js の MASTER_DATASETS）だけで、それ以外は
 // 上流へ問い合わせずにその場で 404 を返す。
-// ============================================================
 
 import {
   FORECAST_COMPARE_CACHE_CONTROL,
@@ -35,9 +33,7 @@ export async function GET(req, ctx) {
   return relayJson(req, `/v1/master/${name}`, cacheControl);
 }
 
-// ------------------------------------------------------------
-// Vercel Functions の入口
+// 📌 Vercel Functions の入口
 // 素JSの api/ 関数は名前付き GET ではなく、default export の
 // fetch ハンドラーとして呼ばれる。名前付き GET はテスト用に残す。
-// ------------------------------------------------------------
 export default { fetch: GET };

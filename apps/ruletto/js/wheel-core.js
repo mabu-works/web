@@ -1,18 +1,14 @@
 "use strict";
 
-// ============================================================
 // 🧮 ルーレットの純粋ロジック（DOM に触れない部分）
 // 項目・色・ラベル寸法・当選判定・共有リンク符号化・保存データの
 // 変換だけをここに集める。ブラウザでは app.js より先に読み込まれて
 // グローバル `RulettoCore` になり、Node では require してテストできる。
-// ============================================================
 
 const RulettoCore = (() => {
   const TAU = Math.PI * 2;
 
-  // ----------------------------------------------
   // 🎨 セグメントの色（12 色を項目順に循環させる）
-  // ----------------------------------------------
   const PALETTE = [
     "#f03e3e",
     "#f76707",
@@ -28,26 +24,18 @@ const RulettoCore = (() => {
     "#1971c2",
   ];
 
-  // --------------------------------
-  // 項目の上限（クラス全員分を想定）
-  // --------------------------------
+  // 📌 項目の上限（クラス全員分を想定）
   const MAX_ITEMS = 50;
-  // ------------------
-  // 履歴の保持件数
-  // ------------------
+  // 📝 履歴の保持件数
   const MAX_HISTORY = 20;
-  // ------------------
-  // 1 項目の最大文字数
-  // ------------------
+  // 📌 1 項目の最大文字数
   const MAX_ITEM_LENGTH = 30;
   const DATA_KEY = "ruletto-data";
   const THEME_KEY = "ruletto-theme";
   const DEFAULT_ITEMS = ["A", "B", "C", "D"];
   const SPIN_DURATION_MS = 4200;
 
-  // -----------------------------------------------------------
   // 🎁 プリセット（キーは共有リンクやボタンの data 属性で使う）
-  // -----------------------------------------------------------
   const PRESETS = {
     dinner: ["カレー", "ラーメン", "寿司", "焼肉", "パスタ", "唐揚げ", "鍋", "ハンバーグ"],
     punishment: [
@@ -63,16 +51,12 @@ const RulettoCore = (() => {
     roles: ["司会", "買い出し", "片付け", "写真係", "盛り上げ役", "記録係"],
   };
 
-  // ------------------
   // 🎨 色とラベル寸法
-  // ------------------
   function colorForIndex(index) {
     return PALETTE[index % PALETTE.length];
   }
 
-  // ------------------------------------------------------------
   // 📏 項目数が増えると 1 区画が狭くなるため、省略文字数を段階的に絞る
-  // ------------------------------------------------------------
   function labelMaxChars(count) {
     if (count <= 8) return 10;
     if (count <= 16) return 9;
@@ -81,9 +65,7 @@ const RulettoCore = (() => {
     return 6;
   }
 
-  // ------------------------------------------------------------
   // 📏 フォントサイズも区画数で段階的に縮小する（基準半径 306 = 640px キャンバス時）
-  // ------------------------------------------------------------
   function labelFontSize(count, radius) {
     let base;
     if (count <= 8) base = 24;
@@ -100,11 +82,9 @@ const RulettoCore = (() => {
     return text.length > max ? text.slice(0, max) + "…" : text;
   }
 
-  // ------------------------------------------------------------
   // 🎯 当選判定
   // ホイールは第 1 項目が真上（-π/2）から始まり rotation だけ時計回りに回る。
   // 真上のポインタが指す項目は、回転角を 1 周分に正規化して区画幅で割れば出る。
-  // ------------------------------------------------------------
   function winnerIndex(rotation, count) {
     if (count <= 0) return -1;
     const seg = TAU / count;
@@ -112,25 +92,19 @@ const RulettoCore = (() => {
     return Math.floor(local / seg) % count;
   }
 
-  // ---------------------------
   // 🔄 回転アニメーションの数式
-  // ---------------------------
   function easeOutQuart(t) {
     return 1 - Math.pow(1 - t, 4);
   }
 
-  // ------------------------------------------------------------
   // 🔄 追加の回転量: 5〜8 周 + ランダムな 0〜1 周（乱数源は差し替え可能）
-  // ------------------------------------------------------------
   function spinExtraAngle(random) {
     const rand = typeof random === "function" ? random : Math.random;
     return TAU * (5 + rand() * 3) + rand() * TAU;
   }
 
-  // ------------------------------------------------------------
   // ✏️ 項目テキストの解釈
   // まとめて編集: 1 行 1 項目、前後の空白を取り、空行を除き、上限と文字数を丸める
-  // ------------------------------------------------------------
   function parseBulkText(text) {
     return String(text)
       .split(/\r?\n/)
@@ -140,9 +114,7 @@ const RulettoCore = (() => {
       .map((line) => line.slice(0, MAX_ITEM_LENGTH));
   }
 
-  // ------------------------------------------------------------
   // 💾 保存データ・共有リンクからの復元用: 文字列化して文字数だけ丸める（trim はしない）
-  // ------------------------------------------------------------
   function sanitizeItems(list) {
     return list.map((value) => String(value).slice(0, MAX_ITEM_LENGTH));
   }
@@ -151,10 +123,8 @@ const RulettoCore = (() => {
     return Array.isArray(list) && list.length >= 1 && list.length <= MAX_ITEMS;
   }
 
-  // ------------------------------------------------------------
   // 🔗 共有リンク（URL ハッシュ）
   // 設定 JSON を UTF-8 バイト列にして Base64URL 化する（日本語を安全に運ぶため）
-  // ------------------------------------------------------------
   function encodeShareHash(items) {
     const json = JSON.stringify({ items });
     const bytes = new TextEncoder().encode(json);
@@ -165,9 +135,7 @@ const RulettoCore = (() => {
     return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  // ------------------------------------------------------------
   // ✅ 復号できて項目リストとして妥当なら項目配列を、だめなら null を返す
-  // ------------------------------------------------------------
   function decodeShareHash(hash) {
     try {
       const base64 = String(hash).replace(/-/g, "+").replace(/_/g, "/");
@@ -178,17 +146,13 @@ const RulettoCore = (() => {
         return sanitizeItems(data.items);
       }
     } catch (err) {
-      // ---------------------------
       // 🔢 壊れたハッシュは無視する
-      // ---------------------------
     }
     return null;
   }
 
-  // ----------------------------------------------------
   // 💾 自動保存データ（localStorage キー: ruletto-data）
   // 履歴の時刻は ISO 文字列にして JSON 化する
-  // ----------------------------------------------------
   function serializeSavedData(items, lastResult, history) {
     return JSON.stringify({
       items,
@@ -200,10 +164,8 @@ const RulettoCore = (() => {
     });
   }
 
-  // ------------------------------------------------------------
   // 💾 保存文字列を検証しながら読み戻す。妥当でなければ null。
   // 時刻が解釈できない履歴は fallbackTime（通常は現在時刻）で補う。
-  // ------------------------------------------------------------
   function parseSavedData(raw, fallbackTime) {
     let data;
     try {
@@ -259,9 +221,7 @@ const RulettoCore = (() => {
   };
 })();
 
-// -------------------------------------------
 // 🧪 Node（テスト）からも読み込めるようにする
-// -------------------------------------------
 if (typeof module !== "undefined" && module.exports) {
   module.exports = RulettoCore;
 }
