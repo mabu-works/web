@@ -25,6 +25,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
       - id: apps
         shell: bash
         run: |
@@ -51,6 +54,13 @@ jobs:
               }
             }
           }
+          if (apps.length === 0) throw new Error('apps.jsonにアプリがありません');
+          if (windowsProjects.length === 0) {
+            throw new Error('Windowsプロジェクトが1件も見つかりません');
+          }
+          if (windowsTests.length === 0) {
+            throw new Error('Windowsテストが1件も見つかりません');
+          }
           const out = process.env.GITHUB_OUTPUT;
           fs.appendFileSync(out, `apps=${JSON.stringify(apps)}\n`);
           fs.appendFileSync(out, `windows-projects=${JSON.stringify(windowsProjects)}\n`);
@@ -60,13 +70,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 💡 engines（>=22 <27）の下限と .node-version の現行版で確認する
+        node-version: [22, 24]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .node-version
+          node-version: ${{ matrix.node-version }}
       - run: npm ci
       - run: npm run format:check
       - run: npm run check

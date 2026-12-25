@@ -20,6 +20,54 @@ const apps =
     : [...new Set(requested)].map((name) => manifest.find((app) => app.name === name));
 const failures = [];
 
+// 🔐 秘密情報パターン（検出値は出さず、ファイルと分類だけを報告する）
+const secretPatterns = [
+  { category: "秘密鍵", re: /BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY/ },
+  { category: "GitHubトークン", re: /ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/ },
+  { category: "AWSアクセスキー", re: /AKIA[0-9A-Z]{16}/ },
+  { category: "Slackトークン", re: /xox[baprs]-[A-Za-z0-9-]{10,}/ },
+  { category: "JWT", re: /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/ },
+  { category: "Bearerトークン", re: /Bearer\s+([A-Za-z0-9._-]{24,})/, valueGroup: 1 },
+  {
+    category: "資格情報の代入",
+    re: /(?:^|[^A-Za-z])(?:token|secret|password|passwd|api[_-]?key)\s*[:=]\s*["']([^"'\s]{8,})["']/i,
+    valueGroup: 1,
+  },
+  {
+    category: "環境変数形式の資格情報",
+    re: /^\s*(?:export\s+)?[A-Z0-9_]*(?:PASSWORD|SECRET|TOKEN|API[_-]?KEY)[A-Z0-9_]*=([^\s#]{8,})/m,
+    valueGroup: 1,
+  },
+  {
+    category: "Tailscaleアドレス",
+    re: /\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b/,
+  },
+];
+const placeholderRe =
+  /^(?:\$|\{\{|<|x+$)|test|fake|example|dummy|sample|placeholder|change[-_]?me|your[-_]|choose/i;
+const binaryExt =
+  /\.(?:png|jpe?g|gif|webp|ico|woff2?|ttf|otf|mp3|mp4|zip|pdf|dll|exe|jar|class)$/i;
+
+function scanSecrets(file) {
+  const relative = path.relative(root, file);
+  const base = path.basename(file);
+  const forbidden =
+    (base.startsWith(".env") && base !== ".env.example") ||
+    /\.(?:pem|key|keystore|jks|p12)$/i.test(base);
+  if (forbidden) {
+    failures.push(`${relative}: 秘密情報を含むファイルは置けません`);
+    return;
+  }
+  if (binaryExt.test(file)) return;
+  const text = readFileSync(file, "utf8");
+  for (const { category, re, valueGroup } of secretPatterns) {
+    const match = text.match(re);
+    if (!match) continue;
+    if (valueGroup && placeholderRe.test(match[valueGroup])) continue;
+    failures.push(`${relative}: 秘密情報パターン（${category}）`);
+  }
+}
+
 function walk(directory) {
   const entries = readdirSync(directory, { withFileTypes: true });
   const files = [];
@@ -57,7 +105,12 @@ function localReferenceExists(baseFile, reference) {
   ) {
     return true;
   }
-  const clean = decodeURIComponent(reference.split("#")[0].split("?")[0]);
+  let clean;
+  try {
+    clean = decodeURIComponent(reference.split("#")[0].split("?")[0]);
+  } catch {
+    return false;
+  }
   if (!clean) return true;
   const appRoot = path.join(
     root,
@@ -68,6 +121,9 @@ function localReferenceExists(baseFile, reference) {
     ? [path.join(appRoot, clean.slice(1)), path.join(appRoot, "public", clean.slice(1))]
     : [path.resolve(path.dirname(baseFile), clean)];
   return candidates.some((candidate) => {
+    // 💡 アプリの外（他アプリ等）を指す参照はデプロイ先で解決できない
+    const inside = path.relative(appRoot, candidate);
+    if (inside.startsWith("..") || path.isAbsolute(inside)) return false;
     if (existsSync(candidate)) return true;
     if (clean.endsWith("/")) return existsSync(path.join(candidate, "index.html"));
     return existsSync(path.join(candidate, "index.html"));
@@ -75,6 +131,7 @@ function localReferenceExists(baseFile, reference) {
 }
 
 if (requested.length === 0) {
+  if (manifest.length === 0) failures.push("apps.json: アプリが1件もありません");
   const names = manifest.map((app) => app.name);
   if (new Set(names).size !== names.length) failures.push("apps.json: nameが重複しています");
   const directories = readdirSync(path.join(root, "apps"), { withFileTypes: true })
@@ -93,6 +150,32 @@ if (requested.length === 0) {
     }
     if (!readme.includes(app.homepage))
       failures.push(`README.md: ${app.name} の公開URLがありません`);
+  }
+  // 💡 デプロイ対象（vercel-projects.json）とapps.jsonがずれると、
+  // 変更されたアプリが黙ってデプロイ対象から外れる
+  const deployTargets = checkJson(path.join(root, "vercel-projects.json"), "vercel-projects.json");
+  if (deployTargets) {
+    const projectNames = Object.keys(deployTargets.projects ?? {});
+    for (const name of names) {
+      if (!projectNames.includes(name)) {
+        failures.push(`vercel-projects.json: ${name} のプロジェクトがありません`);
+      }
+      if (!deployTargets.projects?.[name]) {
+        failures.push(`vercel-projects.json: ${name} のプロジェクトIDが空です`);
+      }
+    }
+    for (const name of projectNames) {
+      if (!known.has(name)) {
+        failures.push(`vercel-projects.json: ${name} がapps.jsonにありません`);
+      }
+    }
+    if (!deployTargets.orgId) failures.push("vercel-projects.json: orgIdが空です");
+  }
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (entry.isFile()) scanSecrets(path.join(root, entry.name));
+  }
+  for (const directory of [".github", "docs", "scripts"]) {
+    for (const file of walk(path.join(root, directory))) scanSecrets(file);
   }
   for (const file of walk(path.join(root, "scripts"))) {
     if (/\.(?:js|mjs|cjs)$/.test(file)) {
@@ -135,6 +218,15 @@ for (const app of apps) {
       if (!packageJson.scripts?.[script])
         failures.push(`${app.name}: package.jsonに${script}がありません`);
     }
+    if (!packageJson.engines?.node) {
+      failures.push(`${app.name}: package.jsonにengines.nodeがありません`);
+    }
+    const dependencyCount =
+      Object.keys(packageJson.dependencies ?? {}).length +
+      Object.keys(packageJson.devDependencies ?? {}).length;
+    if (dependencyCount > 0 && !existsSync(path.join(appRoot, "package-lock.json"))) {
+      failures.push(`${app.name}: 依存があるのにpackage-lock.jsonがありません`);
+    }
   }
 
   const vercel = checkJson(path.join(appRoot, "vercel.json"), `${app.name}/vercel.json`);
@@ -156,8 +248,16 @@ for (const app of apps) {
     failures.push(`${app.name}: .vercelignoreがありません`);
   }
 
-  for (const file of walk(appRoot)) {
+  const appFiles = walk(appRoot);
+  const testFiles = appFiles.filter((file) =>
+    /\/(?:test|tests)\/[^/]+\.test\.(?:js|mjs)$/.test(file.split(path.sep).join("/")),
+  );
+  if (testFiles.length === 0) {
+    failures.push(`${app.name}: テストファイルがありません`);
+  }
+  for (const file of appFiles) {
     const relative = path.relative(root, file);
+    scanSecrets(file);
     if (/\.(?:js|mjs|cjs)$/.test(file)) {
       const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
       if (result.status !== 0) {
@@ -171,9 +271,18 @@ for (const app of apps) {
     }
     if (file.endsWith(".html") && !relative.includes("/test/") && !relative.includes("/tests/")) {
       const text = readFileSync(file, "utf8");
-      for (const match of text.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
-        if (!localReferenceExists(file, match[1])) {
-          failures.push(`${relative}: 参照先がありません (${match[1]})`);
+      const references = [];
+      for (const match of text.matchAll(/\b(?:href|src)=(?:"([^"]+)"|'([^']+)')/g)) {
+        references.push(match[1] ?? match[2]);
+      }
+      for (const match of text.matchAll(/\bsrcset=(?:"([^"]+)"|'([^']+)')/g)) {
+        for (const part of (match[1] ?? match[2]).split(",")) {
+          references.push(part.trim().split(/\s+/)[0]);
+        }
+      }
+      for (const reference of references) {
+        if (!localReferenceExists(file, reference)) {
+          failures.push(`${relative}: 参照先がありません (${reference})`);
         }
       }
       if (!text.includes('rel="canonical"')) failures.push(`${relative}: canonicalがありません`);

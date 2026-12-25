@@ -60,7 +60,7 @@ npm run check
 
 - `apps.json` — アプリ名・説明・公開URLの正本
 - `apps/<name>` — 各Webサービス。README、DESIGN、CHANGELOG、テスト、Windows版を含む
-- `scripts/` — 静的確認、全アプリテスト、Vercelのビルド省略判定、ローカル配信
+- `scripts/` — 静的確認（リンク・テスト存在・秘密情報パターン含む）、全アプリテスト、Vercelのビルド省略判定、ローカル配信
 - `docs/deployment.md` — Vercelプロジェクトの設定と確認手順
 - `docs/third-party.md` — 同梱ライブラリの一覧
 
