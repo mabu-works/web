@@ -39,9 +39,15 @@ updates:
       - /apps/*/windows
       - /apps/*/agent
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
       time: "10:00"
       timezone: Asia/Tokyo
     open-pull-requests-limit: 3
     cooldown:
       default-days: 3
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch

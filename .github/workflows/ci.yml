@@ -83,6 +83,8 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
+      # 🔐 ルートのロックを読む依存監査
+      - run: npm audit --package-lock-only --audit-level=low
       - run: npm run format:check
       - run: npm run check
       - run: npm run test:scripts
@@ -110,6 +112,10 @@ jobs:
       - name: Install locked dependencies
         if: hashFiles(format('apps/{0}/package-lock.json', matrix.app)) != ''
         run: npm ci
+      # 🔐 ロックのあるアプリ（bosai）の依存監査
+      - name: Audit locked dependencies
+        if: hashFiles(format('apps/{0}/package-lock.json', matrix.app)) != ''
+        run: npm audit --package-lock-only --audit-level=low
       - run: npm test
 
   windows-build:

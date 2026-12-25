@@ -7,6 +7,8 @@ mabu-works/web 全体の変更履歴です。25アプリのモノレポのため
 
 ## [Unreleased]
 
+- 依存関係の安定化として、CIにルートとロックのあるアプリ（bosai）の依存監査（`npm audit --package-lock-only --audit-level=low`）を追加し、NuGetのDependabotを週次・minor/patchグループ化へそろえ、更新・戻し手順をCONTRIBUTINGへ明記した（`apps/`配下は変更なし）。
+
 - 新規アプリ雛形生成スクリプト `scripts/new-app.mjs`（`npm run new:app`）を追加した。
   `apps/<name>` の最小構成（README・入口HTML・テスト雛形等）の生成と、`apps.json`・
   英日README一覧への登録を自動化し、既存名との衝突は案内付きで失敗する。あわせて
