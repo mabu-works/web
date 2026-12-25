@@ -7,6 +7,13 @@ mabu-works/web 全体の変更履歴です。25アプリのモノレポのため
 
 ## [Unreleased]
 
+- 新規アプリ雛形生成スクリプト `scripts/new-app.mjs`（`npm run new:app`）を追加した。
+  `apps/<name>` の最小構成（README・入口HTML・テスト雛形等）の生成と、`apps.json`・
+  英日README一覧への登録を自動化し、既存名との衝突は案内付きで失敗する。あわせて
+  `apps.json`・英日README一覧・実フォルダの三者一致を全体のcheckで自動検査するようにした。
+  雛形生成の考え方は [IT-Tools](https://github.com/CorentinTh/it-tools) を参考にした
+  （文章・コード・素材の転用はない）。単一版を持たない方針のためルートの版は上げていない。
+
 - イシューフォーム・PRテンプレートの表記を英日併記の統一形へそろえた。あわせて空イシューを無効化した（リポジトリ固有項目は保持）
 
 - デプロイワークフローの Vercel CLI を `vercel@latest` から

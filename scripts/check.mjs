@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkRegistryConsistency } from "./app-registry.mjs";
 
 // 🧪 全アプリの静的確認
 
@@ -130,26 +131,29 @@ function localReferenceExists(baseFile, reference) {
 }
 
 if (requested.length === 0) {
-  if (manifest.length === 0) failures.push("apps.json: アプリが1件もありません");
   const names = manifest.map((app) => app.name);
-  if (new Set(names).size !== names.length) failures.push("apps.json: nameが重複しています");
   const directories = readdirSync(path.join(root, "apps"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
-  for (const directory of directories) {
-    if (!known.has(directory)) failures.push(`apps/${directory}: apps.jsonに未登録です`);
-  }
-  for (const name of names) {
-    if (!directories.includes(name)) failures.push(`apps/${name}: ディレクトリがありません`);
-  }
-  const readme = readFileSync(path.join(root, "README.md"), "utf8");
-  for (const app of manifest) {
-    if (!readme.includes(`apps/${app.name}/README.md`)) {
-      failures.push(`README.md: ${app.name} のリンクがありません`);
-    }
-    if (!readme.includes(app.homepage))
-      failures.push(`README.md: ${app.name} の公開URLがありません`);
-  }
+  // 💡 apps.json・README一覧（英日）・実フォルダの三者一致を自動検査する
+  failures.push(
+    ...checkRegistryConsistency({
+      manifest,
+      directories,
+      readmes: [
+        {
+          label: "README.md",
+          text: readFileSync(path.join(root, "README.md"), "utf8"),
+          checkDescription: false,
+        },
+        {
+          label: "README.ja.md",
+          text: readFileSync(path.join(root, "README.ja.md"), "utf8"),
+          checkDescription: true,
+        },
+      ],
+    }),
+  );
   // 💡 デプロイ対象（vercel-projects.json）とapps.jsonがずれると、
   // 変更されたアプリが黙ってデプロイ対象から外れる
   const deployTargets = checkJson(path.join(root, "vercel-projects.json"), "vercel-projects.json");

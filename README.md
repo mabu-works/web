@@ -63,11 +63,26 @@ npm run check
 
 Test dependencies for `bosai` are installed automatically from its lockfile when its tests run.
 
+To add a new app, generate its scaffold and registry entries with:
+
+```sh
+npm run new:app -- <name> --title "<display name>" --description "<Japanese description>" --description-en "<English description>"
+npm run check:app -- <name>
+npm run test:app -- <name>
+```
+
+This creates the minimal app under `apps/<name>` and registers it in `apps.json` and both
+README app lists. The full `npm run check` also verifies that `apps.json`, both README lists,
+and the actual `apps/` directories agree. Before deploying, create the Vercel project and add
+its project ID to `vercel-projects.json`; until then the full check reports that missing
+registration. The scaffold-generator idea follows
+[IT-Tools](https://github.com/CorentinTh/it-tools); no text, code, or assets were copied.
+
 ## Layout
 
 - `apps.json` — the source of truth for app names, descriptions, and public URLs
 - `apps/<name>` — each web service, including its README, DESIGN, CHANGELOG, tests, and Windows version
-- `scripts/` — static checks (including links, test presence, and secret patterns), running all app tests, Vercel build-skip decisions, and local serving
+- `scripts/` — static checks (including links, test presence, secret patterns, and registry consistency), new-app scaffolding, running all app tests, Vercel build-skip decisions, and local serving
 - `docs/deployment.md` — Vercel project settings and verification steps (Japanese: `docs/deployment.ja.md`)
 - `docs/third-party.md` — bundled libraries (Japanese: `docs/third-party.ja.md`)
 

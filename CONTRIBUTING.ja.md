@@ -29,6 +29,21 @@ npm run test:app -- amidaya
 
 ルート全体へ影響する変更では `npm run check` と `npm test` を実行します。
 
+## 新しいアプリの追加
+
+既存アプリを手で複製せず、雛形と登録を生成してください。
+
+```sh
+npm run new:app -- <name> --title "<表示名>" --description "<日本語の説明>" --description-en "<English description>"
+npm run check:app -- <name>
+npm run test:app -- <name>
+```
+
+その後、Vercelプロジェクト（Root Directoryは `apps/<name>`）を作成して
+`vercel-projects.json` へプロジェクトIDを登録し、全体の `npm run check` を実行してください。
+雛形生成の考え方は [IT-Tools](https://github.com/CorentinTh/it-tools) を参考にしました
+（文章・コード・素材の転用はありません）。
+
 ## リリース
 
 アプリ単位で版を上げる場合は、対象アプリの `package.json` と `CHANGELOG.md` を更新します。GitタグとGitHub Releaseを使う場合は、衝突を避けるため `<app>-vX.Y.Z` 形式にします。Windows版の実行ファイルは、対象アプリのビルド手順で生成します。

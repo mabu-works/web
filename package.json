@@ -20,6 +20,7 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "check:app": "node scripts/check.mjs",
+    "new:app": "node scripts/new-app.mjs",
     "test": "node scripts/test-all.mjs",
     "test:app": "node scripts/test-all.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",

@@ -29,6 +29,20 @@ npm run test:app -- amidaya
 
 For changes affecting the whole repository root, run `npm run check` and `npm test`.
 
+## Adding a new app
+
+Generate the scaffold and registry entries instead of copying an existing app by hand:
+
+```sh
+npm run new:app -- <name> --title "<display name>" --description "<Japanese description>" --description-en "<English description>"
+npm run check:app -- <name>
+npm run test:app -- <name>
+```
+
+Then create the Vercel project (Root Directory `apps/<name>`), add its project ID to
+`vercel-projects.json`, and run the full `npm run check`. The scaffold-generator idea follows
+[IT-Tools](https://github.com/CorentinTh/it-tools); no text, code, or assets were copied.
+
 ## Releases
 
 When bumping an app's version, update that app's `package.json` and `CHANGELOG.md`. If you use Git tags and GitHub Releases, use the `<app>-vX.Y.Z` form to avoid collisions. Windows executables are generated with each app's build steps.

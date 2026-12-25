@@ -60,11 +60,25 @@ npm run check
 
 `bosai` のテスト依存は、対象テストの実行時にlockfileから自動でインストールされます。
 
+新しいアプリを追加するときは、雛形と登録をまとめて生成します。
+
+```sh
+npm run new:app -- <name> --title "<表示名>" --description "<日本語の説明>" --description-en "<English description>"
+npm run check:app -- <name>
+npm run test:app -- <name>
+```
+
+`apps/<name>` の最小構成を作り、`apps.json` と英日READMEのアプリ一覧へ登録します。全体の
+`npm run check` では、`apps.json`・英日README一覧・実フォルダの三者一致も自動検査します。
+デプロイ前にVercelプロジェクトを作成し、`vercel-projects.json` へプロジェクトIDを登録して
+ください。それまでは全体のcheckがその不足を報告します。雛形生成の考え方は
+[IT-Tools](https://github.com/CorentinTh/it-tools) を参考にしました（文章・コード・素材の転用はありません）。
+
 ## 構成
 
 - `apps.json` — アプリ名・説明・公開URLの正本
 - `apps/<name>` — 各Webサービス。README、DESIGN、CHANGELOG、テスト、Windows版を含む
-- `scripts/` — 静的確認（リンク・テスト存在・秘密情報パターン含む）、全アプリテスト、Vercelのビルド省略判定、ローカル配信
+- `scripts/` — 静的確認（リンク・テスト存在・秘密情報パターン・三者一致含む）、新規アプリ雛形生成、全アプリテスト、Vercelのビルド省略判定、ローカル配信
 - `docs/deployment.ja.md` — Vercelプロジェクトの設定と確認手順（英語版: `docs/deployment.md`）
 - `docs/third-party.ja.md` — 同梱ライブラリの一覧（英語版: `docs/third-party.md`）
 
