@@ -1,16 +1,18 @@
 # Contributing
 
-## 作業の流れ
+[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
 
-1. Issueを作成し、対象アプリ、目的、完了条件を書きます。
-2. `main` から `<type>/<app>-<issue-number>-<slug>` 形式のブランチを作ります。複数アプリにまたがる場合は `<type>/repo-<issue-number>-<slug>` とします。
-3. 対象アプリのテストと静的確認を実行します。
-4. Pull Requestを作成し、Issueを `Closes #<number>` でリンクします。
-5. `main` へはRebase and mergeで取り込み、ブランチを削除します。
+## Workflow
 
-## コミットメッセージ
+1. Create an issue describing the target app, purpose, and definition of done.
+2. Create a branch from `main` in the form `<type>/<app>-<issue-number>-<slug>`. For changes spanning multiple apps, use `<type>/repo-<issue-number>-<slug>`.
+3. Run the target app's tests and static checks.
+4. Open a pull request and link the issue with `Closes #<number>`.
+5. Merge into `main` with "Rebase and merge", then delete the branch.
 
-Conventional Commits形式で、対象アプリをscopeに書きます。
+## Commit messages
+
+Use Conventional Commits with the target app as the scope.
 
 ```text
 feat(amidaya): add result sharing
@@ -18,21 +20,21 @@ fix(bosai): keep stream reconnects bounded
 docs(repo): update deployment guide
 ```
 
-## 確認コマンド
+## Verification commands
 
 ```sh
 npm run check:app -- amidaya
 npm run test:app -- amidaya
 ```
 
-ルート全体へ影響する変更では `npm run check` と `npm test` を実行します。
+For changes affecting the whole repository root, run `npm run check` and `npm test`.
 
-## リリース
+## Releases
 
-アプリ単位で版を上げる場合は、対象アプリの `package.json` と `CHANGELOG.md` を更新します。GitタグとGitHub Releaseを使う場合は、衝突を避けるため `<app>-vX.Y.Z` 形式にします。Windows版の実行ファイルは、対象アプリのビルド手順で生成します。
+When bumping an app's version, update that app's `package.json` and `CHANGELOG.md`. If you use Git tags and GitHub Releases, use the `<app>-vX.Y.Z` form to avoid collisions. Windows executables are generated with each app's build steps.
 
-## 注意
+## Notes
 
-- 秘密情報をコミットしないでください。設定は `.env` またはデプロイ先の環境変数へ置きます。
-- localStorageのキーや保存形式を変える場合は、既存データを移行できるようにしてください。
-- Service Workerのキャッシュ対象を変える場合は、キャッシュ名の更新要否を確認してください。
+- Do not commit secrets. Put configuration in `.env` or the deployment environment variables.
+- When changing localStorage keys or storage formats, make sure existing data can be migrated.
+- When changing what a Service Worker caches, check whether the cache name needs updating.

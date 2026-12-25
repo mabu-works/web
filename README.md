@@ -1,42 +1,49 @@
 # mabu-works web
 
-mabu-works のWebサービス25件をまとめたモノレポです。各アプリは `apps/<name>` に置き、VercelプロジェクトごとにRoot Directoryを指定して個別にデプロイします。
+[English](README.md) | [日本語](README.ja.md)
 
-個人サイトの `mabu` と、まぶさば公式サイトの `mabusaba` は、このリポジトリには含めず分離しています。
+## Overview
 
-## アプリ一覧
+A monorepo containing 25 mabu-works web services. Each app lives in `apps/<name>` and is
+deployed individually as its own Vercel project with that Root Directory.
 
-| アプリ                                | 説明                                                                                                           | 公開URL                                              |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [amidaya](apps/amidaya/README.md)     | あみだくじメーカー｜参加者と結果を入れてあみだを自動生成、結果画像で共有                                       | [amidaya.vercel.app](https://amidaya.vercel.app)     |
-| [bosai](apps/bosai/README.md)         | 地震・津波・天気の防災情報サイト（ATLAS連携）                                                                  | [bosai.vercel.app](https://bosai.vercel.app)         |
-| [chibigame](apps/chibigame/README.md) | ミニゲーム詰め合わせ｜反射神経・色違い当て・数字記憶                                                           | [chibigame.vercel.app](https://chibigame.vercel.app) |
-| [densha](apps/densha/README.md)       | 電車・新幹線の運行情報サイト｜全国8地域と新幹線の運行状況を一覧表示                                            | [densha.vercel.app](https://densha.vercel.app)       |
-| [dokukaki](apps/dokukaki/README.md)   | PDFや画像の上にペンや文字で書き込めるドキュメント書き込みツール                                                | [dokukaki.vercel.app](https://dokukaki.vercel.app)   |
-| [iropare](apps/iropare/README.md)     | 画像から色を抽出したり配色を作ったりできるカラーパレットツール                                                 | [iropare.vercel.app](https://iropare.vercel.app)     |
-| [kakupro](apps/kakupro/README.md)     | 架空プロフィール生成器｜ランダム生成したプロフィールをカード画像に                                             | [kakupro.vercel.app](https://kakupro.vercel.app)     |
-| [kujiya](apps/kujiya/README.md)       | 参加者リストから複数人をまとめて抽選できるツール                                                               | [kujiya.vercel.app](https://kujiya.vercel.app)       |
-| [miaq](apps/miaq/README.md)           | Make It a Quote Webメーカー｜引用画像ジェネレータ                                                              | [miaq.vercel.app](https://miaq.vercel.app)           |
-| [mikuji](apps/mikuji/README.md)       | おみくじ｜日替わりの運勢とラッキーアイテム、連続訪問の記録                                                     | [mikuji.vercel.app](https://mikuji.vercel.app)       |
-| [mozaya](apps/mozaya/README.md)       | 投稿前に画像の見せたくない部分をモザイクやぼかしで隠せる加工ツール                                             | [mozaya.vercel.app](https://mozaya.vercel.app)       |
-| [nazoya](apps/nazoya/README.md)       | 謎解き・暗号メーカー｜暗号化ツールと問題カード作成                                                             | [nazoya.vercel.app](https://nazoya.vercel.app)       |
-| [nisetsui](apps/nisetsui/README.md)   | Fake Tweet Webメーカー｜X風の投稿カード画像をブラウザで作成                                                    | [nisetsui.vercel.app](https://nisetsui.vercel.app)   |
-| [otoya](apps/otoya/README.md)         | 環境音ミキサー｜雨・波・風・焚き火・電車・夜の虫の音をブラウザで合成して重ね掛け                               | [otoya.vercel.app](https://otoya.vercel.app)         |
-| [pasuya](apps/pasuya/README.md)       | 推測されにくいパスワードを端末の中だけで生成するツール                                                         | [pasuya.vercel.app](https://pasuya.vercel.app)       |
-| [qruya](apps/qruya/README.md)         | URLやテキストからQRコードを作って保存できるツール                                                              | [qruya.vercel.app](https://qruya.vercel.app)         |
-| [rimoya](apps/rimoya/README.md)       | 画面共有・リモート操作「リモや」｜ブラウザだけでPCの画面を共有し、離れた場所からマウス・キーボードで操作できる | [rimoya.vercel.app](https://rimoya.vercel.app)       |
-| [ruletto](apps/ruletto/README.md)     | 汎用ルーレットメーカー｜項目を入れて回せるルーレット、設定URL共有対応                                          | [ruletto.vercel.app](https://ruletto.vercel.app)     |
-| [sabasute](apps/sabasute/README.md)   | サーバーステータス｜まぶ鯖Bot群の稼働状況                                                                      | [sabasute.vercel.app](https://sabasute.vercel.app)   |
-| [sekiya](apps/sekiya/README.md)       | 座席表に名前をランダムで割り当てる席替えツール                                                                 | [sekiya.vercel.app](https://sekiya.vercel.app)       |
-| [shindanya](apps/shindanya/README.md) | 診断メーカー｜名前で診断、結果カード画像を共有                                                                 | [shindanya.vercel.app](https://shindanya.vercel.app) |
-| [shuchuya](apps/shuchuya/README.md)   | 集中タイマー｜ポモドーロタイマーと集中時間の記録                                                               | [shuchuya.vercel.app](https://shuchuya.vercel.app)   |
-| [taipingu](apps/taipingu/README.md)   | 日本語タイピングゲーム｜ローマ字入力の速度と正確さを測定                                                       | [taipingu.vercel.app](https://taipingu.vercel.app)   |
-| [wadaiya](apps/wadaiya/README.md)     | 話題ガチャ｜雑談の話題109件                                                                                    | [wadaiya.vercel.app](https://wadaiya.vercel.app)     |
-| [wakeya](apps/wakeya/README.md)       | 参加者リストをグループに自動で振り分けるツール                                                                 | [wakeya.vercel.app](https://wakeya.vercel.app)       |
+The personal site `mabu` and the Mabu Saba official site `mabusaba` are kept in separate
+repositories and are not included here.
 
-## 開発
+## Apps
 
-必要なものは Node.js 22以上26以下です。リポジトリでは `.node-version` で24を指定しています。Windows版をビルドする場合は .NET 10 SDK も必要です。
+| App                                   | Description                                                                                                                  | URL                                                  |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [amidaya](apps/amidaya/README.md)     | Amidakuji (ghost leg) maker: enter participants and results to auto-generate a ladder and share the result as an image       | [amidaya.vercel.app](https://amidaya.vercel.app)     |
+| [bosai](apps/bosai/README.md)         | Disaster information site for earthquakes, tsunamis, and weather (ATLAS integration)                                         | [bosai.vercel.app](https://bosai.vercel.app)         |
+| [chibigame](apps/chibigame/README.md) | Mini-game collection: reflexes, spot-the-different-color, number memory                                                      | [chibigame.vercel.app](https://chibigame.vercel.app) |
+| [densha](apps/densha/README.md)       | Train and Shinkansen service status site listing 8 regions nationwide plus Shinkansen lines                                  | [densha.vercel.app](https://densha.vercel.app)       |
+| [dokukaki](apps/dokukaki/README.md)   | Document annotation tool for drawing and writing on PDFs and images                                                          | [dokukaki.vercel.app](https://dokukaki.vercel.app)   |
+| [iropare](apps/iropare/README.md)     | Color palette tool to extract colors from images and build color schemes                                                     | [iropare.vercel.app](https://iropare.vercel.app)     |
+| [kakupro](apps/kakupro/README.md)     | Fictional profile generator: turns a randomly generated profile into a card image                                            | [kakupro.vercel.app](https://kakupro.vercel.app)     |
+| [kujiya](apps/kujiya/README.md)       | Lottery tool that draws multiple winners at once from a participant list                                                     | [kujiya.vercel.app](https://kujiya.vercel.app)       |
+| [miaq](apps/miaq/README.md)           | Make It a Quote web maker: a quote image generator                                                                           | [miaq.vercel.app](https://miaq.vercel.app)           |
+| [mikuji](apps/mikuji/README.md)       | Omikuji fortune slips: daily fortune, lucky item, and visit streak records                                                   | [mikuji.vercel.app](https://mikuji.vercel.app)       |
+| [mozaya](apps/mozaya/README.md)       | Image tool to hide parts you do not want to show with mosaic or blur before posting                                          | [mozaya.vercel.app](https://mozaya.vercel.app)       |
+| [nazoya](apps/nazoya/README.md)       | Puzzle and cipher maker: encryption tools and question card creation                                                         | [nazoya.vercel.app](https://nazoya.vercel.app)       |
+| [nisetsui](apps/nisetsui/README.md)   | Fake Tweet web maker: create X-style post card images in the browser                                                         | [nisetsui.vercel.app](https://nisetsui.vercel.app)   |
+| [otoya](apps/otoya/README.md)         | Ambient sound mixer: synthesize and layer rain, waves, wind, a campfire, trains, and night insects in the browser            | [otoya.vercel.app](https://otoya.vercel.app)         |
+| [pasuya](apps/pasuya/README.md)       | Generates hard-to-guess passwords entirely on your device                                                                    | [pasuya.vercel.app](https://pasuya.vercel.app)       |
+| [qruya](apps/qruya/README.md)         | Creates and saves QR codes from URLs and text                                                                                | [qruya.vercel.app](https://qruya.vercel.app)         |
+| [rimoya](apps/rimoya/README.md)       | Screen sharing and remote control "Rimoya": share a PC screen in the browser and operate it remotely with mouse and keyboard | [rimoya.vercel.app](https://rimoya.vercel.app)       |
+| [ruletto](apps/ruletto/README.md)     | General-purpose roulette maker: enter items and spin, with shareable setting URLs                                            | [ruletto.vercel.app](https://ruletto.vercel.app)     |
+| [sabasute](apps/sabasute/README.md)   | Server status: operating status of the Mabu Saba bots                                                                        | [sabasute.vercel.app](https://sabasute.vercel.app)   |
+| [sekiya](apps/sekiya/README.md)       | Seat-shuffling tool that randomly assigns names to a seating chart                                                           | [sekiya.vercel.app](https://sekiya.vercel.app)       |
+| [shindanya](apps/shindanya/README.md) | Diagnosis maker: name-based diagnoses with shareable result card images                                                      | [shindanya.vercel.app](https://shindanya.vercel.app) |
+| [shuchuya](apps/shuchuya/README.md)   | Focus timer: Pomodoro timer with focus-time records                                                                          | [shuchuya.vercel.app](https://shuchuya.vercel.app)   |
+| [taipingu](apps/taipingu/README.md)   | Japanese typing game measuring romaji input speed and accuracy                                                               | [taipingu.vercel.app](https://taipingu.vercel.app)   |
+| [wadaiya](apps/wadaiya/README.md)     | Topic gacha: 109 conversation topics                                                                                         | [wadaiya.vercel.app](https://wadaiya.vercel.app)     |
+| [wakeya](apps/wakeya/README.md)       | Automatically splits a participant list into groups                                                                          | [wakeya.vercel.app](https://wakeya.vercel.app)       |
+
+## Development
+
+Node.js 22 to 26 is required; the repository pins 24 in `.node-version`. Building the Windows
+versions also requires the .NET 10 SDK.
 
 ```sh
 npm run check
@@ -45,7 +52,7 @@ npm run test:app -- amidaya
 npm run check:app -- amidaya
 ```
 
-1つのアプリだけ確認する場合は、そのディレクトリでも実行できます。
+To work on a single app, you can also run commands in its directory.
 
 ```sh
 cd apps/amidaya
@@ -54,20 +61,29 @@ npm test
 npm run check
 ```
 
-`bosai` のテスト依存は、対象テストの実行時にlockfileから自動でインストールされます。
+Test dependencies for `bosai` are installed automatically from its lockfile when its tests run.
 
-## 構成
+## Layout
 
-- `apps.json` — アプリ名・説明・公開URLの正本
-- `apps/<name>` — 各Webサービス。README、DESIGN、CHANGELOG、テスト、Windows版を含む
-- `scripts/` — 静的確認（リンク・テスト存在・秘密情報パターン含む）、全アプリテスト、Vercelのビルド省略判定、ローカル配信
-- `docs/deployment.md` — Vercelプロジェクトの設定と確認手順
-- `docs/third-party.md` — 同梱ライブラリの一覧
+- `apps.json` — the source of truth for app names, descriptions, and public URLs
+- `apps/<name>` — each web service, including its README, DESIGN, CHANGELOG, tests, and Windows version
+- `scripts/` — static checks (including links, test presence, and secret patterns), running all app tests, Vercel build-skip decisions, and local serving
+- `docs/deployment.md` — Vercel project settings and verification steps (Japanese: `docs/deployment.ja.md`)
+- `docs/third-party.md` — bundled libraries (Japanese: `docs/third-party.ja.md`)
 
-## デプロイ
+## Deployment
 
-Vercelプロジェクトごとに、このリポジトリをGit連携し、Root Directoryを `apps/<name>` に設定します。ドメイン、環境変数、Production Branchはプロジェクト側で維持します。詳しくは [docs/deployment.md](docs/deployment.md) を参照してください。
+Each Vercel project is Git-linked to this repository with its Root Directory set to
+`apps/<name>`. Domains, environment variables, and the Production Branch are maintained on the
+project side. See [docs/deployment.md](docs/deployment.md) for details.
 
-## ライセンス
+## License
 
-MIT License。詳細は [LICENSE](LICENSE) を参照してください。
+MIT License. See [LICENSE](LICENSE) for details.
+
+## Related documents
+
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Deployment guide](docs/deployment.md)
+- [Bundled libraries](docs/third-party.md)
