@@ -1,12 +1,18 @@
-name: Bug report
-description: バグ報告
+name: Bug report / バグ報告
+description: Report a bug / バグを報告する（1イシュー1話題。小さい話題ごとに分けてください）
 labels: [bug]
-title: "[Bug] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue per small topic. Split larger problems into separate issues.
+        イシューは小さい話題ごとに一つ作成してください。大きな問題は分けてください。
+        Never paste secrets (tokens, passwords, personal information); mask them first.
+        秘密情報（トークン・パスワード・個人情報）は貼らず、伏せてください。
   - type: dropdown
     id: app
     attributes:
-      label: 対象アプリ
+      label: App / 対象アプリ
       options:
         - amidaya
         - bosai
@@ -39,24 +45,24 @@ body:
   - type: textarea
     id: symptom
     attributes:
-      label: 症状
-      description: 何が起きたのか
+      label: Symptom / 症状
+      description: What happened? / 何が起きたか
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 再現手順
+      label: Steps to reproduce / 再現手順
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: 期待する動作
+      label: Expected behavior / 期待する動作
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: 環境
-      description: バージョン、ブラウザ、OSなど
+      label: Environment / 環境
+      description: Version, browser, OS, etc. / バージョン、ブラウザ、OSなど
