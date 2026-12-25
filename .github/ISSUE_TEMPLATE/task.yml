@@ -1,5 +1,6 @@
 name: Task / Feature
 description: 作業・機能追加
+labels: [task]
 title: "[Task] "
 body:
   - type: dropdown

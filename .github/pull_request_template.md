@@ -24,3 +24,6 @@ Closes #
 - [ ] Documentation updated (README / DESIGN / CHANGELOG) if needed
 - [ ] Vercel Root Directory、環境変数、ドメインへの影響を確認した
 - [ ] UI変更時はスクリーンショットを添付した
+
+- [ ] Progress, decisions, verification results, and remaining work are
+      recorded as memo comments on the issue
