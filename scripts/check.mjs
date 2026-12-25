@@ -45,8 +45,7 @@ const secretPatterns = [
 ];
 const placeholderRe =
   /^(?:\$|\{\{|<|x+$)|test|fake|example|dummy|sample|placeholder|change[-_]?me|your[-_]|choose/i;
-const binaryExt =
-  /\.(?:png|jpe?g|gif|webp|ico|woff2?|ttf|otf|mp3|mp4|zip|pdf|dll|exe|jar|class)$/i;
+const binaryExt = /\.(?:png|jpe?g|gif|webp|ico|woff2?|ttf|otf|mp3|mp4|zip|pdf|dll|exe|jar|class)$/i;
 
 function scanSecrets(file) {
   const relative = path.relative(root, file);
