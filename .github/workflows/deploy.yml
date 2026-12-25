@@ -90,17 +90,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      # 📌 CLIの破壊的変更で突然壊れないよう版を固定する（更新は意図的に行う）
       - name: Vercel CLI の導入
-        run: npm install --global vercel@latest
+        run: npm install --global vercel@69.10.0
       - name: 本番デプロイ
         shell: bash
         env:
+          # 🔐 トークンは引数で渡さず、CLIに環境変数から読ませる
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           APP: ${{ matrix.app }}
         run: |
           set -euo pipefail
           export VERCEL_ORG_ID=$(node -e "console.log(require('./vercel-projects.json').orgId)")
           export VERCEL_PROJECT_ID=$(node -e "console.log(require('./vercel-projects.json').projects[process.env.APP])")
-          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-          vercel build --prod --token="$VERCEL_TOKEN"
-          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          vercel pull --yes --environment=production
+          vercel build --prod
+          vercel deploy --prebuilt --prod
