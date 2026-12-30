@@ -192,6 +192,39 @@ if (requested.length === 0) {
   }
 }
 
+if (requested.length === 0) {
+  // 🔗 Markdownの相対リンク切れを検査する（外部URL・アンカーは対象外）
+  for (const file of walk(root)) {
+    if (!file.endsWith(".md")) continue;
+    const relative = path.relative(root, file);
+    const text = readFileSync(file, "utf8");
+    for (const match of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+      const reference = match[1].trim().replace(/^<|>$/g, "").split(/\s+/)[0];
+      if (
+        !reference ||
+        reference.startsWith("#") ||
+        /^[a-z][a-z0-9+.-]*:/i.test(reference) ||
+        reference.startsWith("//")
+      ) {
+        continue;
+      }
+      let clean;
+      try {
+        clean = decodeURIComponent(reference.split("#")[0].split("?")[0]);
+      } catch {
+        failures.push(`${relative}: リンクとして読めません (${reference})`);
+        continue;
+      }
+      if (!clean) continue;
+      const candidate = path.resolve(path.dirname(file), clean);
+      const inside = path.relative(root, candidate);
+      if (inside.startsWith("..") || path.isAbsolute(inside) || !existsSync(candidate)) {
+        failures.push(`${relative}: 参照先がありません (${reference})`);
+      }
+    }
+  }
+}
+
 for (const app of apps) {
   const appRoot = path.join(root, "apps", app.name);
   if (!existsSync(appRoot)) {

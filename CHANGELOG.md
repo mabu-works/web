@@ -7,6 +7,8 @@ mabu-works/web 全体の変更履歴です。25アプリのモノレポのため
 
 ## [Unreleased]
 
+- 全体の静的確認（`scripts/check.mjs`、引数なし実行時）へMarkdownの相対リンク切れ検査を追加した（外部URL・アンカーは対象外。`apps/` 配下のサイト表示・コードの挙動は変更なし）
+
 - 依存関係の安定化として、CIにルートとロックのあるアプリ（bosai）の依存監査（`npm audit --package-lock-only --audit-level=low`）を追加し、NuGetのDependabotを週次・minor/patchグループ化へそろえ、更新・戻し手順をCONTRIBUTINGへ明記した（`apps/`配下は変更なし）。
 
 - 新規アプリ雛形生成スクリプト `scripts/new-app.mjs`（`npm run new:app`）を追加した。
