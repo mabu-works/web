@@ -34,11 +34,11 @@ function makeRoot() {
   ];
   writeFileSync(
     path.join(root, "README.md"),
-    `A monorepo containing 1 mabu-works web services.\n\n${formatMarkdownTable(["App", "Description", "URL"], [rowEn]).join("\n")}\n`,
+    `mabu-works のWebサービス1件をまとめたモノレポです。\n\n${formatMarkdownTable(["アプリ", "説明", "公開URL"], [rowJa]).join("\n")}\n`,
   );
   writeFileSync(
-    path.join(root, "README.ja.md"),
-    `mabu-works のWebサービス1件をまとめたモノレポです。\n\n${formatMarkdownTable(["アプリ", "説明", "公開URL"], [rowJa]).join("\n")}\n`,
+    path.join(root, "README.en.md"),
+    `A monorepo containing 1 mabu-works web services.\n\n${formatMarkdownTable(["App", "Description", "URL"], [rowEn]).join("\n")}\n`,
   );
   writeFileSync(
     path.join(root, "vercel-projects.json"),
@@ -118,12 +118,12 @@ test("生成と登録が三者一致し、最小構成がそろう", () => {
       {
         label: "README.md",
         text: readFileSync(path.join(root, "README.md"), "utf8"),
-        checkDescription: false,
+        checkDescription: true,
       },
       {
-        label: "README.ja.md",
-        text: readFileSync(path.join(root, "README.ja.md"), "utf8"),
-        checkDescription: true,
+        label: "README.en.md",
+        text: readFileSync(path.join(root, "README.en.md"), "utf8"),
+        checkDescription: false,
       },
     ],
   });

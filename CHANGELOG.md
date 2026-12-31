@@ -7,6 +7,8 @@ mabu-works/web 全体の変更履歴です。25アプリのモノレポのため
 
 ## [Unreleased]
 
+- READMEを日本語正本へ統一した: 日本語版を `README.md`、英語版を `README.en.md` とし、言語切替リンクを更新した（旧 `README.ja.md` は廃止）
+
 - 依存関係の安定化として、CIにルートとロックのあるアプリ（bosai）の依存監査（`npm audit --package-lock-only --audit-level=low`）を追加し、NuGetのDependabotを週次・minor/patchグループ化へそろえ、更新・戻し手順をCONTRIBUTINGへ明記した（`apps/`配下は変更なし）。
 
 - 新規アプリ雛形生成スクリプト `scripts/new-app.mjs`（`npm run new:app`）を追加した。

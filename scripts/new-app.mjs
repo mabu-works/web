@@ -574,8 +574,8 @@ export function createApp({
   // 📖 書き込み前に必要なファイルを全部読み、衝突と不足を先に検出する
   const readRoot = (file) => readFileSync(path.join(root, file), "utf8");
   const manifest = JSON.parse(readRoot("apps.json"));
-  const readmeEn = readRoot("README.md");
-  const readmeJa = readRoot("README.ja.md");
+  const readmeJa = readRoot("README.md");
+  const readmeEn = readRoot("README.en.md");
   const deployTargets = JSON.parse(readRoot("vercel-projects.json"));
   const licenseText = readRoot("LICENSE");
   const appDirectory = path.join(root, "apps", name);
@@ -583,9 +583,9 @@ export function createApp({
   if (manifest.some((app) => app.name === name)) collisions.push("apps.json");
   if (existsSync(appDirectory)) collisions.push(`apps/${name}`);
   if (deployTargets.projects?.[name]) collisions.push("vercel-projects.json");
-  if (parseReadmeAppRows(readmeEn).some((row) => row.name === name)) collisions.push("README.md");
+  if (parseReadmeAppRows(readmeEn).some((row) => row.name === name)) collisions.push("README.en.md");
   if (parseReadmeAppRows(readmeJa).some((row) => row.name === name)) {
-    collisions.push("README.ja.md");
+    collisions.push("README.md");
   }
   if (collisions.length > 0) {
     throw new Error(
@@ -614,8 +614,8 @@ export function createApp({
   }
   const rootUpdates = {
     "apps.json": `${JSON.stringify(nextManifest, null, 2)}\n`,
-    "README.md": nextReadmeEn,
-    "README.ja.md": nextReadmeJa,
+    "README.md": nextReadmeJa,
+    "README.en.md": nextReadmeEn,
   };
   if (vercelProjectId) {
     const projects = { ...deployTargets.projects, [name]: vercelProjectId };
@@ -635,7 +635,7 @@ export function createApp({
   const warnings = [];
   if (!cleanDescriptionEn) {
     warnings.push(
-      "英語の説明（--description-en）がないため、README.mdへ日本語の説明を入れました。英訳してください。",
+      "英語の説明（--description-en）がないため、README.en.mdへ日本語の説明を入れました。英訳してください。",
     );
   }
   if (!homepage) {

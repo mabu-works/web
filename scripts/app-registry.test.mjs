@@ -40,8 +40,8 @@ function fixture() {
     manifest,
     directories: ["alpha", "beta"],
     readmes: [
-      { label: "README.md", text: readme(2, rowsEn, false), checkDescription: false },
-      { label: "README.ja.md", text: readme(2, rowsJa, true), checkDescription: true },
+      { label: "README.md", text: readme(2, rowsJa, true), checkDescription: true },
+      { label: "README.en.md", text: readme(2, rowsEn, false), checkDescription: false },
     ],
   };
 }
@@ -60,7 +60,7 @@ test("実フォルダの過不足を検出する", () => {
 
 test("READMEの行不足・説明ずれ・件数ずれを検出する", () => {
   const input = fixture();
-  input.readmes[1].text = readme(
+  input.readmes[0].text = readme(
     3,
     [["[alpha](apps/alpha/README.md)", "違う説明", "[alpha.vercel.app](https://alpha.vercel.app)"]],
     true,
@@ -74,7 +74,7 @@ test("READMEの行不足・説明ずれ・件数ずれを検出する", () => {
 test("READMEにだけある行と名前順の崩れを検出する", () => {
   const input = fixture();
   input.manifest = [manifest[1], manifest[0]];
-  input.readmes[0].text = readme(
+  input.readmes[1].text = readme(
     2,
     [
       ["[beta](apps/beta/README.md)", "beta tool", "[beta.vercel.app](https://beta.vercel.app)"],

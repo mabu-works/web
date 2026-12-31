@@ -144,12 +144,12 @@ if (requested.length === 0) {
         {
           label: "README.md",
           text: readFileSync(path.join(root, "README.md"), "utf8"),
-          checkDescription: false,
+          checkDescription: true,
         },
         {
-          label: "README.ja.md",
-          text: readFileSync(path.join(root, "README.ja.md"), "utf8"),
-          checkDescription: true,
+          label: "README.en.md",
+          text: readFileSync(path.join(root, "README.en.md"), "utf8"),
+          checkDescription: false,
         },
       ],
     }),
