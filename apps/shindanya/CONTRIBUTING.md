@@ -1,29 +1,23 @@
-# Contributing
+# コントリビューション
 
-This app lives in the `mabu-works/web` monorepo at `apps/shindanya`.
-See the root `CONTRIBUTING.md` for the shared workflow.
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-## Development workflow
+このアプリは `mabu-works/web` モノレポの `apps/shindanya` にあります。共通の流れはルートの `CONTRIBUTING.md` を参照してください。
 
-1. **Open an issue first.** Every change starts with an issue (use the
-   issue templates). Describe the purpose, the planned work, and the
-   definition of done.
-2. **Create a branch from `main`** named `<type>/shindanya-<issue-number>-<slug>`,
-   e.g. `feat/shindanya-12-test-command`, `fix/shindanya-9-summary-resend`.
-3. **Implement and test.** Run the project's checks locally; both must pass:
-   - `npm run check` — JavaScript syntax check
-   - `npm test` — unit tests for the pure diagnosis logic (Node's built-in
-     test runner, no dependencies)
-   - For the Windows companion under `windows/`, run `windows/build.sh`
-     (or `build.bat` on Windows) and confirm the publish succeeds.
-4. **Open a pull request.** Fill in the PR template and link the issue
-   with `Closes #<number>`.
-5. **Merge with "Rebase and merge"** to keep the history of `main`
-   linear, then delete the branch.
+## 開発の流れ
 
-## Commit messages
+1. **まずイシューを開く。** すべての変更はイシューから始めます（イシューテンプレートを使用）。目的、予定する作業、完了の定義を書いてください。
+2. **`main` からブランチを作成**し、名前は `<type>/shindanya-<issue-number>-<slug>` とします（例: `feat/shindanya-12-test-command`、`fix/shindanya-9-summary-resend`）。
+3. **実装してテストする。** プロジェクトのチェックをローカルで実行し、どちらも通過しなければなりません。
+   - `npm run check` — JavaScriptの構文チェック
+   - `npm test` — 純粋な診断ロジックの単体テスト（Node組み込みのテストランナー、依存なし）
+   - `windows/` 配下のWindowsコンパニオンについては、`windows/build.sh`（Windowsでは `build.bat`）を実行し、発行が成功することを確認してください。
+4. **プルリクエストを開く。** PRテンプレートを埋め、`Closes #<number>` でイシューとリンクしてください。
+5. **「Rebase and merge」でマージ**して `main` の履歴を直線に保ち、その後ブランチを削除してください。
 
-Commit messages use **Conventional Commits with English subjects**:
+## コミットメッセージ
+
+コミットメッセージは **英語の件名によるConventional Commits** を使います。
 
 ```
 feat: add master data counts display
@@ -31,17 +25,13 @@ fix: persist the posted date to stop re-sending after restarts
 docs: update documentation for v1.1.1
 ```
 
-Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`.
+使用する型: `feat`、`fix`、`docs`、`test`、`chore`、`refactor`。
 
-## Releases
+## リリース
 
-Releases are cut from `main`: bump the version, tag `shindanya-vX.Y.Z`, and publish
-a GitHub Release with notes only (no binaries are attached).
+リリースは `main` から切り出します。バージョンを上げ、`shindanya-vX.Y.Z` のタグを付け、ノートのみのGitHub Releaseを公開します（バイナリは添付しません）。
 
-## Notes
+## 注意
 
-- Never commit secrets. This site has no build step and no runtime
-  configuration; it is deployed as static files.
-- The diagnosis data (themes and result texts) is content shared with the
-  Windows companion. When editing it, keep both `app.js` and
-  `windows/Program.cs` in sync — the unit tests pin the web copy.
+- 秘密をコミットしないでください。このサイトにはビルド工程も実行時設定もありません。静的ファイルとしてデプロイされます。
+- 診断データ（テーマと結果文）は、Windowsコンパニオンと共有されるコンテンツです。編集する際は `app.js` と `windows/Program.cs` の両方を同期させてください。単体テストはWeb側コピーを固定しています。

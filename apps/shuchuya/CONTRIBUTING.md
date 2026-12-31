@@ -1,27 +1,23 @@
-# Contributing
+# コントリビューション
 
-This project follows the unified development workflow shared across the
-maintainer's repositories.
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-## Development workflow
+このプロジェクトは、メンテナーのリポジトリ全体で共通の統一開発フローを採用しています。
 
-1. **Open an issue first.** Every change starts with an issue (use the
-   issue templates). Describe the purpose, the planned work, and the
-   definition of done.
-2. **Create a branch from `main`** named `<type>/shuchuya-<issue-number>-<slug>`,
-   e.g. `feat/shuchuya-12-test-command`, `fix/shuchuya-9-summary-resend`.
-3. **Implement and test.** Run the checks for the part you touched:
-   - Web app: `npm test` (pure-logic unit tests for `timer-core.js`)
-   - Windows app logic: `dotnet run --project windows/tests/ShuchuyaLogicTests.csproj`
-   - Windows app build: `windows/build.bat` (Windows) or `windows/build.sh`
-4. **Open a pull request.** Fill in the PR template and link the issue
-   with `Closes #<number>`.
-5. **Merge with "Rebase and merge"** to keep the history of `main`
-   linear, then delete the branch.
+## 開発の流れ
 
-## Commit messages
+1. **まずイシューを開く。** すべての変更はイシューから始めます（イシューテンプレートを使用）。目的、予定する作業、完了の定義を書いてください。
+2. **`main` からブランチを作成**し、名前は `<type>/shuchuya-<issue-number>-<slug>` とします（例: `feat/shuchuya-12-test-command`、`fix/shuchuya-9-summary-resend`）。
+3. **実装してテストする。** 触れた部分のチェックを実行してください。
+   - Webアプリ: `npm test`（`timer-core.js` の純粋ロジック単体テスト）
+   - Windowsアプリのロジック: `dotnet run --project windows/tests/ShuchuyaLogicTests.csproj`
+   - Windowsアプリのビルド: `windows/build.bat`（Windows）または `windows/build.sh`**
+4. **プルリクエストを開く。** PRテンプレートを埋め、`Closes #<number>` でイシューとリンクしてください。
+5. **「Rebase and merge」でマージ**して `main` の履歴を直線に保ち、その後ブランチを削除してください。
 
-Commit messages use **Conventional Commits with English subjects**:
+## コミットメッセージ
+
+コミットメッセージは **英語の件名によるConventional Commits** を使います。
 
 ```
 feat: add master data counts display
@@ -29,20 +25,13 @@ fix: persist the posted date to stop re-sending after restarts
 docs: update documentation for v1.1.1
 ```
 
-Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`.
+使用する型: `feat`、`fix`、`docs`、`test`、`chore`、`refactor`。
 
-## Releases
+## リリース
 
-Releases are cut from `main`: bump the version, tag `shuchuya-vX.Y.Z`, and publish
-a GitHub Release with notes only (no binaries are attached), unless the
-project documents otherwise.
+リリースは `main` から切り出します。バージョンを上げ、`shuchuya-vX.Y.Z` のタグを付け、プロジェクト側で別途定めがない限り、ノートのみのGitHub Releaseを公開します（バイナリは添付しません）。
 
-## Notes
+## 注意
 
-- Never commit secrets. This project has no secrets; the web app is a
-  fully static site and the Windows app stores its data locally under
-  `%APPDATA%\Shuchuya\`.
-- Do not change the `localStorage` keys or the saved-data formats
-  (`shuchuya-settings-v1`, `shuchuya-stats-v1`, `shuchuya-theme`, and the
-  Windows `data.json` shape) without a migration plan: existing users'
-  settings and stats depend on them.
+- 秘密をコミットしないでください。このプロジェクトには秘密がありません。Webアプリは完全な静的サイトで、Windowsアプリはデータを `%APPDATA%\Shuchuya\` 配下にローカル保存します。
+- 移行計画なしに `localStorage` のキーや保存データの形式（`shuchuya-settings-v1`、`shuchuya-stats-v1`、`shuchuya-theme`、Windowsの `data.json` の形）を変更しないでください。既存ユーザーの設定と統計がそれらに依存しています。

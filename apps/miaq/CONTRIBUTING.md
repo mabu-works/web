@@ -1,29 +1,23 @@
-# Contributing
+# コントリビューション
 
-This app lives in the `mabu-works/web` monorepo at `apps/miaq`.
-See the root `CONTRIBUTING.md` for the shared workflow.
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-## Development workflow
+このアプリは `mabu-works/web` モノレポの `apps/miaq` にあります。共通の流れはルートの `CONTRIBUTING.md` を参照してください。
 
-1. **Open an issue first.** Every change starts with an issue (use the
-   issue templates). Describe the purpose, the planned work, and the
-   definition of done.
-2. **Create a branch from `main`** named `<type>/miaq-<issue-number>-<slug>`,
-   e.g. `feat/miaq-12-test-command`, `fix/miaq-9-summary-resend`.
-3. **Implement and test.** Run the checks locally; all of them must pass:
-   - `npm test` — unit tests for the pure layout logic in `js/quote.js`
-   - `npm run check` — `node --check` over the site's JavaScript
-   - For the Windows version: `windows/build.bat` (Windows) or
-     `windows/build.sh` (this Linux environment) must produce
-     `windows/dist/Miaq.exe`.
-4. **Open a pull request.** Fill in the PR template and link the issue
-   with `Closes #<number>`.
-5. **Merge with "Rebase and merge"** to keep the history of `main`
-   linear, then delete the branch.
+## 開発の流れ
 
-## Commit messages
+1. **まずイシューを開く。** すべての変更はイシューから始めます（イシューテンプレートを使用）。目的、予定する作業、完了の定義を書いてください。
+2. **`main` からブランチを作成**し、名前は `<type>/miaq-<issue-number>-<slug>` とします（例: `feat/miaq-12-test-command`、`fix/miaq-9-summary-resend`）。
+3. **実装してテストする。** チェックをローカルで実行し、すべて通過しなければなりません。
+   - `npm test` — `js/quote.js` の純粋なレイアウトロジックの単体テスト
+   - `npm run check` — サイトのJavaScriptへの `node --check`
+   - Windows版の場合: `windows/build.bat`（Windows）または `windows/build.sh`（このLinux環境）で `windows/dist/Miaq.exe` を生成しなければなりません。
+4. **プルリクエストを開く。** PRテンプレートを埋め、`Closes #<number>` でイシューとリンクしてください。
+5. **「Rebase and merge」でマージ**して `main` の履歴を直線に保ち、その後ブランチを削除してください。
 
-Commit messages use **Conventional Commits with English subjects**:
+## コミットメッセージ
+
+コミットメッセージは **英語の件名によるConventional Commits** を使います。
 
 ```
 feat: add master data counts display
@@ -31,16 +25,13 @@ fix: persist the posted date to stop re-sending after restarts
 docs: update documentation for v1.0.0
 ```
 
-Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`.
+使用する型: `feat`、`fix`、`docs`、`test`、`chore`、`refactor`。
 
-## Releases
+## リリース
 
-Releases are cut from `main`: bump the version, tag `miaq-vX.Y.Z`, and publish
-a GitHub Release with notes only (no binaries are attached), unless the
-project documents otherwise.
+リリースは `main` から切り出します。バージョンを上げ、`miaq-vX.Y.Z` のタグを付け、プロジェクト側で別途定めがない限り、ノートのみのGitHub Releaseを公開します（バイナリは添付しません）。
 
-## Notes
+## 注意
 
-- The web app is a build-free static site: what is in the repository is
-  what gets deployed to Vercel. Keep it dependency-free.
-- Never commit secrets. `.env*` files are git-ignored.
+- Webアプリはビルド不要の静的サイトです。リポジトリにあるものがそのままVercelへデプロイされます。依存なしを保ってください。
+- 秘密をコミットしないでください。`.env*` ファイルはgitignoreされています。

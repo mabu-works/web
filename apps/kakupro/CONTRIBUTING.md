@@ -1,28 +1,22 @@
-# Contributing
+# コントリビューション
 
-This app lives in the `mabu-works/web` monorepo at `apps/kakupro`.
-See the root `CONTRIBUTING.md` for the shared workflow.
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-## Development workflow
+このアプリは `mabu-works/web` モノレポの `apps/kakupro` にあります。共通の流れはルートの `CONTRIBUTING.md` を参照してください。
 
-1. **Open an issue first.** Every change starts with an issue (use the
-   issue templates). Describe the purpose, the planned work, and the
-   definition of done.
-2. **Create a branch from `main`** named `<type>/kakupro-<issue-number>-<slug>`,
-   e.g. `feat/kakupro-12-test-command`, `fix/kakupro-9-summary-resend`.
-3. **Implement and test.** Run the project's checks locally; all must pass:
-   - Web: `npm run check` (syntax) and `npm test` (unit tests, Node only,
-     no dependencies to install).
-   - Windows: `windows/build.sh` (or `windows/build.bat` on Windows)
-     must produce `windows/dist/Kakupro.exe`.
-4. **Open a pull request.** Fill in the PR template and link the issue
-   with `Closes #<number>`.
-5. **Merge with "Rebase and merge"** to keep the history of `main`
-   linear, then delete the branch.
+## 開発の流れ
 
-## Commit messages
+1. **まずイシューを開く。** すべての変更はイシューから始めます（イシューテンプレートを使用）。目的、予定する作業、完了の定義を書いてください。
+2. **`main` からブランチを作成**し、名前は `<type>/kakupro-<issue-number>-<slug>` とします（例: `feat/kakupro-12-test-command`、`fix/kakupro-9-summary-resend`）。
+3. **実装してテストする。** プロジェクトのチェックをローカルで実行し、すべて通過しなければなりません。
+   - Web: `npm run check`（構文）と `npm test`（単体テスト、Nodeのみ、インストールする依存なし）。
+   - Windows: `windows/build.sh`（Windowsでは `windows/build.bat`）で `windows/dist/Kakupro.exe` を生成しなければなりません。
+4. **プルリクエストを開く。** PRテンプレートを埋め、`Closes #<number>` でイシューとリンクしてください。
+5. **「Rebase and merge」でマージ**して `main` の履歴を直線に保ち、その後ブランチを削除してください。
 
-Commit messages use **Conventional Commits with English subjects**:
+## コミットメッセージ
+
+コミットメッセージは **英語の件名によるConventional Commits** を使います。
 
 ```
 feat: add master data counts display
@@ -30,18 +24,13 @@ fix: persist the posted date to stop re-sending after restarts
 docs: update documentation for v1.1.1
 ```
 
-Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`.
+使用する型: `feat`、`fix`、`docs`、`test`、`chore`、`refactor`。
 
-## Releases
+## リリース
 
-Releases are cut from `main`: bump the version, tag `kakupro-vX.Y.Z`, and publish
-a GitHub Release with notes only (no binaries are attached). The Windows
-app is built by each user with `windows/build.bat` / `build.sh`.
+リリースは `main` から切り出します。バージョンを上げ、`kakupro-vX.Y.Z` のタグを付け、ノートのみのGitHub Releaseを公開します（バイナリは添付しません）。Windowsアプリは各ユーザーが `windows/build.bat` / `build.sh` でビルドします。
 
-## Notes
+## 注意
 
-- Never commit secrets. Configuration goes in `.env` (see `.env.example`
-  if present); `.env` is git-ignored.
-- The profile data pools live in `js/profile-core.js` (Web) and
-  `windows/Program.cs` (Windows). Keep both in sync; the unit tests pin
-  the pool counts and contents rules for the Web copy.
+- 秘密をコミットしないでください。設定は `.env` に入れます（あれば `.env.example` を参照）。`.env` はgitignoreされています。
+- プロフィールデータのプールは `js/profile-core.js`（Web）と `windows/Program.cs`（Windows）にあります。両方を同期させてください。単体テストはWeb側コピーのプール件数と内容のルールを固定しています。

@@ -1,35 +1,35 @@
-# Deployment Guide
+# デプロイ手順
 
-[English](deployment.md) | [日本語](deployment.ja.md)
+[English](deployment.en.md) | [日本語](deployment.md)
 
-## Vercel project settings
+## Vercelプロジェクト設定
 
-Each app is deployed as its own Vercel project.
+各アプリは個別のVercelプロジェクトとしてデプロイします。
 
-- Git repository: `mabu-works/web`
+- Gitリポジトリ: `mabu-works/web`
 - Production Branch: `main`
 - Root Directory: `apps/<name>`
 - Framework Preset: Other
-- Build Command / Output Directory: unset in principle
-- Domains and environment variables: maintained on the project side
+- Build Command / Output Directory: 原則として未設定
+- ドメインと環境変数: プロジェクト側で維持
 
-The `ignoreCommand` in `apps/<name>/vercel.json` skips the build on pushes that do not change the target app or the shared scripts.
+`apps/<name>/vercel.json` の `ignoreCommand` が、対象アプリと共有スクリプトに変更がないpushではビルドを省略します。
 
-## Environment variables
+## 環境変数
 
-- `bosai`: `A2S_TOKEN` is required. `A2S_UPSTREAM_BASE` can change the upstream URL if needed.
-- `densha`, `sabasute`: no required environment variables.
+- `bosai`: `A2S_TOKEN` が必須です。必要に応じて `A2S_UPSTREAM_BASE` で上流URLを変更できます。
+- `densha`、`sabasute`: 必須の環境変数はありません。
 
-Never write secrets in the repository; set them in the Vercel project's environment variables.
+秘密情報はリポジトリへ書かず、Vercelプロジェクトの環境変数へ設定します。
 
-## Post-deployment checks
+## デプロイ後確認
 
-1. The top page, CSS, JavaScript, icons, manifest, and Service Worker return 200
-2. `bosai` responds at `/api/a2s/status`, `densha` at `/api/overview`, and `sabasute` at `/api/web-status`
-3. Security headers and the `/sw.js` cache headers are present
-4. A push changing only an unrelated app skips builds for the other projects
-5. PWA installation, offline display, and existing localStorage data are not broken
+1. トップページ、CSS、JavaScript、アイコン、manifest、Service Workerが200を返す
+2. `bosai` は `/api/a2s/status`、`densha` は `/api/overview`、`sabasute` は `/api/web-status` が応答する
+3. セキュリティヘッダーと `/sw.js` のキャッシュヘッダーが付いている
+4. 無関係なアプリだけを変更したpushで、対象外プロジェクトのビルドが省略される
+5. PWAのインストール、オフライン表示、既存のlocalStorageデータが壊れていない
 
-## Rollback
+## ロールバック
 
-If something goes wrong, revert to the previous healthy Production Deployment from Vercel's Deployments. If a code fix is needed, fix only the target app and redeploy it.
+問題が出た場合は、VercelのDeploymentsから直前の正常なProduction Deploymentへ戻します。コード側の修正が必要な場合は、対象アプリだけを直して再デプロイします。

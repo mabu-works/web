@@ -1,28 +1,23 @@
-# Contributing
+# コントリビューション
 
-This app lives in the `mabu-works/web` monorepo at `apps/kujiya`.
-See the root `CONTRIBUTING.md` for the shared workflow.
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-## Development workflow
+このアプリは `mabu-works/web` モノレポの `apps/kujiya` にあります。共通の流れはルートの `CONTRIBUTING.md` を参照してください。
 
-1. **Open an issue first.** Every change starts with an issue (use the
-   issue templates). Describe the purpose, the planned work, and the
-   definition of done.
-2. **Create a branch from `main`** named `<type>/kujiya-<issue-number>-<slug>`,
-   e.g. `feat/kujiya-12-test-command`, `fix/kujiya-9-summary-resend`.
-3. **Implement and test.** Run the checks locally before opening a PR:
-   - `npm run check` — syntax-check all JavaScript files
-   - `npm test` — run the unit tests for the draw logic
-   - For the Windows app: `windows/build.sh` (or `windows/build.bat` on
-     Windows) must produce `windows/dist/Kujiya.exe`
-4. **Open a pull request.** Fill in the PR template and link the issue
-   with `Closes #<number>`.
-5. **Merge with "Rebase and merge"** to keep the history of `main`
-   linear, then delete the branch.
+## 開発の流れ
 
-## Commit messages
+1. **まずイシューを開く。** すべての変更はイシューから始めます（イシューテンプレートを使用）。目的、予定する作業、完了の定義を書いてください。
+2. **`main` からブランチを作成**し、名前は `<type>/kujiya-<issue-number>-<slug>` とします（例: `feat/kujiya-12-test-command`、`fix/kujiya-9-summary-resend`）。
+3. **実装してテストする。** PRを開く前に、チェックをローカルで実行してください。
+   - `npm run check` — すべてのJavaScriptファイルの構文チェック
+   - `npm test` — 抽選ロジックの単体テストを実行
+   - Windowsアプリの場合: `windows/build.sh`（Windowsでは `windows/build.bat`）で `windows/dist/Kujiya.exe` を生成しなければなりません**
+4. **プルリクエストを開く。** PRテンプレートを埋め、`Closes #<number>` でイシューとリンクしてください。
+5. **「Rebase and merge」でマージ**して `main` の履歴を直線に保ち、その後ブランチを削除してください。
 
-Commit messages use **Conventional Commits with English subjects**:
+## コミットメッセージ
+
+コミットメッセージは **英語の件名によるConventional Commits** を使います。
 
 ```
 feat: add master data counts display
@@ -30,17 +25,13 @@ fix: persist the posted date to stop re-sending after restarts
 docs: update documentation for v1.1.1
 ```
 
-Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`.
+使用する型: `feat`、`fix`、`docs`、`test`、`chore`、`refactor`。
 
-## Releases
+## リリース
 
-Releases are cut from `main`: bump the version, tag `kujiya-vX.Y.Z`, and publish
-a GitHub Release with notes only (no binaries are attached), unless the
-project documents otherwise.
+リリースは `main` から切り出します。バージョンを上げ、`kujiya-vX.Y.Z` のタグを付け、プロジェクト側で別途定めがない限り、ノートのみのGitHub Releaseを公開します（バイナリは添付しません）。
 
-## Notes
+## 注意
 
-- Never commit secrets. Configuration goes in `.env` (see `.env.example`
-  if present); `.env` is git-ignored.
-- The site itself is a static page: open `index.html` via any static file
-  server to try it locally. There is no build step.
+- 秘密をコミットしないでください。設定は `.env` に入れます（あれば `.env.example` を参照）。`.env` はgitignoreされています。
+- サイト自体は静的ページです。ローカルで試すには、任意の静的ファイルサーバー経由で `index.html` を開いてください。ビルド工程はありません。

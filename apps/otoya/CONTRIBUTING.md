@@ -1,26 +1,22 @@
-# Contributing
+# コントリビューション
 
-This app lives in the `mabu-works/web` monorepo at `apps/otoya`.
-See the root `CONTRIBUTING.md` for the shared workflow.
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-## Development workflow
+このアプリは `mabu-works/web` モノレポの `apps/otoya` にあります。共通の流れはルートの `CONTRIBUTING.md` を参照してください。
 
-1. **Open an issue first.** Every change starts with an issue (use the
-   issue templates). Describe the purpose, the planned work, and the
-   definition of done.
-2. **Create a branch from `main`** named `<type>/<issue-number>-<slug>`,
-   e.g. `feat/12-new-sound`, `fix/9-timer-display`, `docs/3-readme`.
-3. **Implement and test.** Run the checks locally before opening a PR:
-   - `npm test` (unit tests for the pure logic in `js/mixer-core.js`)
-   - `node --check` on the JavaScript files
-4. **Open a pull request.** Fill in the PR template and link the issue
-   with `Closes #<number>`.
-5. **Merge with "Rebase and merge"** to keep the history of `main`
-   linear, then delete the branch.
+## 開発の流れ
 
-## Commit messages
+1. **まずイシューを開く。** すべての変更はイシューから始めます（イシューテンプレートを使用）。目的、予定する作業、完了の定義を書いてください。
+2. **`main` からブランチを作成**し、名前は `<type>/<issue-number>-<slug>` とします（例: `feat/12-new-sound`、`fix/9-timer-display`、`docs/3-readme`）。
+3. **実装してテストする。** PRを開く前に、チェックをローカルで実行してください。
+   - `npm test`（`js/mixer-core.js` の純粋ロジックの単体テスト）
+   - JavaScriptファイルへの `node --check`**
+4. **プルリクエストを開く。** PRテンプレートを埋め、`Closes #<number>` でイシューとリンクしてください。
+5. **「Rebase and merge」でマージ**して `main` の履歴を直線に保ち、その後ブランチを削除してください。
 
-Commit messages use **Conventional Commits with English subjects**:
+## コミットメッセージ
+
+コミットメッセージは **英語の件名によるConventional Commits** を使います。
 
 ```
 feat: add a new ambient sound
@@ -28,20 +24,14 @@ fix: stop the sleep timer display from drifting
 docs: update documentation for v1.0.0
 ```
 
-Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`.
+使用する型: `feat`、`fix`、`docs`、`test`、`chore`、`refactor`。
 
-## Releases
+## リリース
 
-Releases are cut from `main`: bump the version, tag `otoya-vX.Y.Z`, and publish
-a GitHub Release with notes only (no binaries are attached).
+リリースは `main` から切り出します。バージョンを上げ、`otoya-vX.Y.Z` のタグを付け、ノートのみのGitHub Releaseを公開します（バイナリは添付しません）。
 
-## Project notes
+## プロジェクトの注意
 
-- There is no build step and there are no runtime dependencies; the site
-  is plain HTML/CSS/JavaScript. Keep it that way unless an issue decides
-  otherwise.
-- Do not change the localStorage keys (`otoya-settings-v1`,
-  `otoya-theme`) or the saved JSON shape: existing users' settings must
-  keep loading.
-- Never commit secrets. Local Vercel state (`.vercel/`, `.env.local`) is
-  git-ignored.
+- ビルド工程はなく、実行時依存もありません。サイトはプレーンなHTML/CSS/JavaScriptです。イシューで別途決めない限り、そのまま保ってください。
+- localStorageのキー（`otoya-settings-v1`、`otoya-theme`）や保存されるJSONの形を変更しないでください。既存ユーザーの設定が読み込め続けなければなりません。
+- 秘密をコミットしないでください。ローカルのVercel状態（`.vercel/`、`.env.local`）はgitignoreされています。

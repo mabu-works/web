@@ -79,12 +79,12 @@ npm run test:app -- <name>
 - `apps.json` — アプリ名・説明・公開URLの正本
 - `apps/<name>` — 各Webサービス。README、DESIGN、CHANGELOG、テスト、Windows版を含む
 - `scripts/` — 静的確認（リンク・テスト存在・秘密情報パターン・三者一致含む）、新規アプリ雛形生成、全アプリテスト、Vercelのビルド省略判定、ローカル配信
-- `docs/deployment.ja.md` — Vercelプロジェクトの設定と確認手順（英語版: `docs/deployment.md`）
-- `docs/third-party.ja.md` — 同梱ライブラリの一覧（英語版: `docs/third-party.md`）
+- `docs/deployment.md` — Vercelプロジェクトの設定と確認手順（英語版: `docs/deployment.en.md`）
+- `docs/third-party.md` — 同梱ライブラリの一覧（英語版: `docs/third-party.en.md`）
 
 ## デプロイ
 
-Vercelプロジェクトごとに、このリポジトリをGit連携し、Root Directoryを `apps/<name>` に設定します。ドメイン、環境変数、Production Branchはプロジェクト側で維持します。詳しくは [docs/deployment.ja.md](docs/deployment.ja.md) を参照してください。
+Vercelプロジェクトごとに、このリポジトリをGit連携し、Root Directoryを `apps/<name>` に設定します。ドメイン、環境変数、Production Branchはプロジェクト側で維持します。詳しくは [docs/deployment.md](docs/deployment.md) を参照してください。
 
 ## ライセンス
 
@@ -92,7 +92,7 @@ MIT License。詳細は [LICENSE](LICENSE) を参照してください。
 
 ## 関連文書
 
-- [貢献ガイド](CONTRIBUTING.ja.md)
-- [セキュリティポリシー](SECURITY.ja.md)
-- [デプロイ手順](docs/deployment.ja.md)
-- [同梱ライブラリ](docs/third-party.ja.md)
+- [貢献ガイド](CONTRIBUTING.md)
+- [セキュリティポリシー](SECURITY.md)
+- [デプロイ手順](docs/deployment.md)
+- [同梱ライブラリ](docs/third-party.md)

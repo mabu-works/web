@@ -83,14 +83,14 @@ registration. The scaffold-generator idea follows
 - `apps.json` — the source of truth for app names, descriptions, and public URLs
 - `apps/<name>` — each web service, including its README, DESIGN, CHANGELOG, tests, and Windows version
 - `scripts/` — static checks (including links, test presence, secret patterns, and registry consistency), new-app scaffolding, running all app tests, Vercel build-skip decisions, and local serving
-- `docs/deployment.md` — Vercel project settings and verification steps (Japanese: `docs/deployment.ja.md`)
-- `docs/third-party.md` — bundled libraries (Japanese: `docs/third-party.ja.md`)
+- `docs/deployment.en.md` — Vercel project settings and verification steps (Japanese: `docs/deployment.md`)
+- `docs/third-party.en.md` — bundled libraries (Japanese: `docs/third-party.md`)
 
 ## Deployment
 
 Each Vercel project is Git-linked to this repository with its Root Directory set to
 `apps/<name>`. Domains, environment variables, and the Production Branch are maintained on the
-project side. See [docs/deployment.md](docs/deployment.md) for details.
+project side. See [docs/deployment.md](docs/deployment.en.md) for details.
 
 ## License
 
@@ -98,7 +98,7 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ## Related documents
 
-- [Contributing](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-- [Deployment guide](docs/deployment.md)
-- [Bundled libraries](docs/third-party.md)
+- [Contributing](CONTRIBUTING.en.md)
+- [Security policy](SECURITY.en.md)
+- [Deployment guide](docs/deployment.en.md)
+- [Bundled libraries](docs/third-party.en.md)

@@ -7,6 +7,8 @@ mabu-works/web 全体の変更履歴です。25アプリのモノレポのため
 
 ## [Unreleased]
 
+- ドキュメントを日本語正本へ統一した: `CONTRIBUTING.md`・`SECURITY.md`・各アプリの `apps/*/CONTRIBUTING.md`（25件）と `docs/deployment.md`・`docs/third-party.md` は日本語版を正本ファイル名、英語版を `.en.md` とし（英語のみだった各アプリのCONTRIBUTINGは日本語訳を新規作成）、言語切替・参照リンクを更新した（旧 `.ja.md` は廃止）
+
 - READMEを日本語正本へ統一した: 日本語版を `README.md`、英語版を `README.en.md` とし、言語切替リンクを更新した（旧 `README.ja.md` は廃止）
 
 - 依存関係の安定化として、CIにルートとロックのあるアプリ（bosai）の依存監査（`npm audit --package-lock-only --audit-level=low`）を追加し、NuGetのDependabotを週次・minor/patchグループ化へそろえ、更新・戻し手順をCONTRIBUTINGへ明記した（`apps/`配下は変更なし）。
